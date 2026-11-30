@@ -399,13 +399,14 @@ fbq('track', 'PageView');
     gap: 18px;
   }
 }
+
+.international-top-cta {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+}
 </style>
 
-</style>
-
-<style>
-.interest-top-cta { scroll-margin-top: 24px; }
-.interest-top-cta .btn { text-decoration: none; }
 </style>
 </head>
 <body class="journey-page transformation-interest-page transformation-interest-international-page">
@@ -413,18 +414,13 @@ fbq('track', 'PageView');
 <a aria-label="Eat Well Live Well home" class="wordmark" href="/index"><span>Eat</span><span class="script">well</span><span>Live</span><span class="script">well</span></a>
 <nav aria-label="Journey navigation" class="journey-nav"><a href="/index#how">How it works</a><a href="/index#pillars">Pillars</a><a href="/foundations">Foundations</a><a href="/index#stories">Stories</a><a href="/index#bio">About Sushma</a></nav>
 </div></header>
-<main class="journey-shell">
-
-<div class="journey-wrap">
+<main class="journey-shell"><div class="journey-wrap">
 <section class="transformation-pain-points">
 <div class="pain-intro">
 <p class="eyebrow">NourisHer Transformation™</p>
 <h2>Does this feel like <em>you?</em></h2>
 <p>Maybe you eat reasonably well. You try to stay active. You know what you are supposed to do, but somehow your body does not respond the way it used to.</p>
-<div class="interest-top-cta" style="display:flex;justify-content:center;margin:30px 0 42px;">
-  <a class="btn btn-primary" id="start-enquiry" href="#transformation-interest-form">Start Your Enquiry →</a>
-</div>
-
+<div class="international-top-cta"><a class="btn btn-primary" href="#transformation-interest">Start Your Enquiry →</a></div>
 </div>
 <div class="pain-grid">
 <article class="pain-card">
@@ -502,9 +498,7 @@ fbq('track', 'PageView');
     If what you have read resonates with you, the next step is a <strong>Clarity Call with Sushma</strong>. 
   </div>
 </div>
-
-
-<form id="transformation-interest-form" class="interest-form journey-card" id="transformation-interest" style="margin-top: 34px;" novalidate="">
+<form class="interest-form journey-card" id="transformation-interest" style="margin-top: 34px;" novalidate="">
 <section class="interest-question"><p class="eyebrow">1 · About you</p><h2>What should Sushma call you?</h2>
 <div class="international-about-grid">
 <div class="form-field">
@@ -588,83 +582,8 @@ fbq('track', 'PageView');
 <div class="interest-actions"><button class="btn btn-primary" type="submit">I'd like to explore NourisHer →</button></div>
 <p class="interest-footnote">By submitting, you agree that Sushma may contact you about NourisHer Transformation. Your information is handled according to our Privacy Policy.</p>
 </form>
-<section aria-live="polite" class="interest-success hidden" id="interest-success"><div class="interest-success-card">
-<p class="eyebrow">NEXT STEP</p><h2>Thank you, <span id="success-name">there</span>. ❤️</h2>
-<p>Sushma has received your details.</p>
-<p><strong>Ready to take the next step?</strong></p>
-<p>The Clarity Call with Sushma is a focused conversation to understand where you are, what you are looking for and whether NourisHer Transformation is the right fit for you.</p>
-
-<div id="booking-step" class="interest-step-block">
-  <span class="interest-step-badge">NEXT STEP</span>
-  <div class="interest-status-row">
-    <div class="interest-status-button complete">You're ready to book ✓</div>
-  </div>
-  <p class="interest-step-copy">Choose a convenient time to speak with Sushma. </p>
-  <div class="interest-action-row">
-    <a class="btn btn-secondary" href="https://share.synamate.com/widget/booking/IBwI80BhwMVqhD9qvMXF" id="clarity-booking-button" target="_blank" rel="noopener">Book my Clarity Call →</a>
-  </div>
-  <div id="booking-confirming" class="interest-step-block hidden">
-    <div class="interest-status-row">
-      <div class="interest-status-button waiting">Waiting for your booking confirmation…</div>
-    </div>
-    <p class="interest-helper-note">Once Synamate confirms your appointment, this page will update automatically.</p>
-  </div>
-  <div id="booking-complete" class="interest-step-block hidden">
-    <div class="interest-status-row">
-      <div class="interest-status-button complete">Clarity Call booked ✓</div>
-    </div>
-    <p class="interest-helper-note">You are all set. Sushma has your details and your booking.</p>
-  </div>
-</div>
-
-<p id="payment-error" class="interest-error-copy hidden"></p>
-</div></section>
 </div></main>
-<script src="/static/transformation-interest-international.js?v=1"></script>
-
-<script>
-(function () {
-  const THANK_YOU_URL = "/transformation-interest-international-thank-you";
-
-  function getInterestId() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get("interest_id") || params.get("id");
-  }
-
-  function redirectToThankYou(interestId) {
-    if (!interestId) return;
-    const url = new URL(THANK_YOU_URL, window.location.origin);
-    url.searchParams.set("interest_id", interestId);
-    window.location.replace(url.toString());
-  }
-
-  // If the page's existing submission code dispatches a custom success event,
-  // support it without changing that code.
-  window.addEventListener("transformationInterestSubmitted", function (event) {
-    const id = event.detail && (event.detail.interest_id || event.detail.id);
-    redirectToThankYou(id);
-  });
-
-  // Intercept successful JSON responses from the existing form submission.
-  const originalFetch = window.fetch;
-  window.fetch = async function () {
-    const response = await originalFetch.apply(this, arguments);
-    try {
-      const request = arguments[0];
-      const url = typeof request === "string" ? request : request && request.url;
-      if (url && url.includes("/transformation-interest") && !url.includes("booking-status")) {
-        const clone = response.clone();
-        const data = await clone.json();
-        const id = data.interest_id || data.id;
-        if (id && response.ok) redirectToThankYou(id);
-      }
-    } catch (e) {
-      // Preserve the existing page behavior if the response isn't JSON.
-    }
-    return response;
-  };
-})();
-</script>
+<script src="/static/transformation-interest-international.js?v=2"></script>
 
 </body>
 </html>

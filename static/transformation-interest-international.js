@@ -1,7 +1,5 @@
 (() => {
   const form = document.getElementById("transformation-interest");
-  const success = document.getElementById("interest-success");
-  const successName = document.getElementById("success-name");
   if (!form) return;
 
   sessionStorage.removeItem("transformation_interest_id");
@@ -155,23 +153,16 @@
       sessionStorage.setItem("transformation_interest_name", payload.name);
       sessionStorage.setItem("transformation_interest_id", String(interestId));
 
-      form.classList.add("hidden");
-      if (success) success.classList.remove("hidden");
-      if (successName) successName.textContent = payload.name || "there";
-
-      const bookingButton = document.getElementById("clarity-booking-button");
-      if (bookingButton) {
-        try {
-          const bookingUrl = new URL(bookingButton.href);
-          bookingUrl.searchParams.set("name", payload.name);
-          bookingUrl.searchParams.set("full_name", payload.name);
-          bookingUrl.searchParams.set("phone", payload.phone);
-          bookingButton.href = bookingUrl.toString();
-        } catch (_) {}
-        bookingButton.addEventListener("click", () => startBookingWatch(interestId), { once: true });
-      }
-
-      success?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // The international thank you page is a separate page. Redirect only
+      // after the enquiry has been successfully saved by the backend.
+      const thankYouUrl = new URL(
+        "/transformation-interest-international-thank-you",
+        window.location.origin
+      );
+      thankYouUrl.searchParams.set("interest_id", String(interestId));
+      thankYouUrl.searchParams.set("name", payload.name);
+      window.location.assign(thankYouUrl.toString());
+      return;
     } catch (error) {
       console.error("International transformation interest submission failed:", error);
       alert(error.message || "We couldn't send your enquiry. Please try again.");
