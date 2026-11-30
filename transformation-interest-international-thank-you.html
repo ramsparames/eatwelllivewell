@@ -30,6 +30,8 @@
       margin-top: 34px;
     }
     .clarity-button {
+      background: #2b7964 !important;
+      color: #fff !important;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -76,7 +78,7 @@
         <a
           id="book-clarity-call"
           class="clarity-button"
-          href="#"
+          href="https://share.synamate.com/widget/booking/IBwI80BhwMVqhD9qvMXF"
           target="_blank"
           rel="noopener"
         >Book my Clarity Call →</a>
@@ -98,18 +100,9 @@
 
       const bookingButton = document.getElementById("book-clarity-call");
       const statusEl = document.getElementById("booking-status");
+      const bookingUrl = params.get("booking_url") || "https://share.synamate.com/widget/booking/IBwI80BhwMVqhD9qvMXF";
+      bookingButton.href = bookingUrl;
 
-      /*
-       * The existing Synamate URL can be supplied by the backend/template
-       * later without changing this page. For now the button is intentionally
-       * a placeholder if no booking URL is present in the query string.
-       */
-      const bookingUrl = params.get("booking_url");
-      if (bookingUrl) {
-        bookingButton.href = bookingUrl;
-      } else {
-        bookingButton.href = "/clarity-call";
-      }
 
       async function checkBooking() {
         if (!interestId) return;
