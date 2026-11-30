@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thank You | NourisHer Transformation</title>
+  <link rel="stylesheet" href="/static/styles.css?v=interest2">
+  <style>
+    .thank-you-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 72px 24px 96px;
+    }
+    .thank-you-card {
+      background: #fff;
+      border-radius: 28px;
+      padding: 48px;
+      box-shadow: 0 12px 40px rgba(35, 45, 40, .08);
+      text-align: center;
+    }
+    .thank-you-card h1 {
+      margin: 0 0 18px;
+    }
+    .thank-you-card p {
+      max-width: 600px;
+      margin: 0 auto 16px;
+      line-height: 1.7;
+    }
+    .booking-area {
+      margin-top: 34px;
+    }
+    .clarity-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      padding: 0 28px;
+      border: 0;
+      border-radius: 999px;
+      background: #2b7964;
+      color: #fff;
+      font-weight: 700;
+      font-size: 17px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .booking-status {
+      margin-top: 18px;
+      font-size: 15px;
+    }
+    .confirmed {
+      color: #2b7964;
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      .thank-you-wrap { padding: 40px 16px 64px; }
+      .thank-you-card { padding: 32px 22px; }
+      .clarity-button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="thank-you-wrap">
+    <section class="thank-you-card">
+      <h1>Thank you, <span id="prospect-name"></span> ❤️</h1>
+
+      <p>Sushma has received your details.</p>
+
+      <p>
+        The next step is a focused Clarity Call with Sushma to understand
+        your goals, challenges and whether NourisHer Transformation is the
+        right fit for you.
+      </p>
+
+      <div class="booking-area">
+        <a
+          id="book-clarity-call"
+          class="clarity-button"
+          href="#"
+          target="_blank"
+          rel="noopener"
+        >Book my Clarity Call →</a>
+
+        <div id="booking-status" class="booking-status">
+          Once you've booked, this page will confirm your appointment.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const interestId = params.get("interest_id");
+      const name = params.get("name") || "";
+      const nameEl = document.getElementById("prospect-name");
+      if (nameEl) nameEl.textContent = name;
+
+      const bookingButton = document.getElementById("book-clarity-call");
+      const statusEl = document.getElementById("booking-status");
+
+      /*
+       * The existing Synamate URL can be supplied by the backend/template
+       * later without changing this page. For now the button is intentionally
+       * a placeholder if no booking URL is present in the query string.
+       */
+      const bookingUrl = params.get("booking_url");
+      if (bookingUrl) {
+        bookingButton.href = bookingUrl;
+      } else {
+        bookingButton.href = "/clarity-call";
+      }
+
+      async function checkBooking() {
+        if (!interestId) return;
+        try {
+          const response = await fetch(
+            "/transformation-interest/booking-status?interest_id=" +
+            encodeURIComponent(interestId),
+            { cache: "no-store" }
+          );
+          if (!response.ok) return;
+          const data = await response.json();
+
+          if (data.booked || data.confirmed || data.status === "booked") {
+            statusEl.className = "booking-status confirmed";
+            statusEl.textContent = "Booking confirmed ✓ Sushma looks forward to speaking with you.";
+          }
+        } catch (e) {
+          // Keep the booking page usable if status polling is temporarily unavailable.
+        }
+      }
+
+      checkBooking();
+      setInterval(checkBooking, 3000);
+    })();
+  </script>
+</body>
+</html>

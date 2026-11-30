@@ -111,15 +111,6 @@ fbq('track', 'PageView');
 }
 
 
-.international-hero-cta {
-  margin-top: 26px;
-}
-
-.international-hero-cta .btn {
-  display: inline-flex;
-}
-
-
 .interest-testimonials {
   max-width: 1080px;
   margin: 58px auto 64px;
@@ -411,9 +402,6 @@ fbq('track', 'PageView');
 </style>
 
 </style>
-<style>
-html { scroll-behavior: smooth; }
-</style>
 </head>
 <body class="journey-page transformation-interest-page transformation-interest-international-page">
 <header class="journey-header"><div class="journey-header-inner">
@@ -426,9 +414,6 @@ html { scroll-behavior: smooth; }
 <p class="eyebrow">NourisHer Transformation™</p>
 <h2>Does this feel like <em>you?</em></h2>
 <p>Maybe you eat reasonably well. You try to stay active. You know what you are supposed to do, but somehow your body does not respond the way it used to.</p>
-<div class="international-hero-cta">
-  <a class="btn btn-primary" href="#transformation-interest">Start Your Enquiry <span class="btn-arrow">→</span></a>
-</div>
 </div>
 <div class="pain-grid">
 <article class="pain-card">
@@ -603,7 +588,7 @@ html { scroll-behavior: smooth; }
   </div>
   <p class="interest-step-copy">Choose a convenient time to speak with Sushma. </p>
   <div class="interest-action-row">
-    <a class="btn btn-primary" href="https://share.synamate.com/widget/booking/IBwI80BhwMVqhD9qvMXF" id="clarity-booking-button" target="_blank" rel="noopener">Book my Clarity Call <span class="btn-arrow">→</span></a>
+    <a class="btn btn-secondary" href="https://share.synamate.com/widget/booking/IBwI80BhwMVqhD9qvMXF" id="clarity-booking-button" target="_blank" rel="noopener">Book my Clarity Call →</a>
   </div>
   <div id="booking-confirming" class="interest-step-block hidden">
     <div class="interest-status-row">
@@ -623,5 +608,61 @@ html { scroll-behavior: smooth; }
 </div></section>
 </div></main>
 <script src="/static/transformation-interest-international.js?v=1"></script>
+
+<script>
+(function () {
+  const THANK_YOU_URL = "/transformation-interest-international-thank-you";
+
+  function getInterestId() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("interest_id") || params.get("id");
+  }
+
+  function redirectToThankYou(interestId) {
+    if (!interestId) return;
+    const url = new URL(THANK_YOU_URL, window.location.origin);
+    url.searchParams.set("interest_id", interestId);
+    window.location.replace(url.toString());
+  }
+
+  // If the page's existing submission code dispatches a custom success event,
+  // support it without changing that code.
+  window.addEventListener("transformationInterestSubmitted", function (event) {
+    const id = event.detail && (event.detail.interest_id || event.detail.id);
+    redirectToThankYou(id);
+  });
+
+  // Intercept successful JSON responses from the existing form submission.
+  const originalFetch = window.fetch;
+  window.fetch = async function () {
+    const response = await originalFetch.apply(this, arguments);
+    try {
+      const request = arguments[0];
+      const url = typeof request === "string" ? request : request && request.url;
+      if (url && url.includes("/transformation-interest") && !url.includes("booking-status")) {
+        const clone = response.clone();
+        const data = await clone.json();
+        const id = data.interest_id || data.id;
+        if (id && response.ok) redirectToThankYou(id);
+      }
+    } catch (e) {
+      // Preserve the existing page behavior if the response isn't JSON.
+    }
+    return response;
+  };
+})();
+</script>
+
 </body>
 </html>
+
+<style>
+/* Success/booking content now lives on the dedicated thank-you page. */
+#thankYouSection,
+#thank-you-section,
+.thank-you-section,
+.booking-success-section,
+.success-section {
+  display: none !important;
+}
+</style>
