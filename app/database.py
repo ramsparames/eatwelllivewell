@@ -1165,6 +1165,8 @@ def update_lead_crm(
         "new",
         "contacted",
         "clarity_call_booked",
+        "foundations_accepted",
+        "foundations_payment_pending",
         "joined_foundations",
         "joined_transformation",
         "follow_up_later",
@@ -1263,6 +1265,8 @@ def update_lead_crm(
             if status != old_status:
                 status_event_types = {
                     "clarity_call_booked": "clarity_call_booked",
+                    "foundations_accepted": "foundations_accepted",
+                    "foundations_payment_pending": "foundations_payment_pending",
                     "joined_foundations": "joined_foundations",
                     "joined_transformation": "joined_transformation",
                     "closed": "lead_closed",
@@ -1272,6 +1276,8 @@ def update_lead_crm(
                     "new": "Lead moved to New",
                     "contacted": "Lead contacted",
                     "clarity_call_booked": "Clarity Call Booked",
+                    "foundations_accepted": "Foundations Accepted",
+                    "foundations_payment_pending": "Foundations Payment Pending",
                     "joined_foundations": "Joined Foundations",
                     "joined_transformation": "Joined Transformation",
                     "follow_up_later": "Follow-up Later",
