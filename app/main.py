@@ -52,6 +52,8 @@ async def sitemap():
         ("/", "index.html"),
         ("/transformation", "transformation.html"),
         ("/foundations", "foundations.html"),
+        ("/foundations-application", "foundations-application.html"),
+        ("/foundations-thank-you", "foundations-thank-you.html"),
         ("/success-stories", "success-stories.html"),
         ("/journal", "journal.html"),
         ("/assessment", "assessment.html"),
@@ -121,6 +123,14 @@ def foundations():
 @app.get("/foundations")
 def foundations():
     return FileResponse(BASE_DIR / "foundations.html")
+
+@app.get("/foundations-application")
+def foundations_application():
+    return FileResponse(BASE_DIR / "foundations-application.html")
+
+@app.get("/foundations-thank-you")
+def foundations_thank_you():
+    return FileResponse(BASE_DIR / "foundations-thank-you.html")
 
 
 @app.get("/success-stories")
