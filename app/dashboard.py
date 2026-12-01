@@ -234,6 +234,8 @@ def dashboard(
         if lead.get("has_application"):
             if lead.get("application_data", {}).get("form_type") == "event_lead":
                 application_source = "event"
+            elif lead.get("application_data", {}).get("form_type") == "foundations_application":
+                application_source = "foundations"
             elif lead.get("interest_id"):
                 application_source = "enquiry"
             elif lead.get("snapshot_id"):
