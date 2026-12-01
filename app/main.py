@@ -2,7 +2,7 @@
 from app.dashboard import router as dashboard_router
 from app.coach.clients import router as clients_router
 from app.coach.leads import router as leads_router
-from app.coach.foundations import router as foundations_router
+from app.coach.foundations import router as foundations_router, set_templates as set_foundations_templates
 from app.dashboard import set_templates
 from starlette.middleware.sessions import SessionMiddleware
 from app.application import router as application_router, _verify_form_token, _rate_limit, _client_ip
@@ -112,6 +112,7 @@ templates = Jinja2Templates(
 )
 set_templates(templates)
 set_auth_templates(templates)
+set_foundations_templates(templates)
 app.mount(
     "/static",
     StaticFiles(directory=str(BASE_DIR / "static")),
