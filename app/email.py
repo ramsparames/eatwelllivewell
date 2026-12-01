@@ -157,7 +157,7 @@ def _email_layout(
                                 text-align:center;
                             ">
                                 NourisHer by Eat Well Live Well<br>
-                                Personalised health coaching for women 35+
+                                Personalised health coaching for women 40+
                             </td>
                         </tr>
                     </table>
