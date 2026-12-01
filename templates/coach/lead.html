@@ -111,6 +111,9 @@
 {% set display_phone = lead.phone or lead.application_phone %}
 {% set has_assessment = lead.total_score is not none %}
 {% set has_application = lead.application_id is not none %}
+{% set raw_application_data = lead.application_data or {} %}
+{% set application_data = raw_application_data if raw_application_data is mapping else {} %}
+{% set is_foundations = (application_data.get("form_type") == "foundations_application") or ((application_data.get("program") or "")|lower == "foundations") %}
 {% set display_status = lead.status or "new" %}
 
 <div class="lp">
@@ -121,8 +124,8 @@
       <div class="lp-avatar">{{ display_name[0]|upper }}</div>
       <div>
         <p class="lp-kicker">
-          {% if has_assessment and has_application %}Assessment + Transformation application
-          {% elif has_application %}Transformation applicant
+          {% if has_assessment and has_application %}Assessment + {% if is_foundations %}Foundations{% else %}Transformation{% endif %} application
+          {% elif has_application %}{% if is_foundations %}Foundations applicant{% else %}Transformation applicant{% endif %}
           {% else %}Assessment lead{% endif %}
         </p>
         <h1>{{ display_name }}</h1>
