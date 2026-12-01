@@ -188,7 +188,7 @@
 
       {% if has_application %}
       <section class="lp-panel">
-        <div class="lp-head"><div><span>Transformation application</span><h2>Application responses</h2></div></div>
+        <div class="lp-head"><div><span>{% if is_foundations %}Foundations application{% else %}Transformation application{% endif %}</span><h2>Application responses</h2></div></div>
         <div class="lp-response-grid">
           <article class="lp-response"><span>Why now?</span><p>{{ lead.why_now or "Not provided" }}</p></article>
           <article class="lp-response"><span>What has she tried?</span><p>{{ lead.tried or "Not provided" }}</p></article>
