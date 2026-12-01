@@ -1371,6 +1371,58 @@ def update_lead_crm(
                 ),
             )
 
+            # A Foundations applicant becomes a cohort member when the coach
+            # moves them to the final enrolment status.
+            if (
+                status == "joined_foundations"
+                and application_id is not None
+            ):
+                cursor.execute(
+                    """
+                    SELECT application_data
+                    FROM transformation_applications
+                    WHERE id = %s
+                    """,
+                    (application_id,),
+                )
+                application_row = cursor.fetchone()
+                application_data = application_row.get("application_data") if application_row else {}
+                if isinstance(application_data, str):
+                    try:
+                        application_data = json.loads(application_data)
+                    except Exception:
+                        application_data = {}
+
+                is_foundations = (
+                    isinstance(application_data, dict)
+                    and (
+                        application_data.get("form_type") == "foundations_application"
+                        or str(application_data.get("program") or "").strip().lower() == "foundations"
+                    )
+                )
+
+                if is_foundations:
+                    cursor.execute(
+                        """
+                        SELECT id
+                        FROM foundations_cohorts
+                        WHERE name = 'NourisHer Foundations — January 2027'
+                        """
+                    )
+                    cohort = cursor.fetchone()
+                    if cohort:
+                        cursor.execute(
+                            """
+                            INSERT INTO foundations_enrollments (
+                                cohort_id, application_id, status
+                            )
+                            VALUES (%s, %s, 'enrolled')
+                            ON CONFLICT (cohort_id, application_id)
+                            DO UPDATE SET status = 'enrolled'
+                            """,
+                            (cohort["id"], application_id),
+                        )
+
             def create_event(
                 *,
                 event_type: str,
