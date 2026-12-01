@@ -387,8 +387,14 @@
               <option value="new" {% if lead.status=="new" %}selected{% endif %}>New</option>
               <option value="contacted" {% if lead.status=="contacted" %}selected{% endif %}>Contacted</option>
               <option value="clarity_call_booked" {% if lead.status=="clarity_call_booked" %}selected{% endif %}>Clarity Call Booked</option>
+              {% if is_foundations %}
+              <option value="foundations_accepted" {% if lead.status=="foundations_accepted" %}selected{% endif %}>Accepted</option>
+              <option value="foundations_payment_pending" {% if lead.status=="foundations_payment_pending" %}selected{% endif %}>Payment Pending</option>
+              <option value="joined_foundations" {% if lead.status=="joined_foundations" %}selected{% endif %}>Enrolled in Foundations</option>
+              {% else %}
               <option value="joined_foundations" {% if lead.status=="joined_foundations" %}selected{% endif %}>Joined Foundations</option>
               <option value="joined_transformation" {% if lead.status=="joined_transformation" %}selected{% endif %}>Joined Transformation</option>
+              {% endif %}
               <option value="follow_up_later" {% if lead.status=="follow_up_later" %}selected{% endif %}>Follow Up Later</option>
               <option value="closed" {% if lead.status=="closed" %}selected{% endif %}>Closed</option>
             </select>
