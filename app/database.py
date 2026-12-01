@@ -839,7 +839,8 @@ def get_lead_profile(
                         a.coach_notes,
                         a.follow_up_date,
                         a.submitted_at AS application_submitted_at,
-                        a.updated_at AS application_updated_at
+                        a.updated_at AS application_updated_at,
+                        a.application_data
 
                     FROM transformation_applications AS a
 
