@@ -1,0 +1,148 @@
+{% extends "client/base.html" %}
+{% block title %}Foundations | NourisHer{% endblock %}
+{% block content %}
+{% set active_workout_count = active_workouts|length %}
+{% include "client/_portal_nav.html" %}
+
+<style>
+.fp,.fp *{box-sizing:border-box}
+.fp{width:min(1180px,calc(100% - 34px));margin:14px auto 42px;color:#28232c}
+.fp-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:18px;padding:30px;border-radius:24px;background:linear-gradient(120deg,#215c49,#2e7551 58%,#3d8965);color:#fff;box-shadow:0 15px 38px rgba(33,92,73,.13)}
+.fp-kicker{margin:0 0 7px;color:#dcebdc;font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+.fp-hero h1{margin:0;font-size:38px;line-height:1.04;letter-spacing:-.035em}
+.fp-hero p{margin:9px 0 0;color:rgba(255,255,255,.82);font-size:14px;line-height:1.6;max-width:65ch}
+.fp-phase{padding:18px;border:1px solid rgba(255,255,255,.18);border-radius:17px;background:rgba(255,255,255,.10)}
+.fp-phase span{display:block;color:#dcebdc;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.fp-phase strong{display:block;margin-top:7px;font-size:24px}
+.fp-phase small{display:block;margin-top:4px;color:rgba(255,255,255,.74);font-size:11px}
+.fp-progress{height:7px;margin-top:15px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.fp-progress span{display:block;height:100%;background:#fff}
+.fp-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:14px;margin-top:14px}
+.fp-card{padding:21px;border:1px solid #e5e0e5;border-radius:18px;background:#fff;box-shadow:0 4px 16px rgba(48,27,59,.035)}
+.fp-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.fp-head h2{margin:0;font-size:21px;letter-spacing:-.025em}
+.fp-head p{margin:5px 0 0;color:#756f79;font-size:12px;line-height:1.45}
+.fp-pill{padding:6px 9px;border-radius:999px;background:#edf6f0;color:#2e7551;font-size:10px;font-weight:850;white-space:nowrap}
+.fp-actions{display:grid;gap:8px}
+.fp-action{padding:13px 14px;border:1px solid #eee8f0;border-radius:12px;background:#fff}
+.fp-action strong{display:block;font-size:13px}
+.fp-action span{display:block;margin-top:3px;color:#756f79;font-size:11px}
+.fp-empty{padding:17px;border:1px dashed #d9d1da;border-radius:12px;color:#756f79;font-size:12px;line-height:1.5}
+.fp-links{display:grid;gap:8px}
+.fp-link{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 14px;border:1px solid #eee8f0;border-radius:12px;text-decoration:none;color:#28232c}
+.fp-link strong{display:block;font-size:13px}.fp-link span{display:block;margin-top:2px;color:#756f79;font-size:11px}.fp-arrow{color:#215c49;font-weight:900}
+.fp-feedback{padding:15px;border-radius:13px;background:#f1f7f3}
+.fp-feedback span{display:block;color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.fp-feedback p{margin:7px 0 0;font-size:14px;line-height:1.55}
+.fp-roadmap{margin-top:14px}
+.fp-roadmap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.fp-week{position:relative;min-height:122px;padding:14px;border:1px solid #e8e2e9;border-radius:14px;background:#fff}
+.fp-week.current{border-color:#2e7551;box-shadow:0 0 0 2px rgba(46,117,81,.08);background:#f8fcf9}
+.fp-week.completed{background:#fafafa}
+.fp-week-num{display:flex;justify-content:space-between;gap:8px;color:#756f79;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.06em}
+.fp-week h3{margin:10px 0 5px;font-size:14px}
+.fp-week p{margin:0;color:#756f79;font-size:10px;line-height:1.45}
+.fp-status{position:absolute;right:10px;bottom:10px;color:#2e7551;font-size:9px;font-weight:900}
+.fp-week.upcoming .fp-status{color:#aaa2aa}
+.fp-block{margin-top:10px;padding:13px 14px;border-radius:12px;background:#faf7fb;color:#756f79;font-size:11px;line-height:1.5}
+.fp-block strong{color:#28232c}
+@media(max-width:850px){.fp-hero,.fp-grid{grid-template-columns:1fr}.fp-roadmap-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fp-roadmap-grid{grid-template-columns:1fr}.fp-hero{padding:22px}.fp-hero h1{font-size:31px}}
+</style>
+
+<div class="fp">
+  <section class="fp-hero">
+    <div>
+      <p class="fp-kicker">NourisHer Foundations · Week {{ programme.current_week }} of 16</p>
+      <h1>{{ programme.current.title }}</h1>
+      <p>{{ programme.current.description }}</p>
+      <p style="margin-top:13px"><strong>{{ programme.current.phase }}</strong> · This week is about learning, practising and noticing what works in your actual life — not being perfect.</p>
+    </div>
+    <div class="fp-phase">
+      <span>Your Foundations phase</span>
+      <strong>{{ programme.current.phase }}</strong>
+      <small>Week {{ programme.phase_start }}–{{ programme.phase_end }} · {{ programme.phase_progress }} of {{ programme.phase_total }} weeks in this phase</small>
+      <div class="fp-progress"><span style="width:{{ (programme.phase_progress / programme.phase_total * 100)|round }}%"></span></div>
+    </div>
+  </section>
+
+  <div class="fp-grid">
+    <div>
+      <section class="fp-card">
+        <div class="fp-head">
+          <div><h2>This week's Foundations focus</h2><p>Your programme gives you the direction. Your existing coaching actions are where you practise it.</p></div>
+          <span class="fp-pill">Week {{ programme.current_week }}</span>
+        </div>
+
+        {% if actions %}
+        <div class="fp-actions">
+          {% for action in actions %}
+          <div class="fp-action">
+            <strong>{{ action.action_name }}</strong>
+            <span>{% if action.target_count %}Target: {{ action.target_count }} {{ action.target_unit or "" }} · {% endif %}Track this in My Data.</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="fp-empty">Your Foundations actions will appear here once Sushma prepares them for your coaching week. You do not need to create a separate list of habits yourself.</div>
+        {% endif %}
+
+        <div class="fp-block"><strong>Remember:</strong> the goal is not to collect more habits. The first eight weeks build your Foundations actions; from Week 9 onward, the work is making those same habits survive real life.</div>
+      </section>
+
+      <section class="fp-card fp-roadmap">
+        <div class="fp-head">
+          <div><h2>Your 16-week journey</h2><p>Build → Practise → Adapt → Own</p></div>
+        </div>
+        <div class="fp-roadmap-grid">
+          {% for week in programme.weeks %}
+          <article class="fp-week {{ week.status }}">
+            <div class="fp-week-num"><span>Week {{ week.week_number }}</span><span>{{ week.phase }}</span></div>
+            <h3>{{ week.title }}</h3>
+            <p>{{ week.description }}</p>
+            <span class="fp-status">
+              {% if week.status == "current" %}You are here
+              {% elif week.status == "completed" %}Completed
+              {% else %}Coming up{% endif %}
+            </span>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="fp-card">
+        <div class="fp-head"><div><h2>Keep this week simple</h2><p>The programme sits alongside the tools you already use.</p></div></div>
+        <div class="fp-links">
+          <a class="fp-link" href="/client/{{ access_token }}/data"><div><strong>My Data</strong><span>Update today's actions and see your week</span></div><span class="fp-arrow">→</span></a>
+          <a class="fp-link" href="/client/{{ access_token }}/workouts"><div><strong>Strength</strong><span>Your assigned workouts and session history</span></div><span class="fp-arrow">→</span></a>
+          <a class="fp-link" href="/client/{{ access_token }}/progress"><div><strong>Progress</strong><span>Look back at your coaching journey</span></div><span class="fp-arrow">→</span></a>
+          <a class="fp-link" href="/client/{{ access_token }}#weekly-reflection"><div><strong>Weekly reflection</strong><span>Tell Sushma what went well and what felt difficult</span></div><span class="fp-arrow">→</span></a>
+        </div>
+      </section>
+
+      <section class="fp-card" style="margin-top:12px">
+        <div class="fp-head"><div><h2>Your strength work</h2><p>Two guided strength sessions are part of Foundations.</p></div></div>
+        {% if workouts %}
+          {% for workout in workouts[:3] %}
+          <div style="padding:10px 0;border-top:1px solid #eee8f0">
+            <strong style="font-size:13px">{{ workout.title }}</strong>
+            <span style="display:block;margin-top:2px;color:#756f79;font-size:10px">{{ workout.duration_minutes or "Guided" }}{% if workout.duration_minutes %} min{% endif %} · {{ workout.status|replace("_"," ")|title }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="fp-empty">Your guided strength sessions will appear here once Sushma assigns them.</div>
+        {% endif %}
+      </section>
+
+      {% if coach_weekly_feedback and coach_weekly_feedback.client_feedback %}
+      <section class="fp-card" style="margin-top:12px">
+        <div class="fp-head"><div><h2>A note from Sushma 💚</h2><p>Your current coaching feedback.</p></div></div>
+        <div class="fp-feedback"><span>From Sushma</span><p>{{ coach_weekly_feedback.client_feedback }}</p></div>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
