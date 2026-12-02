@@ -25,9 +25,9 @@ router = APIRouter()
 BASE_DIR = Path(__file__).resolve().parents[2]
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
-ensure_foundations_cohort_schema()
 
 def _member(access_token: str):
+    ensure_foundations_cohort_schema()
     client = get_client_by_token(access_token)
     if not client or str(client.get("program") or "").strip().lower() != "foundations":
         raise HTTPException(status_code=404, detail="Foundations member not found")
