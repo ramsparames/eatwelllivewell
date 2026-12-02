@@ -108,7 +108,7 @@
         <h3>Member engagement</h3>
         <p class="fc-muted">This is for coaching visibility — not a 0/7 daily-update score.</p>
         <div class="fc-three">
-          <div class="fc-stat"><span>Actions available</span><strong>{{ actions|length }}</strong></div>
+          <div class="fc-stat"><span>Actions in member system</span><strong>{{ cumulative_actions|length }}</strong></div>
           <div class="fc-stat"><span>Members</span><strong>{{ engagement|length }}</strong></div>
           <div class="fc-stat"><span>Reflections submitted</span><strong>{{ engagement|selectattr("reflection_submitted")|list|length }}</strong></div>
         </div>
