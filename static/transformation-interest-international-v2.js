@@ -20,7 +20,7 @@
   if (savedLead.phone && field("phone")) field("phone").value = savedLead.phone;
 
   const prefillFields = [
-    "name", "email", "country", "phone", "age_range", "goals",
+    "name", "email", "country", "phone", "age_range", "goal_primary", "goal_secondary",
     "frustration", "readiness", "timeline", "why_now"
   ];
 
@@ -69,12 +69,12 @@
       email: field("email")?.value.trim() || "",
       phone: field("phone")?.value.trim() || "",
       country: field("country")?.value || "",
-      age_range: form.querySelector('[name="age_range"]:checked')?.value || "",
+      age_range: field("age_range")?.value || "",
       occupation: "International enquiry",
       goals,
-      frustration: form.querySelector('[name="frustration"]:checked')?.value || "",
-      readiness: form.querySelector('[name="readiness"]:checked')?.value || "",
-      timeline: form.querySelector('[name="timeline"]:checked')?.value || "",
+      frustration: field("frustration")?.value || "",
+      readiness: field("readiness")?.value || "",
+      timeline: field("timeline")?.value || "",
       why_now: field("why_now")?.value.trim() || "",
       source,
       snapshot_id: querySnapshotId ? Number(querySnapshotId) : null,
