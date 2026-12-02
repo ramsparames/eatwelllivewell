@@ -122,6 +122,7 @@ def create_database() -> None:
                         ON DELETE SET NULL,
 
                     name TEXT NOT NULL,
+                    email TEXT NOT NULL DEFAULT '',
                     phone TEXT NOT NULL,
                     age_range TEXT NOT NULL DEFAULT '',
                     occupation TEXT NOT NULL,
@@ -154,6 +155,13 @@ def create_database() -> None:
                 """
                 ALTER TABLE transformation_interest_leads
                 ADD COLUMN IF NOT EXISTS country TEXT NOT NULL DEFAULT ''
+                """
+            )
+
+            cursor.execute(
+                """
+                ALTER TABLE transformation_interest_leads
+                ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT ''
                 """
             )
 
@@ -878,6 +886,7 @@ def save_transformation_interest(
     *,
     snapshot_id: int | None,
     name: str,
+    email: str,
     phone: str,
     country: str,
     age_range: str,
@@ -932,6 +941,7 @@ def save_transformation_interest(
                 INSERT INTO transformation_interest_leads (
                     snapshot_id,
                     name,
+                    email,
                     phone,
                     country,
                     age_range,
@@ -953,6 +963,7 @@ def save_transformation_interest(
                 (
                     linked_snapshot_id,
                     name,
+                    email,
                     phone,
                     country,
                     age_range,
@@ -2726,6 +2737,7 @@ def get_transformation_interest_by_id(
                     id,
                     snapshot_id,
                     name,
+                    email,
                     phone,
                     age_range,
                     occupation,
