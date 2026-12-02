@@ -221,6 +221,20 @@ def get_actions(cohort_id, week_number):
             return cursor.fetchall()
 
 
+def get_actions_through_week(cohort_id, week_number):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT * FROM foundations_actions
+                WHERE cohort_id=%s AND week_number<=%s AND active=TRUE
+                ORDER BY week_number, id
+                """,
+                (cohort_id, week_number),
+            )
+            return cursor.fetchall()
+
+
 def add_action(cohort_id, week_number, name, target_count, target_unit):
     with get_connection() as connection:
         with connection.cursor() as cursor:
