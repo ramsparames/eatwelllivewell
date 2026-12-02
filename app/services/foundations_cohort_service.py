@@ -132,6 +132,112 @@ def ensure_foundations_cohort_schema() -> None:
                 )
 
 
+            _seed_foundations_curriculum(cohort_id)
+
+
+FOUNDATIONS_CURRICULUM = {
+    1: {
+        "teaching": "Start with the basics. The goal this week is not to change everything at once. Notice how your usual meals, hunger, energy and routine fit together, then make two small changes you can repeat.",
+        "reflection_prompt": "What felt easiest to repeat this week? What made it harder?",
+    },
+    2: {
+        "teaching": "Keep the first actions going rather than adding more. Look for the meals and situations where your new habits already feel natural, and simplify the ones that still feel difficult.",
+        "reflection_prompt": "Which action is starting to feel more natural? Where do you still need a simpler plan?",
+    },
+    3: {
+        "teaching": "Add the next layer without dropping what you have already built. Think about how balanced meals and movement can fit around your real schedule, not an ideal one.",
+        "reflection_prompt": "What changed when you tried the new actions alongside your earlier ones?",
+    },
+    4: {
+        "teaching": "Make the Foundations practical. Use the actions across ordinary family meals, workdays and weekends. The aim is consistency, not perfection.",
+        "reflection_prompt": "Where did the Foundations approach fit well into real life? Where did you have to adapt?",
+    },
+    5: {
+        "teaching": "Consistency matters more than a perfect week. Keep the actions you have built and practise showing up even when motivation is low.",
+        "reflection_prompt": "What helps you keep going on an ordinary or difficult day?",
+    },
+    6: {
+        "teaching": "Before adding anything new, notice what is becoming automatic. If an action is too complicated, make it smaller or easier to repeat.",
+        "reflection_prompt": "Which part of your routine now needs less thought? Which part still needs attention?",
+    },
+    7: {
+        "teaching": "Bring the final Foundations actions into your routine. You now have a fuller set of tools; the goal is to learn how they work together rather than chase perfection.",
+        "reflection_prompt": "Which combination of actions works best for your routine?",
+    },
+    8: {
+        "teaching": "Pause and practise the full Foundations set. This is a consolidation week: notice what is working, what needs adjusting and what you want to carry forward.",
+        "reflection_prompt": "Looking at all eight actions, which ones make the biggest difference for you?",
+    },
+    9: {
+        "teaching": "Real life will interrupt routines. Learn to protect the basics during busy weeks instead of abandoning everything until life becomes calm again.",
+        "reflection_prompt": "When your week gets busy, which Foundations actions are easiest to protect?",
+    },
+    10: {
+        "teaching": "Eating out and social occasions are part of life. Practise making a reasonable choice, enjoying the occasion and returning to your normal routine at the next opportunity.",
+        "reflection_prompt": "What helped you enjoy social food without feeling that you had gone off track?",
+    },
+    11: {
+        "teaching": "Travel and changing routines need a fallback plan, not a perfect plan. Decide what your minimum version of the Foundations looks like when your normal routine is unavailable.",
+        "reflection_prompt": "What is your simplest fallback when your normal routine changes?",
+    },
+    12: {
+        "teaching": "Stress and poor sleep can make everything feel harder. Focus on the basics you can control and avoid turning one difficult day into a difficult week.",
+        "reflection_prompt": "What helps you stay steady when energy, sleep or stress are not ideal?",
+    },
+    13: {
+        "teaching": "Start owning the system. Identify the actions that matter most to you and understand why they work in your own life.",
+        "reflection_prompt": "Which Foundations habits are now genuinely yours?",
+    },
+    14: {
+        "teaching": "Messy weeks are normal. Create a simple reset plan for getting back to your routine without waiting for Monday or starting over from zero.",
+        "reflection_prompt": "What will you do the next time you have a messy week?",
+    },
+    15: {
+        "teaching": "Practise making decisions independently. Use what you have learned to decide what fits your goals, your body, your schedule and your life.",
+        "reflection_prompt": "Where do you feel more confident making your own decisions now?",
+    },
+    16: {
+        "teaching": "Look back at the system you have built. Choose the habits and strategies you want to carry forward, and define what staying on track means for you.",
+        "reflection_prompt": "What will you keep doing after Foundations ends?",
+    },
+}
+
+FOUNDATIONS_ACTIONS = [
+    (1, "Build a balanced first meal around a protein source", 5, "days"),
+    (1, "Include a fruit or vegetable with at least one main meal", 5, "days"),
+    (3, "Use a simple balanced-plate approach for your main meals", 5, "days"),
+    (3, "Make time for intentional movement that fits your routine", 5, "days"),
+    (5, "Include two planned strength or movement sessions each week", 2, "sessions"),
+    (5, "Notice hunger and fullness before deciding what and how much to eat", 5, "days"),
+    (7, "Plan ahead for one busy day, outing or weekend situation", 1, "time"),
+    (7, "Use your Foundations actions together for a normal week", 5, "days"),
+]
+
+def _seed_foundations_curriculum(cohort_id):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            for week_number, content in FOUNDATIONS_CURRICULUM.items():
+                cursor.execute(
+                    """
+                    UPDATE foundations_weeks
+                    SET teaching = COALESCE(teaching, %s),
+                        reflection_prompt = COALESCE(reflection_prompt, %s),
+                        updated_at = NOW()
+                    WHERE cohort_id=%s AND week_number=%s
+                    """,
+                    (content["teaching"], content["reflection_prompt"], cohort_id, week_number),
+                )
+            for week_number, action_name, target_count, target_unit in FOUNDATIONS_ACTIONS:
+                cursor.execute(
+                    """
+                    INSERT INTO foundations_actions
+                        (cohort_id, week_number, action_name, target_count, target_unit)
+                    VALUES (%s,%s,%s,%s,%s)
+                    ON CONFLICT (cohort_id, week_number, action_name) DO NOTHING
+                    """,
+                    (cohort_id, week_number, action_name, target_count, target_unit),
+                )
+
 def get_cohort():
     ensure_foundations_cohort_schema()
     with get_connection() as connection:
