@@ -40,13 +40,17 @@
     }
   });
 
-  const goalBoxes = [...form.querySelectorAll('input[name="goals"]')];
-  goalBoxes.forEach((box) => box.addEventListener("change", () => {
-    if (goalBoxes.filter((item) => item.checked).length > 2) {
-      box.checked = false;
-      alert("Please choose up to two priorities.");
+  const goalPrimary = document.getElementById("v2-goal-primary");
+  const goalSecondary = document.getElementById("v2-goal-secondary");
+
+  goalPrimary?.addEventListener("change", () => {
+    [...goalSecondary.options].forEach((option) => {
+      option.disabled = option.value && option.value === goalPrimary.value;
+    });
+    if (goalSecondary.value === goalPrimary.value) {
+      goalSecondary.value = "";
     }
-  }));
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -55,12 +59,7 @@
       return;
     }
 
-    const goals = goalBoxes.filter((item) => item.checked).map((item) => item.value);
-    if (!goals.length) {
-      alert("Please choose at least one priority.");
-      return;
-    }
-
+    const goals = [goalPrimary?.value, goalSecondary?.value].filter(Boolean);
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
     submit.textContent = "Sending…";
