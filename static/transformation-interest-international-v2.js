@@ -40,18 +40,6 @@
     }
   });
 
-  const goalPrimary = document.getElementById("v2-goal-primary");
-  const goalSecondary = document.getElementById("v2-goal-secondary");
-
-  goalPrimary?.addEventListener("change", () => {
-    [...goalSecondary.options].forEach((option) => {
-      option.disabled = option.value && option.value === goalPrimary.value;
-    });
-    if (goalSecondary.value === goalPrimary.value) {
-      goalSecondary.value = "";
-    }
-  });
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form.checkValidity()) {
@@ -59,7 +47,7 @@
       return;
     }
 
-    const goals = [goalPrimary?.value, goalSecondary?.value].filter(Boolean);
+    const goals = [field("goal_primary")?.value].filter(Boolean);
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
     submit.textContent = "Sending…";
@@ -68,14 +56,14 @@
       name: field("name")?.value.trim() || "",
       email: field("email")?.value.trim() || "",
       phone: field("phone")?.value.trim() || "",
-      country: field("country")?.value || "",
+      country: field("country_timezone")?.value.trim() || "",
       age_range: field("age_range")?.value || "",
       occupation: "International enquiry",
       goals,
-      frustration: field("frustration")?.value || "",
-      readiness: field("readiness")?.value || "",
-      timeline: field("timeline")?.value || "",
-      why_now: field("why_now")?.value.trim() || "",
+      frustration: "",
+      readiness: "",
+      timeline: "",
+      why_now: "",
       source,
       snapshot_id: querySnapshotId ? Number(querySnapshotId) : null,
       website: ""
@@ -116,7 +104,7 @@
       console.error("International v2 enquiry submission failed:", error);
       alert(error.message || "We couldn't send your enquiry. Please try again.");
       submit.disabled = false;
-      submit.textContent = "I'd like to explore NourisHer →";
+      submit.textContent = "Request My Coaching Consultation";
     }
   });
 })();
