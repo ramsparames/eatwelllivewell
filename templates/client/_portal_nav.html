@@ -47,15 +47,16 @@
       </div>
     </div>
     <nav class="nh-nav" aria-label="Client portal">
-      <a class="{% if active_tab == 'home' %}active{% endif %}" href="/client/{{ access_token }}">Home</a>
       {% if (client.program or "")|lower == "foundations" %}
       <a class="{% if active_tab == 'foundations' %}active{% endif %}" href="/client/{{ access_token }}/foundations">Foundations</a>
-      {% endif %}
+      {% else %}
+      <a class="{% if active_tab == 'home' %}active{% endif %}" href="/client/{{ access_token }}">Home</a>
       <a class="{% if active_tab == 'data' %}active{% endif %}" href="/client/{{ access_token }}/data">My Data</a>
       <a class="{% if active_tab == 'workouts' %}active{% endif %}" href="/client/{{ access_token }}/workouts">
         Workouts{% if active_workout_count is defined and active_workout_count %}<span class="nh-badge">{{ active_workout_count }}</span>{% endif %}
       </a>
       <a class="{% if active_tab == 'progress' %}active{% endif %}" href="/client/{{ access_token }}/progress">Progress</a>
+      {% endif %}
     </nav>
   </header>
 </div>
