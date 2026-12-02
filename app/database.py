@@ -2657,6 +2657,7 @@ def get_transformation_interests() -> list[dict[str, Any]]:
                     i.id,
                     i.snapshot_id,
                     i.name,
+                    i.email,
                     i.phone,
                     i.age_range,
                     i.occupation,
