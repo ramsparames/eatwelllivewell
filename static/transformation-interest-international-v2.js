@@ -88,7 +88,19 @@
         body: JSON.stringify(payload)
       });
 
-      const data = await response.json();
+      const responseText = await response.text();
+      let data = {};
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch (_) {
+        console.error("International enquiry returned non JSON response:", response.status, responseText);
+        throw new Error(
+          response.status >= 500
+            ? "Something went wrong while saving your enquiry. Please try again in a moment."
+            : "We couldn't send your enquiry. Please check your details and try again."
+        );
+      }
+
       if (!response.ok || data.status !== "saved") {
         throw new Error(data.message || data.detail || "We couldn't send your enquiry. Please try again.");
       }
