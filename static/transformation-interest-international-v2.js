@@ -1,0 +1,111 @@
+(() => {
+  const form = document.getElementById("international-v2-form");
+  if (!form) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const adSource = params.get("source") || params.get("utm_source") || "direct";
+  const source = `international-v2:${adSource}`;
+  const querySnapshotId = params.get("snapshot_id");
+
+  let savedLead = {};
+  try {
+    savedLead = JSON.parse(localStorage.getItem("nourisherLead") || "{}");
+  } catch (_) {
+    savedLead = {};
+  }
+
+  const field = (name) => form.querySelector(`[name="${name}"]`);
+  if (savedLead.name && field("name")) field("name").value = savedLead.name;
+  if (savedLead.email && field("email")) field("email").value = savedLead.email;
+  if (savedLead.phone && field("phone")) field("phone").value = savedLead.phone;
+
+  const prefillFields = [
+    "name", "email", "country", "phone", "age_range", "goals",
+    "frustration", "readiness", "timeline", "why_now"
+  ];
+
+  prefillFields.forEach((name) => {
+    const value = params.get(name);
+    if (!value) return;
+    const fields = [...form.querySelectorAll(`[name="${name}"]`)];
+    if (!fields.length) return;
+
+    if (fields[0].type === "radio" || fields[0].type === "checkbox") {
+      const values = value.split(",").map((item) => item.trim());
+      fields.forEach((item) => {
+        item.checked = values.includes(item.value);
+      });
+    } else {
+      fields[0].value = value;
+    }
+  });
+
+  const goalBoxes = [...form.querySelectorAll('input[name="goals"]')];
+  goalBoxes.forEach((box) => box.addEventListener("change", () => {
+    if (goalBoxes.filter((item) => item.checked).length > 2) {
+      box.checked = false;
+      alert("Please choose up to two priorities.");
+    }
+  }));
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const goals = goalBoxes.filter((item) => item.checked).map((item) => item.value);
+    if (!goals.length) {
+      alert("Please choose at least one priority.");
+      return;
+    }
+
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = "Sending…";
+
+    const payload = {
+      name: field("name")?.value.trim() || "",
+      email: field("email")?.value.trim() || "",
+      phone: field("phone")?.value.trim() || "",
+      country: field("country")?.value || "",
+      age_range: form.querySelector('[name="age_range"]:checked')?.value || "",
+      occupation: "International enquiry",
+      goals,
+      frustration: form.querySelector('[name="frustration"]:checked')?.value || "",
+      readiness: form.querySelector('[name="readiness"]:checked')?.value || "",
+      timeline: form.querySelector('[name="timeline"]:checked')?.value || "",
+      why_now: field("why_now")?.value.trim() || "",
+      source,
+      snapshot_id: querySnapshotId ? Number(querySnapshotId) : null,
+      website: ""
+    };
+
+    try {
+      const response = await fetch("/transformation-interest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (!response.ok || data.status !== "saved") {
+        throw new Error(data.message || data.detail || "We couldn't send your enquiry. Please try again.");
+      }
+
+      const thankYouUrl = new URL(
+        "/transformation-interest-international-thank-you",
+        window.location.origin
+      );
+      thankYouUrl.searchParams.set("interest_id", String(data.interest_id));
+      thankYouUrl.searchParams.set("name", payload.name);
+      window.location.assign(thankYouUrl.toString());
+    } catch (error) {
+      console.error("International v2 enquiry submission failed:", error);
+      alert(error.message || "We couldn't send your enquiry. Please try again.");
+      submit.disabled = false;
+      submit.textContent = "I'd like to explore NourisHer →";
+    }
+  });
+})();
