@@ -64,7 +64,10 @@
     .iv2-emphasis{max-width:860px;margin:48px auto 0;text-align:center}
     .iv2-emphasis h3{margin:0;font-family:var(--iv2-serif);font-size:clamp(34px,4vw,50px);font-weight:500;line-height:1.08}
     .iv2-emphasis p{margin:18px auto 0;max-width:720px;color:var(--iv2-soft);font-size:17px;line-height:1.65}
-    .iv2-method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .iv2-method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .iv2-method{min-width:0}
+    .iv2-method h3{font-size:28px}
+    .iv2-method p{max-width:300px}
     .iv2-method{padding:34px;border-radius:24px;background:#fff;border:1px solid #e1e4de}
     .iv2-method:nth-child(2),.iv2-method:nth-child(5){background:#f5f8f5}
     .iv2-method-number{color:var(--iv2-green);font-size:12px;font-weight:800;letter-spacing:.14em}
@@ -186,12 +189,13 @@
   <div class="iv2-wrap iv2-nav">
     <a aria-label="Eat Well Live Well home" class="wordmark" href="/index"><span>Eat</span><span class="script">well</span><span>Live</span><span class="script">well</span></a>
     <nav class="iv2-nav-links" aria-label="Page navigation">
+      <a href="#journey">6-Month Journey</a>
+      <a href="#included">What's Included</a>
       <a href="#method">The Method</a>
       <a href="#stories">Stories</a>
-      <a href="#international">Around the world</a>
-      <a href="#sushma">Sushma</a>
+      <a href="#sushma">About Sushma</a>
     </nav>
-    <a class="iv2-btn iv2-btn-primary iv2-nav-cta" href="#enquiry">Start Your Enquiry →</a>
+    <a class="iv2-btn iv2-btn-primary iv2-nav-cta" href="#enquiry">Explore Coaching →</a>
   </div>
 </header>
 
@@ -358,7 +362,7 @@
   </div>
 </section>
 
-<section class="iv2-section iv2-section-sage">
+<section class="iv2-section iv2-section-sage" id="included">
   <div class="iv2-wrap">
     <div class="iv2-center-head">
       <p class="iv2-eyebrow">What's included</p>
@@ -379,7 +383,10 @@
   </div>
 </section>
 
-<section class="iv2-section iv2-section-sage">
+<section class="iv2-section iv2-section-sage" id="how-it-works">
+  <div class="iv2-wrap">
+    <div class="iv2-center-head">
+      <p class="iv2-eyebrow">How the coaching works</p>
       <h2>Understand. Personalise. Practise. Adapt. Sustain.</h2>
       <p>Six months of personalised coaching is not about following instructions forever. It is about learning how to make better decisions for yourself.</p>
     </div>
