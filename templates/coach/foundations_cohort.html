@@ -112,11 +112,11 @@
         </div>
         <div style="overflow:auto;margin-top:12px">
           <table class="fc-table">
-            <thead><tr><th>Member</th><th>Actions</th><th>Reflection</th><th>Last activity</th></tr></thead>
+            <thead><tr><th>Member</th><th>Actions</th><th>Reflection</th><th>Last activity</th><th>Member view</th></tr></thead>
             <tbody>
             {% for m in engagement %}
-            <tr><td><strong>{{ m.name }}</strong></td><td>{{ m.actions_completed or 0 }} / {{ m.actions_available or 0 }}</td><td>{% if m.reflection_submitted %}Submitted{% else %}Not yet{% endif %}</td><td>{{ m.last_action_activity.strftime("%d %b %I:%M %p") if m.last_action_activity else "—" }}</td></tr>
-            {% else %}<tr><td colspan="4">No enrolled members yet.</td></tr>{% endfor %}
+            <tr><td><strong>{{ m.name }}</strong></td><td>{{ m.actions_completed or 0 }} / {{ m.actions_available or 0 }}</td><td>{% if m.reflection_submitted %}Submitted{% else %}Not yet{% endif %}</td><td>{{ m.last_action_activity.strftime("%d %b %I:%M %p") if m.last_action_activity else "—" }}</td><td>{% if m.access_token %}<a href="/client/{{ m.access_token }}/foundations" target="_blank" rel="noopener">Open →</a>{% else %}No portal access{% endif %}</td></tr>
+            {% else %}<tr><td colspan="5">No enrolled members yet.</td></tr>{% endfor %}
             </tbody>
           </table>
         </div>
