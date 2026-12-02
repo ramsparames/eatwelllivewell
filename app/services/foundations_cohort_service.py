@@ -328,9 +328,9 @@ def get_member_actions(enrollment_id, cohort_id, week_number):
                        ) AS completed_today
                 FROM foundations_actions a
                 WHERE a.cohort_id=%s
-                  AND a.week_number=%s
+                  AND a.week_number <= %s
                   AND a.active=TRUE
-                ORDER BY a.id
+                ORDER BY a.week_number, a.id
                 """,
                 (enrollment_id, cohort_id, week_number),
             )
@@ -425,7 +425,7 @@ def get_member_engagement(cohort_id, week_number):
                 LEFT JOIN client_portal_access cpa ON cpa.client_id=c.id AND cpa.enabled=TRUE
                 LEFT JOIN foundations_actions a
                     ON a.cohort_id=e.cohort_id
-                   AND a.week_number=%s
+                   AND a.week_number <= %s
                    AND a.active=TRUE
                 LEFT JOIN foundations_action_logs l
                     ON l.enrollment_id=e.id
