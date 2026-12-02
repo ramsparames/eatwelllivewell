@@ -882,6 +882,46 @@ def get_lead_by_id(lead_id: int) -> dict[str, Any] | None:
             )
 
             return cursor.fetchone()
+def ensure_transformation_interest_schema() -> None:
+    """Ensure the enquiry table has the fields used by the international form."""
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS transformation_interest_leads (
+                    id BIGSERIAL PRIMARY KEY,
+                    snapshot_id BIGINT REFERENCES snapshot_submissions(id)
+                        ON DELETE SET NULL,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL DEFAULT '',
+                    phone TEXT NOT NULL,
+                    age_range TEXT NOT NULL DEFAULT '',
+                    occupation TEXT NOT NULL,
+                    goals JSONB NOT NULL DEFAULT '[]'::jsonb,
+                    frustration TEXT NOT NULL DEFAULT '',
+                    readiness TEXT NOT NULL DEFAULT '',
+                    timeline TEXT NOT NULL DEFAULT '',
+                    why_now TEXT NOT NULL DEFAULT '',
+                    source TEXT NOT NULL DEFAULT 'direct',
+                    status TEXT NOT NULL DEFAULT 'new',
+                    coach_notes TEXT,
+                    submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+            cursor.execute(
+                "ALTER TABLE transformation_interest_leads ADD COLUMN IF NOT EXISTS country TEXT NOT NULL DEFAULT ''"
+            )
+            cursor.execute(
+                "ALTER TABLE transformation_interest_leads ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT ''"
+            )
+            cursor.execute(
+                "ALTER TABLE transformation_interest_leads ADD COLUMN IF NOT EXISTS age_range TEXT NOT NULL DEFAULT ''"
+            )
+        connection.commit()
+
+
 def save_transformation_interest(
     *,
     snapshot_id: int | None,
