@@ -75,6 +75,8 @@
     .iv2-method p{margin:0;color:var(--iv2-soft);line-height:1.6;font-size:15px}
     .iv2-video-card{max-width:980px;margin:0 auto;padding:20px;border-radius:30px;background:#fff;border:1px solid #e1e4de;box-shadow:0 18px 50px rgba(36,56,44,.08)}
     .iv2-video-placeholder{min-height:440px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(135deg,#dfece4,#f5f4ee);text-align:center;padding:40px}
+    .iv2-video-embed{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000}
+    .iv2-video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
     .iv2-play{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--iv2-green);color:#fff;font-size:27px;margin:0 auto 20px;box-shadow:0 14px 28px rgba(36,110,89,.2)}
     .iv2-video-placeholder h3{margin:0;font-family:var(--iv2-serif);font-size:40px;font-weight:500}
     .iv2-video-placeholder p{max-width:580px;margin:12px auto 0;color:var(--iv2-soft);line-height:1.6}
@@ -310,12 +312,13 @@
       <p>Sushma explains the philosophy behind the approach, what changes after 40, and why the answer is rarely another restrictive plan.</p>
     </div>
     <div class="iv2-video-card">
-      <div class="iv2-video-placeholder">
-        <div>
-          <div class="iv2-play">▶</div>
-          <h3>Hear from Sushma</h3>
-          <p>This space is ready for a short NourisHer introduction video. The goal is simple: let an international prospect meet Sushma and understand the method before completing the enquiry.</p>
-        </div>
+      <div class="iv2-video-embed">
+        <iframe
+          src="https://www.youtube.com/embed/lcfEdw9zs8w"
+          title="NourisHer introduction by Sushma"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
       </div>
     </div>
   </div>
