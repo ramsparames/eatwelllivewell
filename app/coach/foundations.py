@@ -10,6 +10,7 @@ from app.services.foundations_cohort_service import (
     get_weeks,
     get_week,
     get_actions,
+    get_actions_through_week,
     add_action,
     save_week,
     get_sessions,
@@ -43,6 +44,7 @@ def foundations_cohort(request: Request, week: int | None = None):
     week_data = get_week(cohort["id"], current_week)
     weeks = get_weeks(cohort["id"])
     actions = get_actions(cohort["id"], current_week)
+    cumulative_actions = get_actions_through_week(cohort["id"], current_week)
     sessions = get_sessions(cohort["id"], current_week)
     engagement = get_member_engagement(cohort["id"], current_week)
     return templates.TemplateResponse(
@@ -55,6 +57,7 @@ def foundations_cohort(request: Request, week: int | None = None):
             "selected_week": current_week,
             "week_data": week_data,
             "actions": actions,
+            "cumulative_actions": cumulative_actions,
             "sessions": sessions,
             "engagement": engagement,
         },
