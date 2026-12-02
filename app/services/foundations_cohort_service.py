@@ -409,6 +409,7 @@ def get_member_engagement(cohort_id, week_number):
                     c.id AS client_id,
                     c.name,
                     c.email,
+                    cpa.access_token,
                     COUNT(DISTINCT l.action_id) FILTER (WHERE l.completed)
                         AS actions_completed,
                     COUNT(DISTINCT a.id) AS actions_available,
@@ -421,6 +422,7 @@ def get_member_engagement(cohort_id, week_number):
                     ) AS reflection_submitted
                 FROM foundations_enrollments e
                 JOIN clients c ON c.id=e.client_id
+                LEFT JOIN client_portal_access cpa ON cpa.client_id=c.id AND cpa.enabled=TRUE
                 LEFT JOIN foundations_actions a
                     ON a.cohort_id=e.cohort_id
                    AND a.week_number=%s
@@ -440,7 +442,7 @@ def get_member_engagement(cohort_id, week_number):
                        )
                 WHERE e.cohort_id=%s
                   AND e.status='enrolled'
-                GROUP BY e.id, c.id, c.name, c.email
+                GROUP BY e.id, c.id, c.name, c.email, cpa.access_token
                 ORDER BY c.name
                 """,
                 (
