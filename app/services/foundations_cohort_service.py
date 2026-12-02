@@ -15,7 +15,11 @@ def ensure_foundations_cohort_schema() -> None:
             cursor.execute("""CREATE TABLE IF NOT EXISTS foundations_sessions (id BIGSERIAL PRIMARY KEY, cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE, week_number INTEGER NOT NULL, session_type TEXT NOT NULL, title TEXT NOT NULL, session_date DATE, session_time TIME, meeting_url TEXT, notes TEXT, active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())""")
             cursor.execute("""CREATE TABLE IF NOT EXISTS foundations_action_logs (id BIGSERIAL PRIMARY KEY, enrollment_id BIGINT NOT NULL REFERENCES foundations_enrollments(id) ON DELETE CASCADE, action_id BIGINT NOT NULL REFERENCES foundations_actions(id) ON DELETE CASCADE, tracked_on DATE NOT NULL, completed BOOLEAN NOT NULL DEFAULT TRUE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(enrollment_id, action_id, tracked_on))""")
             cursor.execute("""CREATE TABLE IF NOT EXISTS foundations_reflections (id BIGSERIAL PRIMARY KEY, enrollment_id BIGINT NOT NULL REFERENCES foundations_enrollments(id) ON DELETE CASCADE, week_number INTEGER NOT NULL, wins TEXT, challenges TEXT, support_needed TEXT, submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(enrollment_id, week_number))""")
-            cursor.execute("""INSERT INTO foundations_weeks (cohort_id, week_number, phase, title, description) SELECT c.id, v.week_number, v.phase, v.title, v.description FROM foundations_cohorts c CROSS JOIN (VALUES __VALUES__) AS v(week_number, phase, title, description) WHERE c.name=%s ON CONFLICT (cohort_id, week_number) DO NOTHING""".replace("__VALUES__", (1, 'Build', 'Start here', 'Understand the NourisHer approach and make the first small changes feel easy to repeat.'),
+            cursor.execute("""INSERT INTO foundations_weeks (cohort_id, week_number, phase, title, description)
+                SELECT c.id, v.week_number, v.phase, v.title, v.description
+                FROM foundations_cohorts c
+                CROSS JOIN (VALUES
+                (1, 'Build', 'Start here', 'Understand the NourisHer approach and make the first small changes feel easy to repeat.'),
 (2, 'Build', 'Build the basics', 'Practise your first Foundations actions and notice what makes them easier or harder in real life.'),
 (3, 'Build', 'Add the next layer', 'Keep the earlier actions going while the next part of the system is introduced.'),
 (4, 'Build', 'Make it practical', 'Move from knowing the principles to using them across normal meals, work and family life.'),
@@ -30,11 +34,10 @@ def ensure_foundations_cohort_schema() -> None:
 (13, 'Own', 'Your personal system', 'Identify which habits matter most to you and how you will keep them going.'),
 (14, 'Own', 'Plan for messy weeks', 'Create your own reset and recovery plan instead of waiting for a perfect Monday.'),
 (15, 'Own', 'Independence', 'Practise making decisions without needing someone else to tell you exactly what to do.'),
-(16, 'Own', 'Carry it forward', 'Review what you learned and leave with a system you can continue using independently.')), (COHORT_NAME,))
-def get_cohort():
-    ensure_foundations_cohort_schema()
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
+(16, 'Own', 'Carry it forward', 'Review what you learned and leave with a system you can continue using independently.')
+                ) AS v(week_number, phase, title, description)
+                WHERE c.name=%s
+                ON CONFLICT (cohort_id, week_number) DO NOTHING""", (COHORT_NAME,))
             cursor.execute("SELECT c.*, COUNT(e.id) FILTER (WHERE e.status='enrolled') AS enrolled_count FROM foundations_cohorts c LEFT JOIN foundations_enrollments e ON e.cohort_id=c.id WHERE c.name=%s GROUP BY c.id", (COHORT_NAME,))
             return cursor.fetchone()
 
