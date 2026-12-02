@@ -67,20 +67,20 @@
       </section>
 
       <section class="fc-section">
-        <h3>Cohort actions</h3>
-        <p class="fc-muted">Assign the action once here. It applies to the entire cohort for Week {{ selected_week }}.</p>
-        {% if actions %}
+        <h3>Foundations actions</h3>
+        <p class="fc-muted">Actions are introduced at cohort level. Once introduced, they carry forward into every later week so members keep practising them while new actions are added.</p>
+        {% if cumulative_actions %}
         <div class="fc-list">
-          {% for action in actions %}
-          <div class="fc-item"><strong>{{ action.action_name }}</strong><span>{% if action.target_count %}{{ action.target_count }} {{ action.target_unit or "" }}{% else %}No numeric target{% endif %}</span></div>
+          {% for action in cumulative_actions %}
+          <div class="fc-item"><div><strong>{{ action.action_name }}</strong><span>Introduced Week {{ action.week_number }}</span></div><span>{% if action.target_count %}{{ action.target_count }} {{ action.target_unit or "" }}{% else %}No numeric target{% endif %}</span></div>
           {% endfor %}
         </div>
-        {% else %}<p class="fc-muted">No actions assigned for this week yet.</p>{% endif %}
+        {% else %}<p class="fc-muted">No Foundations actions have been introduced yet.</p>{% endif %}
         <form class="fc-form" style="margin-top:10px" method="post" action="/dashboard/foundations/action">
           <input type="hidden" name="week_number" value="{{ selected_week }}">
-          <div><label>Action</label><input name="action_name" placeholder="e.g. Add protein to breakfast" required></div>
+          <div><label>Introduce a new action in Week {{ selected_week }}</label><input name="action_name" placeholder="e.g. Add protein to breakfast" required></div>
           <div class="fc-grid2"><div><label>Target count (optional)</label><input type="number" min="1" name="target_count" placeholder="e.g. 5"></div><div><label>Unit</label><select name="target_unit"><option value="">Choose</option><option value="days">days</option><option value="sessions">sessions</option><option value="times">times</option></select></div></div>
-          <button class="fc-btn" type="submit">Add cohort action</button>
+          <button class="fc-btn" type="submit">Introduce cohort action</button>
         </form>
       </section>
 
