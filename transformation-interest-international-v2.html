@@ -368,18 +368,56 @@
 
     <form class="iv2-form-card" id="international-v2-form" novalidate>
       <div class="iv2-form-stage">
-        <p class="iv2-eyebrow">A few questions first</p>
+        <p class="iv2-eyebrow">Your details</p>
+        <h2>How can Sushma reach you?</h2>
+        <p>Start with your contact details. These are used only to follow up with you about your NourisHer enquiry.</p>
+
+        <div class="iv2-form-grid">
+          <div class="iv2-form-field">
+            <label for="v2-name">Name</label>
+            <input id="v2-name" name="name" autocomplete="name" maxlength="120" required>
+          </div>
+          <div class="iv2-form-field">
+            <label for="v2-email">Email address</label>
+            <input id="v2-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+          </div>
+          <div class="iv2-form-field">
+            <label for="v2-country">Country</label>
+            <select id="v2-country" name="country" required>
+              <option value="">Select your country</option>
+              <option>United States</option>
+              <option>Canada</option>
+              <option>United Kingdom</option>
+              <option>United Arab Emirates</option>
+              <option>Australia</option>
+              <option>Singapore</option>
+              <option>New Zealand</option>
+              <option>India</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="iv2-form-field">
+            <label for="v2-phone">Best WhatsApp number</label>
+            <input id="v2-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="iv2-form-divider"></div>
+
+      <div class="iv2-form-stage">
+        <p class="iv2-eyebrow">A few questions</p>
         <h2>What would you most like support with?</h2>
         <p>Choose the answers that feel closest to where you are today.</p>
 
         <div class="iv2-form-grid">
-          <div class="iv2-form-field full">
+          <div class="iv2-form-field">
             <label for="v2-age">What is your age group?</label>
             <select id="v2-age" name="age_range" required>
               <option value="">Select your age group</option>
               <option value="40 to 49">40 to 49</option>
               <option value="50 to 59">50 to 59</option>
-              <option value="60+">60 and above</option>
+              <option value="60 plus">60 and above</option>
               <option value="30 to 39">30 to 39</option>
             </select>
           </div>
@@ -410,15 +448,15 @@
             </select>
           </div>
 
-          <div class="iv2-form-field full">
+          <div class="iv2-form-field">
             <label for="v2-frustration">What has been hardest lately?</label>
             <select id="v2-frustration" name="frustration" required>
               <option value="">Choose the closest answer</option>
-              <option value="I've tried diets but the weight keeps coming back">I have tried diets but the weight keeps coming back</option>
-              <option value="I'm eating fairly well, but my body is changing anyway">I am eating fairly well, but my body is changing anyway</option>
+              <option value="I have tried diets but the weight keeps coming back">I have tried diets but the weight keeps coming back</option>
+              <option value="I am eating fairly well, but my body is changing anyway">I am eating fairly well, but my body is changing anyway</option>
               <option value="I struggle to stay consistent despite knowing what to do">I struggle to stay consistent despite knowing what to do</option>
               <option value="Perimenopause and menopause has changed things for me">Perimenopause and menopause has changed things for me</option>
-              <option value="I feel stuck and don't know where to start">I feel stuck and do not know where to start</option>
+              <option value="I feel stuck and do not know where to start">I feel stuck and do not know where to start</option>
             </select>
           </div>
 
@@ -451,43 +489,6 @@
         </div>
       </div>
 
-      <div class="iv2-form-divider"></div>
-
-      <div class="iv2-form-stage">
-        <p class="iv2-eyebrow">Your details</p>
-        <h2>How can Sushma reach you?</h2>
-        <p>These details are used only to follow up with you about your NourisHer enquiry.</p>
-
-        <div class="iv2-form-grid">
-          <div class="iv2-form-field">
-            <label for="v2-name">Name</label>
-            <input id="v2-name" name="name" autocomplete="name" maxlength="120" required>
-          </div>
-          <div class="iv2-form-field">
-            <label for="v2-email">Email address</label>
-            <input id="v2-email" name="email" type="email" autocomplete="email" maxlength="200" required>
-          </div>
-          <div class="iv2-form-field">
-            <label for="v2-country">Country</label>
-            <select id="v2-country" name="country" required>
-              <option value="">Select your country</option>
-              <option>United States</option>
-              <option>Canada</option>
-              <option>United Kingdom</option>
-              <option>United Arab Emirates</option>
-              <option>Singapore</option>
-              <option>Australia</option>
-              <option>New Zealand</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="iv2-form-field">
-            <label for="v2-phone">Best WhatsApp number</label>
-            <input id="v2-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required>
-          </div>
-        </div>
-      </div>
-
       <button class="iv2-btn iv2-btn-primary iv2-submit" type="submit">I would like to explore NourisHer →</button>
       <p class="iv2-footnote">By submitting, you agree that Sushma may contact you about NourisHer Transformation. Your information is handled according to the Privacy Policy.</p>
     </form>
@@ -506,6 +507,7 @@
     </div>
   </div>
 </section>
+
 </main>
 
 <footer class="iv2-footer">
