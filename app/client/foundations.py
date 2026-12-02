@@ -1,59 +1,53 @@
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from app.services.client_portal_service import (
-    get_actions_for_date,
-    get_client_by_token,
-    get_week_completion,
+from app.services.client_portal_service import get_client_by_token
+from app.services.foundations_cohort_service import (
+    ensure_foundations_cohort_schema,
+    current_week_number,
+    get_cohort,
+    get_member_enrollment,
+    get_week,
+    get_weeks,
+    get_member_actions,
+    get_sessions,
+    save_action_log,
+    get_member_reflection,
+    save_reflection,
 )
-from app.services.coaching_workflow_service import (
-    get_coach_weekly_feedback,
-    get_weekly_reflection,
-)
-from app.services.foundations_program_service import (
-    ensure_foundations_program_tables,
-    get_foundations_program_view,
-)
-from app.services.workout_service import get_client_workouts
 
 router = APIRouter()
 BASE_DIR = Path(__file__).resolve().parents[2]
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
-ensure_foundations_program_tables()
+ensure_foundations_cohort_schema()
 
+def _member(access_token: str):
+    client = get_client_by_token(access_token)
+    if not client or str(client.get("program") or "").strip().lower() != "foundations":
+        raise HTTPException(status_code=404, detail="Foundations member not found")
+    enrollment = get_member_enrollment(client["id"])
+    if not enrollment:
+        raise HTTPException(status_code=404, detail="Foundations enrolment not found")
+    return client, enrollment
 
 @router.get("/client/{access_token}/foundations", response_class=HTMLResponse)
-def foundations_member_home(request: Request, access_token: str):
-    client = get_client_by_token(access_token)
-    if not client:
-        raise HTTPException(status_code=404, detail="Client access link not found")
-
-    if str(client.get("program") or "").strip().lower() != "foundations":
-        raise HTTPException(status_code=404, detail="Foundations programme not available")
-
-    try:
-        client_tz = ZoneInfo(client.get("timezone") or "Asia/Kolkata")
-    except Exception:
-        client_tz = ZoneInfo("Asia/Kolkata")
-
-    today = datetime.now(client_tz).date()
-    week_completion = get_week_completion(client["id"], on_date=today)
-    programme = get_foundations_program_view(client.get("start_date"), today)
-
-    actions = get_actions_for_date(client["id"], today)
-    workouts = get_client_workouts(client["id"])
-    reflection = get_weekly_reflection(
-        client["id"], week_completion["week_start"]
-    )
-    feedback = get_coach_weekly_feedback(
-        client["id"], week_completion["week_start"]
-    )
+def foundations_member_home(request: Request, access_token: str, week: int | None = None):
+    client, enrollment = _member(access_token)
+    today = date.today()
+    current_week = current_week_number(enrollment["start_date"], today)
+    selected_week = max(1, min(16, week or current_week))
+    cohort = get_cohort()
+    week_data = get_week(enrollment["cohort_id"], selected_week)
+    weeks = get_weeks(enrollment["cohort_id"])
+    actions = get_member_actions(enrollment["id"], enrollment["cohort_id"], selected_week)
+    sessions = get_sessions(enrollment["cohort_id"], selected_week)
+    reflection = get_member_reflection(enrollment["id"], selected_week)
 
     return templates.TemplateResponse(
         "client/foundations_home.html",
@@ -62,14 +56,38 @@ def foundations_member_home(request: Request, access_token: str):
             "client": client,
             "access_token": access_token,
             "active_tab": "foundations",
-            "portal_week_number": programme["current_week"],
-            "today": today,
-            "week_completion": week_completion,
-            "programme": programme,
+            "cohort": cohort,
+            "enrollment": enrollment,
+            "current_week": current_week,
+            "selected_week": selected_week,
+            "week_data": week_data,
+            "weeks": weeks,
             "actions": actions,
-            "workouts": workouts,
-            "active_workouts": workouts,
-            "weekly_reflection": reflection,
-            "coach_weekly_feedback": feedback,
+            "sessions": sessions,
+            "reflection": reflection,
+            "today": today,
         },
     )
+
+@router.post("/client/{access_token}/foundations/action")
+def foundations_mark_action(
+    access_token: str,
+    action_id: int = Form(...),
+    completed: bool = Form(False),
+    week: int = Form(...),
+):
+    client, enrollment = _member(access_token)
+    save_action_log(enrollment["id"], action_id, date.today(), completed)
+    return RedirectResponse(f"/client/{access_token}/foundations?week={week}", status_code=303)
+
+@router.post("/client/{access_token}/foundations/reflection")
+def foundations_save_reflection(
+    access_token: str,
+    week_number: int = Form(...),
+    wins: str = Form(""),
+    challenges: str = Form(""),
+    support_needed: str = Form(""),
+):
+    client, enrollment = _member(access_token)
+    save_reflection(enrollment["id"], week_number, wins, challenges, support_needed)
+    return RedirectResponse(f"/client/{access_token}/foundations?week={week_number}&saved=reflection", status_code=303)
