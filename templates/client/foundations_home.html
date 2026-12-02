@@ -46,7 +46,7 @@
       {% endif %}
 
       <section class="fm-card">
-        <div class="fm-section-head"><div><span class="fm-label">Your cohort actions</span><h2>What you're practising this week</h2><p class="fm-muted">These actions are set once for the whole cohort. Your job is simply to practise them in your own life.</p></div></div>
+        <div class="fm-section-head"><div><span class="fm-label">Your Foundations actions</span><h2>What you're practising</h2><p class="fm-muted">These actions build as the programme progresses. Once introduced, an action stays with you — you keep practising it while new ones are added.</p></div></div>
         {% if actions %}
         <div class="fm-actions">
           {% for action in actions %}
@@ -54,12 +54,12 @@
             <input type="hidden" name="action_id" value="{{ action.id }}"><input type="hidden" name="week" value="{{ selected_week }}">
             <input type="hidden" name="completed" value="false">
             <input type="checkbox" name="completed" value="true" {% if action.completed_today %}checked{% endif %} onchange="this.form.submit()" aria-label="Mark {{ action.action_name }} complete">
-            <div><strong>{{ action.action_name }}</strong><span>{% if action.target_count %}{{ action.target_count }} {{ action.target_unit or "" }}{% else %}Practise consistently this week{% endif %}</span></div>
+            <div><strong>{{ action.action_name }}</strong><span>{% if action.target_count %}{{ action.target_count }} {{ action.target_unit or "" }}{% else %}Practise consistently{% endif %} · Introduced Week {{ action.week_number }}</span></div>
           </form>
           {% endfor %}
         </div>
         {% else %}
-        <div class="fm-content">Your cohort actions for this week will appear here once the Foundations programme is opened by Sushma.</div>
+        <div class="fm-content">Your Foundations actions will appear here once the programme is opened by Sushma.</div>
         {% endif %}
       </section>
 
