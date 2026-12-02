@@ -93,13 +93,13 @@
         throw new Error(data.message || data.detail || "We couldn't send your enquiry. Please try again.");
       }
 
-      const thankYouUrl = new URL(
-        "/transformation-interest-international-thank-you",
-        window.location.origin
-      );
-      thankYouUrl.searchParams.set("interest_id", String(data.interest_id));
-      thankYouUrl.searchParams.set("name", payload.name);
-      window.location.assign(thankYouUrl.toString());
+      // Use a relative redirect rather than constructing a URL from window.location.origin.
+      // This is more reliable in Safari and Render preview environments.
+      const thankYouPath =
+        "/transformation-interest-international-thank-you" +
+        "?interest_id=" + encodeURIComponent(String(data.interest_id)) +
+        "&name=" + encodeURIComponent(payload.name);
+      window.location.assign(thankYouPath);
     } catch (error) {
       console.error("International v2 enquiry submission failed:", error);
       alert(error.message || "We couldn't send your enquiry. Please try again.");
