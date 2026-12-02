@@ -3,6 +3,7 @@ from app.dashboard import router as dashboard_router
 from app.coach.clients import router as clients_router
 from app.coach.leads import router as leads_router
 from app.coach.foundations import router as foundations_router, set_templates as set_foundations_templates
+from app.client.foundations import router as foundations_member_router
 from app.dashboard import set_templates
 from starlette.middleware.sessions import SessionMiddleware
 from app.application import router as application_router, _verify_form_token, _rate_limit, _client_ip
@@ -273,6 +274,7 @@ app.include_router(dashboard_router)
 app.include_router(clients_router)
 app.include_router(leads_router)
 app.include_router(foundations_router)
+app.include_router(foundations_member_router)
 app.include_router(application_router)
 app.include_router(webhook_router)
 @app.get("/{page_name}")
