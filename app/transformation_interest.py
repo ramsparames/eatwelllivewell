@@ -5,6 +5,7 @@ from app.config import SESSION_SECRET, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, APP
 from pydantic import BaseModel, Field
 from app.database import (
     save_transformation_interest,
+    ensure_transformation_interest_schema,
     get_transformation_interest_payment,
     create_transformation_interest_payment_record,
     mark_transformation_interest_paid,
@@ -40,6 +41,8 @@ class TransformationInterestSubmission(BaseModel):
 def receive_transformation_interest(request: Request, submission: TransformationInterestSubmission):
     if submission.website.strip():
         return {"status": "error", "message": "Submission rejected."}
+
+    ensure_transformation_interest_schema()
 
     interest_id = save_transformation_interest(
         snapshot_id=submission.snapshot_id,
