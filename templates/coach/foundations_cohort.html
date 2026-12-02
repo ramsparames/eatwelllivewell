@@ -8,7 +8,7 @@
 .fc-hero h1{margin:0;font-size:32px}.fc-hero p{margin:6px 0 0;color:var(--coach-muted);font-size:13px}
 .fc-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.fc-pill{padding:7px 10px;border:1px solid var(--coach-border);border-radius:999px;background:#fbf9fc;font-size:11px;font-weight:800}
 .fc-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}.fc-weeks,.fc-panel{border:1px solid var(--coach-border);border-radius:17px;background:#fff}
-.fc-weeks{padding:10px;display:grid;gap:4px;align-self:start}.fc-weeks a{padding:10px 11px;border-radius:10px;text-decoration:none;color:var(--coach-muted);font-size:12px;font-weight:800}.fc-weeks a.active{background:#f2e8f7;color:var(--coach-purple)}
+.fc-weeks{padding:8px;display:grid;gap:6px;align-self:start}.fc-phase{border:1px solid #eee8f0;border-radius:12px;overflow:hidden;background:#fff}.fc-phase summary{padding:10px 11px;cursor:pointer;list-style:none;color:#403947;font-size:12px;font-weight:900}.fc-phase summary::-webkit-details-marker{display:none}.fc-phase summary::after{content:"+";float:right;color:var(--coach-purple)}.fc-phase[open] summary::after{content:"−"}.fc-phase-links{display:grid;gap:2px;padding:0 5px 5px}.fc-phase-links a{padding:8px 7px;border-radius:8px;text-decoration:none;color:var(--coach-muted);font-size:11px;font-weight:800}.fc-phase-links a.active{background:#f2e8f7;color:var(--coach-purple)}
 .fc-panel{padding:20px}.fc-panel-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.fc-panel h2{margin:0;font-size:22px}.fc-muted{color:var(--coach-muted);font-size:12px;line-height:1.5}
 .fc-form{display:grid;gap:10px}.fc-form label{display:block;margin-bottom:4px;color:var(--coach-muted);font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.06em}.fc-form input,.fc-form textarea,.fc-form select{width:100%;padding:10px;border:1px solid var(--coach-border);border-radius:9px;font:inherit;font-size:13px;background:#fff}.fc-form textarea{min-height:80px;resize:vertical}.fc-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fc-btn{padding:10px 14px;border:0;border-radius:9px;background:var(--coach-purple);color:#fff;font-weight:850;cursor:pointer}
 .fc-section{margin-top:16px;padding-top:16px;border-top:1px solid #eee8f0}.fc-section h3{margin:0;font-size:16px}.fc-section>p{margin:4px 0 12px}
@@ -33,11 +33,16 @@
   </section>
 
   <div class="fc-layout">
-    <nav class="fc-weeks" aria-label="Foundations weeks">
-      {% for w in weeks %}
-      <a class="{% if w.week_number == selected_week %}active{% endif %}" href="/dashboard/foundations?week={{ w.week_number }}">
-        Week {{ w.week_number }}<br><small>{{ w.phase }}</small>
-      </a>
+    <nav class="fc-weeks" aria-label="Foundations phases">
+      {% for phase in ["Build", "Practise", "Adapt", "Own"] %}
+      <details class="fc-phase" {% for w in weeks if w.phase == phase %}{% if w.week_number == selected_week %}open{% endif %}{% endfor %}>
+        <summary>{{ phase }} <span>· Weeks {% if phase == "Build" %}1–4{% elif phase == "Practise" %}5–8{% elif phase == "Adapt" %}9–12{% else %}13–16{% endif %}</span></summary>
+        <div class="fc-phase-links">
+          {% for w in weeks if w.phase == phase %}
+          <a class="{% if w.week_number == selected_week %}active{% endif %}" href="/dashboard/foundations?week={{ w.week_number }}">Week {{ w.week_number }} · {{ w.title }}</a>
+          {% endfor %}
+        </div>
+      </details>
       {% endfor %}
     </nav>
 
