@@ -1497,6 +1497,16 @@ def update_lead_crm(
                                 )
                                 client_id = cursor.fetchone()["id"]
 
+                            cursor.execute(
+                                """
+                                UPDATE foundations_enrollments
+                                SET client_id = %s
+                                WHERE cohort_id = %s
+                                  AND application_id = %s
+                                """,
+                                (client_id, cohort["id"], application_id),
+                            )
+
                             # Portal access belongs to the client record.
                             # Create it here in the same transaction so the
                             # token is ready as soon as enrolment completes.
