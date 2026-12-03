@@ -20,7 +20,9 @@
       --iv2-white:#fff;
       --iv2-serif:var(--serif, Georgia, serif);
     }
-    body.international-v2{background:var(--iv2-cream);color:var(--iv2-ink)}
+    html{width:100%;max-width:100%;overflow-x:hidden}
+    body.international-v2{width:100%;max-width:100%;margin:0;overflow-x:hidden;background:var(--iv2-cream);color:var(--iv2-ink)}
+    body.international-v2 *{box-sizing:border-box}
     .iv2-wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
     .iv2-topbar{position:sticky;top:0;z-index:20;background:rgba(247,247,242,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(32,41,35,.08)}
     .iv2-nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
@@ -176,7 +178,11 @@
       .iv2-nav-links{display:none}
     }
     @media(max-width:680px){
-      .iv2-wrap{width:min(100% - 28px,1180px)}
+      .iv2-wrap{width:min(calc(100% - 28px),1180px)}
+      .iv2-nav{gap:10px}
+      .iv2-nav .wordmark{font-size:18px;white-space:nowrap}
+      .iv2-nav-cta{min-height:44px;padding:0 14px;font-size:12px;flex:0 0 auto}
+      .iv2-section{padding:68px 0}
       .iv2-section{padding:68px 0}
       .iv2-hero h1{font-size:54px}
       .iv2-pain-grid,.iv2-method-grid,.iv2-story-grid,.iv2-fit-grid,.iv2-form-grid,.iv2-options,.iv2-journey-six,.iv2-included-grid{grid-template-columns:1fr}
