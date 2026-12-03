@@ -345,6 +345,49 @@ def create_database() -> None:
             )
             cursor.execute(
                 """
+                CREATE TABLE IF NOT EXISTS foundations_cohorts (
+                    id BIGSERIAL PRIMARY KEY,
+                    name TEXT NOT NULL UNIQUE,
+                    program TEXT NOT NULL DEFAULT 'foundations',
+                    start_date DATE NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'upcoming',
+                    capacity INTEGER,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_enrollments (
+                    id BIGSERIAL PRIMARY KEY,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    application_id BIGINT NOT NULL REFERENCES transformation_applications(id) ON DELETE CASCADE,
+                    status TEXT NOT NULL DEFAULT 'enrolled',
+                    enrolled_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (cohort_id, application_id)
+                )
+                """
+            )
+            cursor.execute(
+                """
+                INSERT INTO foundations_cohorts (
+                    name, program, start_date, status, capacity
+                )
+                VALUES (
+                    'NourisHer Foundations — January 2027',
+                    'foundations',
+                    '2027-01-18',
+                    'upcoming',
+                    NULL
+                )
+                ON CONFLICT (name) DO UPDATE SET
+                    start_date = EXCLUDED.start_date,
+                    program = EXCLUDED.program
+                """
+            )
+
+            cursor.execute(
+                """
                 CREATE TABLE IF NOT EXISTS client_weekly_checkins (
                     id SERIAL PRIMARY KEY,
             
@@ -808,7 +851,8 @@ def get_lead_profile(
                         a.coach_notes AS application_coach_notes,
                         a.follow_up_date AS application_follow_up_date,
                         a.submitted_at AS application_submitted_at,
-                        a.updated_at AS application_updated_at
+                        a.updated_at AS application_updated_at,
+                        a.application_data
 
                     FROM snapshot_submissions AS s
 
@@ -847,7 +891,8 @@ def get_lead_profile(
                         a.coach_notes,
                         a.follow_up_date,
                         a.submitted_at AS application_submitted_at,
-                        a.updated_at AS application_updated_at
+                        a.updated_at AS application_updated_at,
+                        a.application_data
 
                     FROM transformation_applications AS a
 
@@ -1163,6 +1208,99 @@ def get_application_by_id(
             )
 
             return cursor.fetchone()
+def get_foundations_cohort(cohort_name: str | None = None) -> dict[str, Any] | None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            if cohort_name:
+                cursor.execute(
+                    """
+                    SELECT
+                        c.*,
+                        COUNT(e.id) AS enrolled_count
+                    FROM foundations_cohorts AS c
+                    LEFT JOIN foundations_enrollments AS e
+                        ON e.cohort_id = c.id
+                        AND e.status = 'enrolled'
+                    WHERE c.name = %s
+                    GROUP BY c.id
+                    """,
+                    (cohort_name,),
+                )
+            else:
+                cursor.execute(
+                    """
+                    SELECT
+                        c.*,
+                        COUNT(e.id) AS enrolled_count
+                    FROM foundations_cohorts AS c
+                    LEFT JOIN foundations_enrollments AS e
+                        ON e.cohort_id = c.id
+                        AND e.status = 'enrolled'
+                    GROUP BY c.id
+                    ORDER BY c.start_date ASC
+                    LIMIT 1
+                    """
+                )
+            return cursor.fetchone()
+
+
+def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    e.id AS enrollment_id,
+                    e.status AS enrollment_status,
+                    e.enrolled_at,
+                    a.id AS application_id,
+                    a.name,
+                    a.email,
+                    a.phone,
+                    a.status AS application_status
+                FROM foundations_enrollments AS e
+                JOIN transformation_applications AS a
+                    ON a.id = e.application_id
+                WHERE e.cohort_id = %s
+                ORDER BY e.enrolled_at ASC, a.name ASC
+                """,
+                (cohort_id,),
+            )
+            return cursor.fetchall()
+
+
+def enroll_foundations_application(
+    application_id: int,
+    cohort_name: str = 'NourisHer Foundations — January 2027',
+) -> bool:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT id
+                FROM foundations_cohorts
+                WHERE name = %s
+                """,
+                (cohort_name,),
+            )
+            cohort = cursor.fetchone()
+            if not cohort:
+                return False
+
+            cursor.execute(
+                """
+                INSERT INTO foundations_enrollments (
+                    cohort_id, application_id, status
+                )
+                VALUES (%s, %s, 'enrolled')
+                ON CONFLICT (cohort_id, application_id)
+                DO UPDATE SET status = 'enrolled'
+                """,
+                (cohort["id"], application_id),
+            )
+            return True
+
+
 def update_lead_crm(
     lead_type: str,
     lead_id: int,
@@ -1174,6 +1312,8 @@ def update_lead_crm(
         "new",
         "contacted",
         "clarity_call_booked",
+        "foundations_accepted",
+        "foundations_payment_pending",
         "joined_foundations",
         "joined_transformation",
         "follow_up_later",
@@ -1242,6 +1382,58 @@ def update_lead_crm(
                 ),
             )
 
+            # A Foundations applicant becomes a cohort member when the coach
+            # moves them to the final enrolment status.
+            if (
+                status == "joined_foundations"
+                and application_id is not None
+            ):
+                cursor.execute(
+                    """
+                    SELECT application_data
+                    FROM transformation_applications
+                    WHERE id = %s
+                    """,
+                    (application_id,),
+                )
+                application_row = cursor.fetchone()
+                application_data = application_row.get("application_data") if application_row else {}
+                if isinstance(application_data, str):
+                    try:
+                        application_data = json.loads(application_data)
+                    except Exception:
+                        application_data = {}
+
+                is_foundations = (
+                    isinstance(application_data, dict)
+                    and (
+                        application_data.get("form_type") == "foundations_application"
+                        or str(application_data.get("program") or "").strip().lower() == "foundations"
+                    )
+                )
+
+                if is_foundations:
+                    cursor.execute(
+                        """
+                        SELECT id
+                        FROM foundations_cohorts
+                        WHERE name = 'NourisHer Foundations — January 2027'
+                        """
+                    )
+                    cohort = cursor.fetchone()
+                    if cohort:
+                        cursor.execute(
+                            """
+                            INSERT INTO foundations_enrollments (
+                                cohort_id, application_id, status
+                            )
+                            VALUES (%s, %s, 'enrolled')
+                            ON CONFLICT (cohort_id, application_id)
+                            DO UPDATE SET status = 'enrolled'
+                            """,
+                            (cohort["id"], application_id),
+                        )
+
             def create_event(
                 *,
                 event_type: str,
@@ -1272,6 +1464,8 @@ def update_lead_crm(
             if status != old_status:
                 status_event_types = {
                     "clarity_call_booked": "clarity_call_booked",
+                    "foundations_accepted": "foundations_accepted",
+                    "foundations_payment_pending": "foundations_payment_pending",
                     "joined_foundations": "joined_foundations",
                     "joined_transformation": "joined_transformation",
                     "closed": "lead_closed",
@@ -1281,6 +1475,8 @@ def update_lead_crm(
                     "new": "Lead moved to New",
                     "contacted": "Lead contacted",
                     "clarity_call_booked": "Clarity Call Booked",
+                    "foundations_accepted": "Foundations Accepted",
+                    "foundations_payment_pending": "Foundations Payment Pending",
                     "joined_foundations": "Joined Foundations",
                     "joined_transformation": "Joined Transformation",
                     "follow_up_later": "Follow-up Later",

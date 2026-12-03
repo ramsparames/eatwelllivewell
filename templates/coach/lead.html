@@ -111,6 +111,9 @@
 {% set display_phone = lead.phone or lead.application_phone %}
 {% set has_assessment = lead.total_score is not none %}
 {% set has_application = lead.application_id is not none %}
+{% set raw_application_data = lead.application_data or {} %}
+{% set application_data = raw_application_data if raw_application_data is mapping else {} %}
+{% set is_foundations = (application_data.get("form_type") == "foundations_application") or ((application_data.get("program") or "")|lower == "foundations") %}
 {% set display_status = lead.status or "new" %}
 
 <div class="lp">
@@ -121,8 +124,8 @@
       <div class="lp-avatar">{{ display_name[0]|upper }}</div>
       <div>
         <p class="lp-kicker">
-          {% if has_assessment and has_application %}Assessment + Transformation application
-          {% elif has_application %}Transformation applicant
+          {% if has_assessment and has_application %}Assessment + {% if is_foundations %}Foundations{% else %}Transformation{% endif %} application
+          {% elif has_application %}{% if is_foundations %}Foundations applicant{% else %}Transformation applicant{% endif %}
           {% else %}Assessment lead{% endif %}
         </p>
         <h1>{{ display_name }}</h1>
@@ -188,7 +191,7 @@
 
       {% if has_application %}
       <section class="lp-panel">
-        <div class="lp-head"><div><span>Transformation application</span><h2>Application responses</h2></div></div>
+        <div class="lp-head"><div><span>{% if is_foundations %}Foundations application{% else %}Transformation application{% endif %}</span><h2>Application responses</h2></div></div>
         <div class="lp-response-grid">
           <article class="lp-response"><span>Why now?</span><p>{{ lead.why_now or "Not provided" }}</p></article>
           <article class="lp-response"><span>What has she tried?</span><p>{{ lead.tried or "Not provided" }}</p></article>
@@ -384,8 +387,14 @@
               <option value="new" {% if lead.status=="new" %}selected{% endif %}>New</option>
               <option value="contacted" {% if lead.status=="contacted" %}selected{% endif %}>Contacted</option>
               <option value="clarity_call_booked" {% if lead.status=="clarity_call_booked" %}selected{% endif %}>Clarity Call Booked</option>
+              {% if is_foundations %}
+              <option value="foundations_accepted" {% if lead.status=="foundations_accepted" %}selected{% endif %}>Accepted</option>
+              <option value="foundations_payment_pending" {% if lead.status=="foundations_payment_pending" %}selected{% endif %}>Payment Pending</option>
+              <option value="joined_foundations" {% if lead.status=="joined_foundations" %}selected{% endif %}>Enrolled in Foundations</option>
+              {% else %}
               <option value="joined_foundations" {% if lead.status=="joined_foundations" %}selected{% endif %}>Joined Foundations</option>
               <option value="joined_transformation" {% if lead.status=="joined_transformation" %}selected{% endif %}>Joined Transformation</option>
+              {% endif %}
               <option value="follow_up_later" {% if lead.status=="follow_up_later" %}selected{% endif %}>Follow Up Later</option>
               <option value="closed" {% if lead.status=="closed" %}selected{% endif %}>Closed</option>
             </select>

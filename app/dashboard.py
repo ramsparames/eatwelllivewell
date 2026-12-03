@@ -232,8 +232,21 @@ def dashboard(
         application_source = None
 
         if lead.get("has_application"):
-            if lead.get("application_data", {}).get("form_type") == "event_lead":
+            application_data = lead.get("application_data") or {}
+            if isinstance(application_data, str):
+                try:
+                    import json
+                    application_data = json.loads(application_data)
+                except Exception:
+                    application_data = {}
+
+            form_type = application_data.get("form_type")
+            program = str(application_data.get("program") or "").strip().lower()
+
+            if form_type == "event_lead":
                 application_source = "event"
+            elif form_type == "foundations_application" or program == "foundations":
+                application_source = "foundations"
             elif lead.get("interest_id"):
                 application_source = "enquiry"
             elif lead.get("snapshot_id"):

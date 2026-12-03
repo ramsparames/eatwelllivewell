@@ -2,6 +2,7 @@
 from app.dashboard import router as dashboard_router
 from app.coach.clients import router as clients_router
 from app.coach.leads import router as leads_router
+from app.coach.foundations import router as foundations_router, set_templates as set_foundations_templates
 from app.dashboard import set_templates
 from starlette.middleware.sessions import SessionMiddleware
 from app.application import router as application_router, _verify_form_token, _rate_limit, _client_ip
@@ -52,6 +53,8 @@ async def sitemap():
         ("/", "index.html"),
         ("/transformation", "transformation.html"),
         ("/foundations", "foundations.html"),
+        ("/foundations-application", "foundations-application.html"),
+        ("/foundations-thank-you", "foundations-thank-you.html"),
         ("/success-stories", "success-stories.html"),
         ("/journal", "journal.html"),
         ("/assessment", "assessment.html"),
@@ -109,6 +112,7 @@ templates = Jinja2Templates(
 )
 set_templates(templates)
 set_auth_templates(templates)
+set_foundations_templates(templates)
 app.mount(
     "/static",
     StaticFiles(directory=str(BASE_DIR / "static")),
@@ -121,6 +125,14 @@ def foundations():
 @app.get("/foundations")
 def foundations():
     return FileResponse(BASE_DIR / "foundations.html")
+
+@app.get("/foundations-application")
+def foundations_application():
+    return FileResponse(BASE_DIR / "foundations-application.html")
+
+@app.get("/foundations-thank-you")
+def foundations_thank_you():
+    return FileResponse(BASE_DIR / "foundations-thank-you.html")
 
 
 @app.get("/success-stories")
@@ -260,6 +272,7 @@ app.include_router(auth_router)
 app.include_router(dashboard_router)
 app.include_router(clients_router)
 app.include_router(leads_router)
+app.include_router(foundations_router)
 app.include_router(application_router)
 app.include_router(webhook_router)
 @app.get("/{page_name}")
