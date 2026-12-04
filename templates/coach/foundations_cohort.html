@@ -10,7 +10,7 @@
     <h1>Week {{ selected_week }} · {{ week_data.title }}</h1>
     <p class="fc-muted" style="margin:4px 0 0">{{ cohort.name }} · 16-week cohort programme</p>
     <p class="fc-muted">{{ week_data.description }}</p>
-    <div class="fc-meta"><span class="fc-pill">{{ week_data.phase }}</span><span class="fc-pill">{{ cohort.enrolled_count }} members</span><span class="fc-pill">16-week programme</span><span class="fc-pill">IST · Asia/Kolkata</span></div>
+    <div class="fc-meta"><span class="fc-pill">{{ week_data.phase }}</span><span class="fc-pill">{{ cohort.enrolled_count }} members</span><span class="fc-pill">16-week programme</span><span class="fc-pill">IST · Asia/Kolkata</span><span class="fc-pill" style="{% if week_data.published_at %}background:#edf6f0;color:#2e7551{% endif %}">{% if week_data.published_at %}Published{% else %}Draft · Not released{% endif %}</span></div>
   </section>
   <nav class="fc-nav"><a class="active" href="/dashboard/foundations">Current week</a><a href="/dashboard/foundations/history">History</a><a href="/dashboard/foundations/edit?week={{ selected_week }}">Manage this week →</a><span class="fc-time">Programme times default to IST</span></nav>
 
