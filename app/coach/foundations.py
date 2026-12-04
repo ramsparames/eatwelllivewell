@@ -102,7 +102,6 @@ def foundations_cohort(request: Request, week: int | None = None):
         },
     )
 
-@router.post("/dashboard/foundations/week")
 @router.post("/dashboard/foundations/publish")
 def foundations_publish_week(request: Request, week_number: int = Form(...), action: str = Form("publish")):
     redirect = _require_coach(request)
