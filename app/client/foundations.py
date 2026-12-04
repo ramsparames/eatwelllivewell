@@ -124,9 +124,15 @@ def foundations_private_message(access_token: str, body: str = Form(...)):
 
 
 @router.get("/client/{access_token}/foundations/history", response_class=HTMLResponse)
-def foundations_history(request: Request, access_token: str):
+def foundations_history(request: Request, access_token: str, week: int | None = None):
     client, enrollment = _member(access_token)
     history = get_member_history(enrollment["id"], enrollment["cohort_id"])
     today = get_local_today(client)
     current_week = current_week_number(enrollment["start_date"], today)
-    return templates.TemplateResponse("client/foundations_history.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "history": history, "current_week": current_week})
+    selected_week = max(1, min(16, week or max(1, current_week - 1)))
+    week_data = get_week(enrollment["cohort_id"], selected_week)
+    actions = get_member_actions(enrollment["id"], enrollment["cohort_id"], selected_week)
+    reflection = get_member_reflection(enrollment["id"], selected_week)
+    _, sessions, _, _ = get_foundations_home_data(enrollment["id"], enrollment["cohort_id"], client["id"], selected_week)
+    sessions = [format_session_for_timezone(s, get_member_timezone(client)) for s in sessions]
+    return templates.TemplateResponse("client/foundations_history.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "history": history, "current_week": current_week, "selected_week": selected_week, "week_data": week_data, "actions": actions, "reflection": reflection, "sessions": sessions, "member_timezone": get_member_timezone(client)})
