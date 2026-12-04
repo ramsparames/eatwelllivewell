@@ -149,7 +149,8 @@ def foundations_history(request: Request, access_token: str, week: int | None = 
         posts, sessions, private_thread, private_messages = get_foundations_home_data(enrollment["id"], enrollment["cohort_id"], client["id"], selected_week)
         sessions = [format_session_for_timezone(s, get_member_timezone(client)) for s in sessions]
         return templates.TemplateResponse("client/foundations_home.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "cohort": get_cohort(), "enrollment": enrollment, "current_week": current_week, "selected_week": selected_week, "week_data": week_data, "weeks": get_weeks(enrollment["cohort_id"]), "actions": actions, "sessions": sessions, "reflection": reflection, "posts": posts, "private_thread": private_thread, "private_messages": private_messages, "today": today, "week_start": week_start, "week_end": week_end, "member_timezone": get_member_timezone(client), "tab": "overview", "is_current_week": selected_week == current_week, "history_mode": True})
-    return templates.TemplateResponse("client/foundations_history.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "history": history, "current_week": current_week, "member_timezone": get_member_timezone(client)})
+    history_rows = [(week_row, reflection_row, *_week_dates(enrollment["start_date"], week_row["week_number"])) for week_row, reflection_row in history]
+    return templates.TemplateResponse("client/foundations_history.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "history_rows": history_rows, "current_week": current_week, "member_timezone": get_member_timezone(client)})
 @router.post("/client/{access_token}/foundations/timezone")
 def foundations_set_timezone(access_token: str, timezone: str = Form(...)):
     client, _ = _member(access_token)
