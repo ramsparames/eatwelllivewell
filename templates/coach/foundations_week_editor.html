@@ -6,7 +6,7 @@
 </style>
 <div class="fe">
 <a class="fe-back" href="/dashboard/foundations">← Current week</a>
-<section class="fe-card"><div class="fe-kicker">Manage week</div><h1>Week {{ selected_week }} · {{ week_data.title }}</h1><p>Prepare everything the cohort needs for this week, then publish it when it is ready.</p>
+<section class="fe-card"><div class="fe-kicker">Manage week</div><h1>Week {{ selected_week }} · {{ week_data.title }}</h1><p style="margin:4px 0 0">Programme dates: {{ week_start.strftime("%d %b %Y") }} – {{ week_end.strftime("%d %b %Y") }}. Dates are automatic from the cohort start date.</p><p>Prepare everything the cohort needs for this week, then publish it when it is ready.</p>
 <div style="margin-top:14px;padding:12px;border-radius:10px;background:{% if week_data.published_at %}#edf6f0{% else %}#faf7fb{% endif %};color:{% if week_data.published_at %}#2e7551{% else %}var(--coach-muted){% endif %};font-size:10px;font-weight:850">
 {% if week_data.published_at %}Published · Members can see this week{% else %}Draft · Members cannot see this week yet{% endif %}
 </div>
