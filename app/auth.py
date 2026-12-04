@@ -83,7 +83,7 @@ def coach_login(
         request.session["coach_authenticated"] = True
 
         return RedirectResponse(
-            "/dashboard",
+            safe_next,
             status_code=303,
         )
 
