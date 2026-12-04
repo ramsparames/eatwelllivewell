@@ -1,4 +1,5 @@
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -6,6 +7,7 @@ from fastapi.templating import Jinja2Templates
 from app.auth import coach_is_logged_in
 from app.services.foundations_cohort_service import (
     ensure_foundations_cohort_schema,
+    current_week_number,
     get_cohort,
     get_weeks,
     get_week,
@@ -45,7 +47,8 @@ def foundations_cohort(request: Request, week: int | None = None):
     cohort = get_cohort()
     if not cohort:
         raise HTTPException(status_code=404, detail="Foundations cohort not found")
-    current_week = week or 1
+    today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    current_week = current_week_number(cohort["start_date"], today_ist)
     current_week = max(1, min(16, current_week))
     week_data = get_week(cohort["id"], current_week)
     weeks = get_weeks(cohort["id"])
