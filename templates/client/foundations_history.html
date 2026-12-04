@@ -6,6 +6,36 @@
 .fh{max-width:1180px;width:calc(100% - 32px);margin:18px auto 48px;color:#28232c}.fh *{box-sizing:border-box}.fh-hero,.fh-card{background:#fff;border:1px solid #e5e0e5;border-radius:18px}.fh-hero{padding:24px}.fh-kicker{color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.fh h1{margin:5px 0;font-size:30px;letter-spacing:-.04em}.fh p{color:#756f79;font-size:12px;line-height:1.55}.fh-nav{display:flex;gap:8px;margin:14px 0}.fh-nav a{padding:9px 13px;border-radius:9px;border:1px solid #e5e0e5;text-decoration:none;color:#756f79;font-size:11px;font-weight:850}.fh-nav a.active{background:#edf6f0;color:#2e7551;border-color:#cce1d2}.fh-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}.fh-list{padding:8px}.fh-list a{display:block;padding:11px;border-radius:9px;text-decoration:none;color:#756f79;font-size:11px}.fh-list a.active{background:#edf6f0;color:#2e7551}.fh-list strong{display:block;font-size:12px}.fh-list span{display:block;margin-top:3px;font-size:9px}.fh-detail{padding:20px}.fh-label{color:#2e7551;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.fh-detail h2{margin:4px 0;font-size:21px}.fh-content{padding:13px;border-radius:11px;background:#faf7fb;font-size:12px;line-height:1.65;color:#4f4852}.fh-section{margin-top:18px}.fh-section h3{margin:0 0 9px;font-size:13px}.fh-action,.fh-session{padding:10px;border:1px solid #eee8f0;border-radius:9px}.fh-action+.fh-action,.fh-session+.fh-session{margin-top:6px}.fh-action strong,.fh-session strong{font-size:11px}.fh-action span,.fh-session span{display:block;color:#756f79;font-size:9px;margin-top:3px}.fh-reflection{padding:10px;border:1px solid #eee8f0;border-radius:9px;font-size:11px;line-height:1.5}.fh-reflection strong{display:block;font-size:9px;text-transform:uppercase;color:#756f79;margin-bottom:3px}@media(max-width:760px){.fh-layout{grid-template-columns:1fr}}
 </style>
 <div class="fh">
+<section class="fh-hero">
+  <div class="fh-kicker">Foundations · Your journey</div>
+  <h1>History</h1>
+  <p>Revisit any week of your Foundations journey. Each week opens in the same view as your current week.</p>
+  <nav class="fh-nav"><a href="/client/{{ access_token }}/foundations">← This week</a></nav>
+</section>
+<section class="fh-card fh-detail" style="margin-top:14px">
+  <div class="fh-label">16-week journey</div>
+  <h2>All weeks</h2>
+  <p>Weeks are shown in programme order.</p>
+  <div class="fh-section">
+    {% for week, reflection_item, week_start, week_end in history_rows %}
+    <a href="/client/{{ access_token }}/foundations/history?week={{ week.week_number }}" style="display:block;padding:14px 13px;border:1px solid #eee8f0;border-radius:10px;text-decoration:none;color:inherit;margin-top:8px">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+        <strong style="font-size:12px">Week {{ week.week_number }} · {{ week.title }}</strong>
+        {% if week.week_number == current_week %}<span style="padding:4px 7px;border-radius:999px;background:#edf6f0;color:#2e7551;font-size:8px;font-weight:850">Current week</span>{% endif %}
+      </div>
+      <span style="display:block;color:#756f79;font-size:9px;margin-top:4px">{{ week.phase }} · {{ week_start.strftime("%d %b") }} – {{ week_end.strftime("%d %b %Y") }}{% if reflection_item %} · Reflection saved{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+</div>
+{% endblock %}
+{% block content %}
+{% include "client/_portal_nav.html" %}
+<style>
+.fh{max-width:1180px;width:calc(100% - 32px);margin:18px auto 48px;color:#28232c}.fh *{box-sizing:border-box}.fh-hero,.fh-card{background:#fff;border:1px solid #e5e0e5;border-radius:18px}.fh-hero{padding:24px}.fh-kicker{color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.fh h1{margin:5px 0;font-size:30px;letter-spacing:-.04em}.fh p{color:#756f79;font-size:12px;line-height:1.55}.fh-nav{display:flex;gap:8px;margin:14px 0}.fh-nav a{padding:9px 13px;border-radius:9px;border:1px solid #e5e0e5;text-decoration:none;color:#756f79;font-size:11px;font-weight:850}.fh-nav a.active{background:#edf6f0;color:#2e7551;border-color:#cce1d2}.fh-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}.fh-list{padding:8px}.fh-list a{display:block;padding:11px;border-radius:9px;text-decoration:none;color:#756f79;font-size:11px}.fh-list a.active{background:#edf6f0;color:#2e7551}.fh-list strong{display:block;font-size:12px}.fh-list span{display:block;margin-top:3px;font-size:9px}.fh-detail{padding:20px}.fh-label{color:#2e7551;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.fh-detail h2{margin:4px 0;font-size:21px}.fh-content{padding:13px;border-radius:11px;background:#faf7fb;font-size:12px;line-height:1.65;color:#4f4852}.fh-section{margin-top:18px}.fh-section h3{margin:0 0 9px;font-size:13px}.fh-action,.fh-session{padding:10px;border:1px solid #eee8f0;border-radius:9px}.fh-action+.fh-action,.fh-session+.fh-session{margin-top:6px}.fh-action strong,.fh-session strong{font-size:11px}.fh-action span,.fh-session span{display:block;color:#756f79;font-size:9px;margin-top:3px}.fh-reflection{padding:10px;border:1px solid #eee8f0;border-radius:9px;font-size:11px;line-height:1.5}.fh-reflection strong{display:block;font-size:9px;text-transform:uppercase;color:#756f79;margin-bottom:3px}@media(max-width:760px){.fh-layout{grid-template-columns:1fr}}
+</style>
+<div class="fh">
 <section class="fh-hero"><div class="fh-kicker">Foundations · Your journey</div><h1>History</h1><p>Your current week stays simple on Home. Come here when you want to revisit an earlier week, its teaching, actions or your reflection.</p></section>
 <nav class="fh-nav"><a href="/client/{{ access_token }}/foundations">This week</a><a class="active" href="/client/{{ access_token }}/foundations/history">History</a></nav>
 <div class="fh-layout">
