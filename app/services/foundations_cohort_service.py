@@ -392,6 +392,58 @@ def add_private_message(thread_id, sender_role, body):
             )
 
 
+def get_cohort_posts(cohort_id, limit=50):
+    ensure_foundations_community_schema()
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT p.*, c.name AS author_name
+                FROM foundations_posts p
+                LEFT JOIN clients c ON c.id=p.author_client_id
+                WHERE p.cohort_id=%s
+                ORDER BY p.created_at DESC
+                LIMIT %s
+                """,
+                (cohort_id, limit),
+            )
+            return cursor.fetchall()
+
+def get_private_threads(cohort_id):
+    ensure_foundations_community_schema()
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT t.*, e.client_id, c.name AS client_name,
+                       MAX(m.created_at) AS last_message_at
+                FROM foundations_private_threads t
+                JOIN foundations_enrollments e ON e.id=t.enrollment_id
+                JOIN clients c ON c.id=e.client_id
+                LEFT JOIN foundations_private_messages m ON m.thread_id=t.id
+                WHERE e.cohort_id=%s AND e.status='enrolled'
+                GROUP BY t.id, e.client_id, c.name
+                ORDER BY COALESCE(MAX(m.created_at), t.updated_at) DESC
+                """,
+                (cohort_id,),
+            )
+            return cursor.fetchall()
+
+def get_private_messages(thread_id):
+    ensure_foundations_community_schema()
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT * FROM foundations_private_messages
+                WHERE thread_id=%s
+                ORDER BY created_at ASC
+                """,
+                (thread_id,),
+            )
+            return cursor.fetchall()
+
+
 def get_cohort():
     ensure_foundations_cohort_schema()
     with get_connection() as connection:
