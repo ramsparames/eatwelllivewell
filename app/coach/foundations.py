@@ -15,6 +15,8 @@ from app.services.foundations_cohort_service import (
     get_actions_through_week,
     add_action,
     save_week,
+    publish_week,
+    unpublish_week,
     get_sessions,
     add_session,
     get_member_engagement,
@@ -92,6 +94,21 @@ def foundations_cohort(request: Request, week: int | None = None):
     )
 
 @router.post("/dashboard/foundations/week")
+@router.post("/dashboard/foundations/publish")
+def foundations_publish_week(request: Request, week_number: int = Form(...), action: str = Form("publish")):
+    redirect = _require_coach(request)
+    if redirect:
+        return redirect
+    cohort = get_cohort()
+    if not cohort:
+        raise HTTPException(status_code=404, detail="Foundations cohort not found")
+    if action == "unpublish":
+        unpublish_week(cohort["id"], week_number)
+    else:
+        publish_week(cohort["id"], week_number)
+    return RedirectResponse(f"/dashboard/foundations/edit?week={week_number}", status_code=303)
+
+@router.post("/dashboard/foundations/save-week")
 def foundations_save_week(
     request: Request,
     week_number: int = Form(...),
