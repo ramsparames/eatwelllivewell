@@ -1,0 +1,25 @@
+{% extends "coach/base.html" %}
+{% block content %}
+<div style="max-width:900px;margin:24px auto;padding:0 18px">
+  <a href="/dashboard/foundations" style="font-size:12px;color:#6d19a8;text-decoration:none">← Back to Foundations</a>
+  <div style="margin-top:16px;background:#fff;border:1px solid #e5e0e5;border-radius:18px;padding:22px">
+    <div style="font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#6d19a8">Private conversation</div>
+    <h1 style="margin:6px 0 2px;font-size:25px">{{ thread.client_name }}</h1>
+    <p style="margin:0;color:#756f79;font-size:12px">Only this member and Sushma can see this conversation.</p>
+    <div style="margin-top:20px">
+      {% if messages %}
+      {% for message in messages %}
+      <div style="max-width:78%;margin:0 0 9px {% if message.sender_role == 'coach' %}auto{% else %}0{% endif %};padding:11px 13px;border-radius:12px;background:{% if message.sender_role == 'coach' %}#f2e8f7{% else %}#f4f1f5{% endif %};font-size:13px;line-height:1.55">
+        <div style="font-size:9px;color:#756f79;margin-bottom:4px">{% if message.sender_role == 'coach' %}Sushma{% else %}{{ thread.client_name }}{% endif %} · {{ message.created_at.strftime("%d %b %Y · %I:%M %p") }}</div>
+        {{ message.body }}
+      </div>
+      {% endfor %}
+      {% else %}<div style="padding:14px;border-radius:11px;background:#faf7fb;color:#756f79;font-size:12px">No messages yet.</div>{% endif %}
+    </div>
+    <form method="post" action="/dashboard/foundations/private/{{ thread.id }}" style="margin-top:16px;display:grid;gap:9px">
+      <textarea name="body" required placeholder="Reply privately..." style="width:100%;min-height:90px;padding:11px;border:1px solid #e5e0e5;border-radius:9px;font:inherit"></textarea>
+      <button type="submit" style="justify-self:start;padding:10px 15px;border:0;border-radius:9px;background:#6d19a8;color:#fff;font-weight:850">Send reply</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
