@@ -137,6 +137,7 @@ def get_client_by_token(access_token: str):
             cursor.execute("""
                 SELECT c.id, c.name, c.email, c.phone,
                        c.program, c.status, c.start_date,
+                       COALESCE(c.timezone, 'Asia/Kolkata') AS timezone,
                        p.access_token, p.enabled
                 FROM client_portal_access p
                 JOIN clients c ON c.id = p.client_id
