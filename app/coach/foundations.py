@@ -57,7 +57,6 @@ def foundations_cohort(request: Request, week: int | None = None):
     redirect = _require_coach(request)
     if redirect:
         return redirect
-    ensure_foundations_cohort_schema()
     cohort = get_cohort()
     if not cohort:
         raise HTTPException(status_code=404, detail="Foundations cohort not found")
@@ -70,7 +69,6 @@ def foundations_cohort(request: Request, week: int | None = None):
     for w in weeks:
         w["week_start"], w["week_end"] = _week_dates(cohort["start_date"], w["week_number"])
     actions = get_actions(cohort["id"], current_week)
-    cumulative_actions = get_actions_through_week(cohort["id"], current_week)
     sessions = get_sessions(cohort["id"], current_week)
     sessions = [format_session_for_timezone(s, "Asia/Kolkata") for s in sessions]
     engagement = get_member_engagement(cohort["id"], current_week)
@@ -94,7 +92,6 @@ def foundations_cohort(request: Request, week: int | None = None):
             "week_start": week_start,
             "week_end": week_end,
             "actions": actions,
-            "cumulative_actions": cumulative_actions,
             "sessions": sessions,
             "engagement": engagement,
             "posts": posts,
