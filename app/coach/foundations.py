@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -35,6 +35,10 @@ def set_templates(template_engine: Jinja2Templates) -> None:
     global templates
     templates = template_engine
 
+def _week_dates(start_date, week_number):
+    start = start_date + timedelta(days=(week_number - 1) * 7)
+    return start, start + timedelta(days=6)
+
 def _display_ist(dt):
     if not dt:
         return None
@@ -61,7 +65,10 @@ def foundations_cohort(request: Request, week: int | None = None):
     current_week = current_week_number(cohort["start_date"], today_ist)
     current_week = max(1, min(16, current_week))
     week_data = get_week(cohort["id"], current_week)
+    week_start, week_end = _week_dates(cohort["start_date"], current_week)
     weeks = get_weeks(cohort["id"])
+    for w in weeks:
+        w["week_start"], w["week_end"] = _week_dates(cohort["start_date"], w["week_number"])
     actions = get_actions(cohort["id"], current_week)
     cumulative_actions = get_actions_through_week(cohort["id"], current_week)
     sessions = get_sessions(cohort["id"], current_week)
@@ -84,6 +91,8 @@ def foundations_cohort(request: Request, week: int | None = None):
             "weeks": weeks,
             "selected_week": current_week,
             "week_data": week_data,
+            "week_start": week_start,
+            "week_end": week_end,
             "actions": actions,
             "cumulative_actions": cumulative_actions,
             "sessions": sessions,
@@ -226,8 +235,11 @@ def foundations_edit_week(request: Request, week: int = 1):
         raise HTTPException(status_code=404, detail="Foundations cohort not found")
     selected_week = max(1, min(16, week))
     week_data = get_week(cohort["id"], selected_week)
+    week_start, week_end = _week_dates(cohort["start_date"], selected_week)
     weeks = get_weeks(cohort["id"])
+    for w in weeks:
+        w["week_start"], w["week_end"] = _week_dates(cohort["start_date"], w["week_number"])
     actions = get_actions(cohort["id"], selected_week)
     cumulative_actions = get_actions_through_week(cohort["id"], selected_week)
     sessions = [format_session_for_timezone(s, "Asia/Kolkata") for s in get_sessions(cohort["id"], selected_week)]
-    return templates.TemplateResponse("coach/foundations_week_editor.html", {"request": request, "active_nav": "foundations", "cohort": cohort, "weeks": weeks, "selected_week": selected_week, "week_data": week_data, "actions": actions, "cumulative_actions": cumulative_actions, "sessions": sessions})
+    return templates.TemplateResponse("coach/foundations_week_editor.html", {"request": request, "active_nav": "foundations", "cohort": cohort, "weeks": weeks, "selected_week": selected_week, "week_data": week_data, "week_start": week_start, "week_end": week_end, "actions": actions, "cumulative_actions": cumulative_actions, "sessions": sessions})
