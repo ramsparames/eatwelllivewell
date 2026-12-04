@@ -19,6 +19,10 @@ from app.services.foundations_cohort_service import (
     save_action_log,
     get_member_reflection,
     save_reflection,
+    get_foundations_home_data,
+    create_foundations_post,
+    get_or_create_private_thread,
+    add_private_message,
 )
 
 router = APIRouter()
@@ -48,6 +52,7 @@ def foundations_member_home(request: Request, access_token: str, week: int | Non
     actions = get_member_actions(enrollment["id"], enrollment["cohort_id"], selected_week)
     sessions = get_sessions(enrollment["cohort_id"], selected_week)
     reflection = get_member_reflection(enrollment["id"], selected_week)
+    posts, sessions, private_thread, private_messages = get_foundations_home_data(enrollment["id"], enrollment["cohort_id"], client["id"], selected_week)
 
     return templates.TemplateResponse(
         "client/foundations_home.html",
@@ -65,6 +70,9 @@ def foundations_member_home(request: Request, access_token: str, week: int | Non
             "actions": actions,
             "sessions": sessions,
             "reflection": reflection,
+            "posts": posts,
+            "private_thread": private_thread,
+            "private_messages": private_messages,
             "today": today,
         },
     )
@@ -91,3 +99,19 @@ def foundations_save_reflection(
     client, enrollment = _member(access_token)
     save_reflection(enrollment["id"], week_number, wins, challenges, support_needed)
     return RedirectResponse(f"/client/{access_token}/foundations?week={week_number}&saved=reflection", status_code=303)
+
+
+@router.post("/client/{access_token}/foundations/community")
+def foundations_post_to_community(access_token: str, body: str = Form(...)):
+    client, enrollment = _member(access_token)
+    if body.strip():
+        create_foundations_post(enrollment["cohort_id"], client["id"], body, "member")
+    return RedirectResponse(f"/client/{access_token}/foundations", status_code=303)
+
+@router.post("/client/{access_token}/foundations/private")
+def foundations_private_message(access_token: str, body: str = Form(...)):
+    _, enrollment = _member(access_token)
+    if body.strip():
+        thread = get_or_create_private_thread(enrollment["id"])
+        add_private_message(thread["id"], "member", body)
+    return RedirectResponse(f"/client/{access_token}/foundations", status_code=303)
