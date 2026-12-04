@@ -105,6 +105,39 @@
       </section>
 
       <section class="fc-section">
+        <h3>Post to cohort</h3>
+        <p class="fc-muted">Share one update with the whole Foundations cohort. Members will see it on their Home feed.</p>
+        <form class="fc-form" method="post" action="/dashboard/foundations/community">
+          <textarea name="body" required placeholder="Write a weekly update, reminder, encouragement or resource..."></textarea>
+          <button class="fc-btn" type="submit">Post to cohort</button>
+        </form>
+      </section>
+
+      <section class="fc-section">
+        <h3>Community</h3>
+        <p class="fc-muted">Latest cohort conversation.</p>
+        {% if posts %}
+        <div class="fc-list">
+          {% for post in posts[:8] %}
+          <div class="fc-item"><div><strong>{{ post.author_name or "Sushma" if post.author_role == "coach" else post.author_name or "Member" }}</strong><span>{{ post.created_at.strftime("%d %b %Y · %I:%M %p") }}</span></div><span>{{ post.body }}</span></div>
+          {% endfor %}
+        </div>
+        {% else %}<p class="fc-muted">No cohort posts yet.</p>{% endif %}
+      </section>
+
+      <section class="fc-section">
+        <h3>Private conversations</h3>
+        <p class="fc-muted">Only Sushma and the member can see these conversations.</p>
+        {% if private_threads %}
+        <div class="fc-list">
+          {% for thread in private_threads %}
+          <a class="fc-item" style="text-decoration:none;color:inherit" href="/dashboard/foundations/private/{{ thread.id }}"><div><strong>{{ thread.client_name }}</strong><span>{% if thread.last_message_at %}{{ thread.last_message_at.strftime("%d %b %Y · %I:%M %p") }}{% else %}No messages yet{% endif %}</span></div><span>Open private chat →</span></a>
+          {% endfor %}
+        </div>
+        {% else %}<p class="fc-muted">Private conversations will appear here when members message Sushma.</p>{% endif %}
+      </section>
+
+      <section class="fc-section">
         <h3>Member engagement</h3>
         <p class="fc-muted">This is for coaching visibility — not a 0/7 daily-update score.</p>
         <div class="fc-three">
