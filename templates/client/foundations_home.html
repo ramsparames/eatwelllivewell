@@ -5,7 +5,7 @@
 <style>
 .fm{width:min(1180px,calc(100% - 32px));margin:18px auto 48px;color:#28232c}.fm *{box-sizing:border-box}
 .fm-hero{padding:28px 30px;border-radius:22px;background:#fff;border:1px solid #e5e0e5}.fm-kicker{margin:0 0 7px;color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}.fm-hero h1{margin:0;font-size:34px;letter-spacing:-.04em}.fm-hero p{margin:7px 0 0;color:#756f79;font-size:14px;line-height:1.55}.fm-hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.fm-pill{padding:7px 10px;border-radius:999px;background:#edf6f0;color:#2e7551;font-size:10px;font-weight:850}
-.fm-nav{display:flex;gap:8px;margin:14px 0;overflow:auto;padding-bottom:2px}.fm-nav a{white-space:nowrap;padding:9px 13px;border-radius:9px;text-decoration:none;color:#756f79;font-size:11px;font-weight:850;background:#fff;border:1px solid #e5e0e5}.fm-nav a.active{background:#edf6f0;color:#2e7551;border-color:#cce1d2}
+.fm-nav{display:flex;gap:8px;margin:14px 0;overflow:auto;padding-bottom:2px}.fm-nav a{white-space:nowrap;padding:9px 13px;border-radius:9px;text-decoration:none;color:#756f79;font-size:11px;font-weight:850;background:#fff;border:1px solid #e5e0e5}.fm-nav a.active{background:#edf6f0;color:#2e7551;border-color:#cce1d2}.fm-timezone{margin-left:auto;align-self:center;color:#756f79;font-size:10px}
 .fm-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:14px}.fm-main,.fm-side{display:grid;gap:14px;align-content:start}.fm-card{padding:20px;border:1px solid #e5e0e5;border-radius:17px;background:#fff}.fm-card h2{margin:0;font-size:21px;letter-spacing:-.025em}.fm-card h3{margin:0;font-size:15px}.fm-muted{margin:5px 0 0;color:#756f79;font-size:12px;line-height:1.55}.fm-label{display:block;color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}.fm-section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}.fm-phase{padding:6px 9px;border-radius:999px;background:#edf6f0;color:#2e7551;font-size:10px;font-weight:850}.fm-content{padding:14px;border-radius:12px;background:#faf7fb;color:#4f4852;font-size:13px;line-height:1.65}
 .fm-actions{display:grid;gap:8px}.fm-action{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #eee8f0;border-radius:12px}.fm-action input{width:19px;height:19px;accent-color:#2e7551}.fm-action strong{font-size:13px}.fm-action span{display:block;margin-top:3px;color:#756f79;font-size:10px}
 .fm-session{padding:13px;border:1px solid #eee8f0;border-radius:11px}.fm-session+.fm-session{margin-top:8px}.fm-session strong{font-size:12px}.fm-session span{display:block;margin-top:3px;color:#756f79;font-size:10px}.fm-session a{display:inline-block;margin-top:8px;color:#2e7551;font-size:11px;font-weight:850;text-decoration:none}
@@ -22,10 +22,10 @@
     <div class="fm-hero-meta"><span class="fm-pill">{{ week_data.phase }}</span><span class="fm-pill">Week {{ selected_week }} of 16</span><span class="fm-pill">Your cohort</span></div>
   </section>
 
-  <nav class="fm-nav" aria-label="Foundations weeks">
-    {% for w in weeks %}
-    <a href="/client/{{ access_token }}/foundations?week={{ w.week_number }}" class="{% if w.week_number == selected_week %}active{% endif %}">Week {{ w.week_number }} · {{ w.phase }}</a>
-    {% endfor %}
+  <nav class="fm-nav" aria-label="Foundations navigation">
+    <a class="active" href="/client/{{ access_token }}/foundations">This week</a>
+    <a href="/client/{{ access_token }}/foundations/history">History</a>
+    <span class="fm-timezone">Times shown in {{ member_timezone }}</span>
   </nav>
 
   <div class="fm-grid">
