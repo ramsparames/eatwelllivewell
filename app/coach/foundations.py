@@ -53,7 +53,8 @@ def _require_coach(request: Request):
         print(
             "[Foundations auth] session_authenticated=False "
             f"path={request.url.path} "
-            f"session_keys={list(request.session.keys())}"
+            f"session={dict(request.session)} "
+            f"cookie_present={bool(request.headers.get('cookie'))}"
         )
         return RedirectResponse(f"/coach/login?next={request.url.path}", status_code=303)
     return None
