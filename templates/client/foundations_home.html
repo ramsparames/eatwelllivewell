@@ -57,7 +57,7 @@
     <aside class="fm-side">
       <section class="fm-card">
         <div class="fm-section-head"><div><span class="fm-label">Move</span><h2>Sessions</h2><p class="fm-muted">Your cohort's live sessions for this week.</p></div></div>
-        {% if sessions %}{% for s in sessions %}<div class="fm-session"><strong>{{ s.session_type|title }} · {{ s.title }}</strong><span>{% if s.session_date %}{{ s.session_date.strftime("%d %b %Y") }}{% endif %}{% if s.session_time %} · {{ s.session_time.strftime("%I:%M %p") }}{% endif %}</span>{% if s.notes %}<span>{{ s.notes }}</span>{% endif %}{% if s.meeting_url %}<a href="{{ s.meeting_url }}" target="_blank" rel="noopener">Join session →</a>{% endif %}</div>{% endfor %}{% else %}<div class="fm-content">Your strength and group sessions will appear here when scheduled.</div>{% endif %}
+        {% if sessions %}{% for s in sessions %}<div class="fm-session"><strong>{{ s.session_type|title }} · {{ s.title }}</strong><span>{% if s.display_date %}{{ s.display_date.strftime("%d %b %Y") }}{% endif %}{% if s.display_time %} · {{ s.display_time.strftime("%I:%M %p") }}{% endif %}</span>{% if s.notes %}<span>{{ s.notes }}</span>{% endif %}{% if s.meeting_url %}<a href="{{ s.meeting_url }}" target="_blank" rel="noopener">Join session →</a>{% endif %}</div>{% endfor %}{% else %}<div class="fm-content">Your strength and group sessions will appear here when scheduled.</div>{% endif %}
       </section>
 
     <section class="fm-card">
