@@ -115,8 +115,12 @@ def foundations_mark_action(
     week: int = Form(...),
 ):
     client, enrollment = _member(access_token)
-    save_action_log(enrollment["id"], action_id, get_local_today(client), completed)
-    return RedirectResponse(f"/client/{access_token}/foundations?tab=actions", status_code=303)
+    selected_week = max(1, min(16, week))
+    week_start, _ = _week_dates(enrollment["start_date"], selected_week)
+    save_action_log(enrollment["id"], action_id, week_start, completed)
+    if selected_week == current_week_number(enrollment["start_date"], get_local_today(client)):
+        return RedirectResponse(f"/client/{access_token}/foundations?tab=actions", status_code=303)
+    return RedirectResponse(f"/client/{access_token}/foundations/history?week={selected_week}&tab=actions", status_code=303)
 
 @router.post("/client/{access_token}/foundations/reflection")
 def foundations_save_reflection(
