@@ -22,6 +22,14 @@
     </div>
   </section>
 
+  {% if not week_published %}
+  <section class="fm-card">
+    <span class="fm-label">Coming up</span>
+    <h2>{{ week_data.title }}</h2>
+    <p class="fm-muted">Sushma is preparing this week for the cohort. Once it is published, your teaching, actions, sessions and reflection will appear here.</p>
+    <div class="fm-note" style="margin-top:14px">You don't need to do anything yet. Check back when the week is released.</div>
+  </section>
+  {% else %}
   <nav class="fm-tabs" aria-label="Foundations sections">
     <a class="{% if tab == 'overview' %}active{% endif %}" href="{% if history_mode %}/client/{{ access_token }}/foundations/history?week={{ selected_week }}{% else %}/client/{{ access_token }}/foundations?tab=overview{% endif %}">Overview</a>
     <a class="{% if tab == 'actions' %}active{% endif %}" href="{% if history_mode %}/client/{{ access_token }}/foundations/history?week={{ selected_week }}&tab=actions{% else %}/client/{{ access_token }}/foundations?tab=actions{% endif %}">Actions</a>
@@ -62,6 +70,8 @@
     <div class="fm-private">{% if private_messages %}{% for message in private_messages %}<div class="fm-msg {% if message.sender_role == 'member' %}member{% endif %}"><span class="fm-msg-meta">{% if message.sender_role == 'coach' %}Sushma{% else %}You{% endif %} · {{ message.display_created_at }}</span>{{ message.body }}</div>{% endfor %}{% else %}<div class="fm-content">Ask anything about your food, movement, routine or the programme.</div>{% endif %}</div>
     <form class="fm-form" style="margin-top:12px" method="post" action="/client/{{ access_token }}/foundations/private"><textarea name="body" placeholder="Ask Sushma privately..."></textarea><button class="fm-btn" type="submit">Send privately</button></form>
   </section>
+  {% endif %}
+
   {% endif %}
 </div>
 {% endblock %}
