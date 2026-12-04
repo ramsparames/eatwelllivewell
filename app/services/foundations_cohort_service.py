@@ -238,6 +238,160 @@ def _seed_foundations_curriculum(cohort_id):
                     (cohort_id, week_number, action_name, target_count, target_unit),
                 )
 
+FOUNDATIONS_COMMUNITY_SCHEMA = """
+CREATE TABLE IF NOT EXISTS foundations_posts (
+    id BIGSERIAL PRIMARY KEY,
+    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+    author_client_id INTEGER REFERENCES clients(id) ON DELETE SET NULL,
+    author_role TEXT NOT NULL DEFAULT 'member',
+    body TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS foundations_private_threads (
+    id BIGSERIAL PRIMARY KEY,
+    enrollment_id BIGINT NOT NULL REFERENCES foundations_enrollments(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(enrollment_id)
+);
+CREATE TABLE IF NOT EXISTS foundations_private_messages (
+    id BIGSERIAL PRIMARY KEY,
+    thread_id BIGINT NOT NULL REFERENCES foundations_private_threads(id) ON DELETE CASCADE,
+    sender_role TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    read_at TIMESTAMPTZ
+);
+"""
+
+def ensure_foundations_community_schema():
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            for statement in FOUNDATIONS_COMMUNITY_SCHEMA.strip().split(";"):
+                if statement.strip():
+                    cursor.execute(statement)
+
+def get_client_portal_by_token(access_token):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT c.*, cpa.access_token, cpa.enabled
+                FROM client_portal_access cpa
+                JOIN clients c ON c.id=cpa.client_id
+                WHERE cpa.access_token=%s AND cpa.enabled=TRUE
+                LIMIT 1
+                """,
+                (access_token,),
+            )
+            return cursor.fetchone()
+
+def get_foundations_home_data(enrollment_id, cohort_id, client_id, week_number):
+    ensure_foundations_community_schema()
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT * FROM foundations_posts
+                WHERE cohort_id=%s
+                ORDER BY created_at DESC
+                LIMIT 20
+                """,
+                (cohort_id,),
+            )
+            posts = cursor.fetchall()
+            cursor.execute(
+                """
+                SELECT p.*, c.name AS author_name
+                FROM foundations_posts p
+                LEFT JOIN clients c ON c.id=p.author_client_id
+                WHERE p.cohort_id=%s
+                ORDER BY p.created_at DESC
+                LIMIT 20
+                """,
+                (cohort_id,),
+            )
+            posts = cursor.fetchall()
+            cursor.execute(
+                """
+                SELECT s.* FROM foundations_sessions s
+                WHERE s.cohort_id=%s AND s.week_number=%s AND s.active=TRUE
+                ORDER BY s.session_date NULLS LAST, s.session_time NULLS LAST, s.id
+                """,
+                (cohort_id, week_number),
+            )
+            sessions = cursor.fetchall()
+            cursor.execute(
+                """
+                SELECT * FROM foundations_private_threads
+                WHERE enrollment_id=%s
+                LIMIT 1
+                """,
+                (enrollment_id,),
+            )
+            thread = cursor.fetchone()
+            messages = []
+            if thread:
+                cursor.execute(
+                    """
+                    SELECT * FROM foundations_private_messages
+                    WHERE thread_id=%s
+                    ORDER BY created_at ASC
+                    """,
+                    (thread["id"],),
+                )
+                messages = cursor.fetchall()
+            return posts, sessions, thread, messages
+
+def create_foundations_post(cohort_id, client_id, body, author_role="member"):
+    ensure_foundations_community_schema()
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_posts
+                    (cohort_id, author_client_id, author_role, body)
+                VALUES (%s,%s,%s,%s)
+                """,
+                (cohort_id, client_id, author_role, body.strip()),
+            )
+
+def get_or_create_private_thread(enrollment_id):
+    ensure_foundations_community_schema()
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_private_threads (enrollment_id)
+                VALUES (%s)
+                ON CONFLICT (enrollment_id) DO NOTHING
+                """,
+                (enrollment_id,),
+            )
+            cursor.execute(
+                "SELECT * FROM foundations_private_threads WHERE enrollment_id=%s LIMIT 1",
+                (enrollment_id,),
+            )
+            return cursor.fetchone()
+
+def add_private_message(thread_id, sender_role, body):
+    ensure_foundations_community_schema()
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_private_messages
+                    (thread_id, sender_role, body)
+                VALUES (%s,%s,%s)
+                """,
+                (thread_id, sender_role, body.strip()),
+            )
+            cursor.execute(
+                "UPDATE foundations_private_threads SET updated_at=NOW() WHERE id=%s",
+                (thread_id,),
+            )
+
+
 def get_cohort():
     ensure_foundations_cohort_schema()
     with get_connection() as connection:
