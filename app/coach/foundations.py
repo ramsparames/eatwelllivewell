@@ -16,6 +16,11 @@ from app.services.foundations_cohort_service import (
     get_sessions,
     add_session,
     get_member_engagement,
+    get_cohort_posts,
+    create_foundations_post,
+    get_private_threads,
+    get_private_messages,
+    add_private_message,
 )
 
 router = APIRouter()
@@ -47,6 +52,8 @@ def foundations_cohort(request: Request, week: int | None = None):
     cumulative_actions = get_actions_through_week(cohort["id"], current_week)
     sessions = get_sessions(cohort["id"], current_week)
     engagement = get_member_engagement(cohort["id"], current_week)
+    posts = get_cohort_posts(cohort["id"])
+    private_threads = get_private_threads(cohort["id"])
     return templates.TemplateResponse(
         "coach/foundations_cohort.html",
         {
@@ -60,6 +67,8 @@ def foundations_cohort(request: Request, week: int | None = None):
             "cumulative_actions": cumulative_actions,
             "sessions": sessions,
             "engagement": engagement,
+            "posts": posts,
+            "private_threads": private_threads,
         },
     )
 
@@ -119,3 +128,40 @@ def foundations_add_session(
     parsed_date = date.fromisoformat(session_date) if session_date.strip() else None
     add_session(cohort["id"], week_number, session_type, title, parsed_date, session_time, meeting_url, notes)
     return RedirectResponse(f"/dashboard/foundations?week={week_number}&saved=session", status_code=303)
+
+@router.post("/dashboard/foundations/community")
+def foundations_coach_post(request: Request, body: str = Form(...)):
+    redirect = _require_coach(request)
+    if redirect:
+        return redirect
+    cohort = get_cohort()
+    if not cohort:
+        raise HTTPException(status_code=404, detail="Foundations cohort not found")
+    if body.strip():
+        create_foundations_post(cohort["id"], None, body, "coach")
+    return RedirectResponse("/dashboard/foundations", status_code=303)
+
+@router.get("/dashboard/foundations/private/{thread_id}", response_class=HTMLResponse)
+def foundations_private_thread(request: Request, thread_id: int):
+    redirect = _require_coach(request)
+    if redirect:
+        return redirect
+    cohort = get_cohort()
+    threads = get_private_threads(cohort["id"]) if cohort else []
+    thread = next((t for t in threads if t["id"] == thread_id), None)
+    if not thread:
+        raise HTTPException(status_code=404, detail="Private conversation not found")
+    messages = get_private_messages(thread_id)
+    return templates.TemplateResponse(
+        "coach/foundations_private.html",
+        {"request": request, "active_nav": "foundations", "cohort": cohort, "thread": thread, "messages": messages},
+    )
+
+@router.post("/dashboard/foundations/private/{thread_id}")
+def foundations_private_reply(request: Request, thread_id: int, body: str = Form(...)):
+    redirect = _require_coach(request)
+    if redirect:
+        return redirect
+    if body.strip():
+        add_private_message(thread_id, "coach", body)
+    return RedirectResponse(f"/dashboard/foundations/private/{thread_id}", status_code=303)
