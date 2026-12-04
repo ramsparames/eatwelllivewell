@@ -33,6 +33,14 @@ def set_templates(template_engine: Jinja2Templates) -> None:
     global templates
     templates = template_engine
 
+def _display_ist(dt):
+    if not dt:
+        return None
+    try:
+        return dt.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%d %b · %I:%M %p")
+    except (AttributeError, ValueError):
+        return dt.strftime("%d %b · %I:%M %p")
+
 def _require_coach(request: Request):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
@@ -59,6 +67,12 @@ def foundations_cohort(request: Request, week: int | None = None):
     engagement = get_member_engagement(cohort["id"], current_week)
     posts = get_cohort_posts(cohort["id"])
     private_threads = get_private_threads(cohort["id"])
+    for post in posts:
+        post["display_created_at"] = _display_ist(post.get("created_at"))
+    for thread in private_threads:
+        thread["display_last_message_at"] = _display_ist(thread.get("last_message_at"))
+    for member in engagement:
+        member["display_last_action_activity"] = _display_ist(member.get("last_action_activity"))
     return templates.TemplateResponse(
         "coach/foundations_cohort.html",
         {
