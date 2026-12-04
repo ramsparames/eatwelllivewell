@@ -100,14 +100,6 @@ async def robots():
 
 validate_required_settings()
 
-app.add_middleware(
-    SessionMiddleware,
-    secret_key=SESSION_SECRET,
-    https_only=False,
-    same_site="lax",
-    max_age=60 * 60 * 12,
-)
-
 templates = Jinja2Templates(
     directory=str(BASE_DIR / "templates")
 )
@@ -194,6 +186,14 @@ async def protect_coach_dashboard(request: Request, call_next):
         next_path = path
         return RedirectResponse(f"/coach/login?next={next_path}", status_code=303)
     return await call_next(request)
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SESSION_SECRET,
+    https_only=False,
+    same_site="lax",
+    max_age=60 * 60 * 12,
+)
 
 app.add_middleware(
     CORSMiddleware,
