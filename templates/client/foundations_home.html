@@ -3,88 +3,75 @@
 {% block content %}
 {% include "client/_portal_nav.html" %}
 <style>
-.fm{width:min(1120px,calc(100% - 32px));margin:18px auto 48px;color:#28232c}.fm *{box-sizing:border-box}
-.fm-hero{padding:28px;border-radius:22px;background:linear-gradient(120deg,#215c49,#3d8965);color:#fff}
-.fm-kicker{margin:0 0 7px;color:#dcebdc;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}.fm-hero h1{margin:0;font-size:36px;letter-spacing:-.04em}.fm-hero p{margin:8px 0 0;color:rgba(255,255,255,.82);font-size:14px;line-height:1.55}
-.fm-hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.fm-pill{padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:10px;font-weight:850}
-.fm-layout{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;margin-top:14px}.fm-weeks{padding:10px;border:1px solid #e5e0e5;border-radius:16px;background:#fff;align-self:start;display:grid;gap:4px}.fm-weeks a{padding:9px 10px;border-radius:9px;text-decoration:none;color:#756f79;font-size:11px;font-weight:850}.fm-weeks a.current{background:#edf6f0;color:#2e7551}.fm-weeks a.selected{background:#f3f8f4;color:#215c49;box-shadow:inset 0 0 0 1px #cce1d2}
-.fm-main{display:grid;gap:12px}.fm-card{padding:20px;border:1px solid #e5e0e5;border-radius:17px;background:#fff;box-shadow:0 4px 16px rgba(48,27,59,.035)}.fm-card h2{margin:0;font-size:21px;letter-spacing:-.025em}.fm-card h3{margin:0;font-size:15px}.fm-muted{margin:5px 0 0;color:#756f79;font-size:12px;line-height:1.55}
-.fm-section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}.fm-label{display:block;color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.fm-phase{padding:6px 9px;border-radius:999px;background:#edf6f0;color:#2e7551;font-size:10px;font-weight:850}
-.fm-content{padding:14px;border-radius:12px;background:#faf7fb;color:#4f4852;font-size:13px;line-height:1.65}.fm-actions{display:grid;gap:8px}.fm-action{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #eee8f0;border-radius:12px}.fm-action input{width:19px;height:19px;accent-color:#2e7551}.fm-action strong{font-size:13px}.fm-action span{display:block;margin-top:3px;color:#756f79;font-size:10px}
-.fm-sessions{display:grid;gap:8px}.fm-session{padding:12px;border:1px solid #eee8f0;border-radius:11px}.fm-session strong{font-size:12px}.fm-session span{display:block;margin-top:3px;color:#756f79;font-size:10px}.fm-session a{display:inline-block;margin-top:8px;color:#2e7551;font-size:11px;font-weight:850;text-decoration:none}
-.fm-form{display:grid;gap:10px}.fm-form label{display:block;margin-bottom:4px;color:#756f79;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.06em}.fm-form textarea{width:100%;min-height:80px;padding:10px;border:1px solid #e5e0e5;border-radius:9px;font:inherit;font-size:13px;resize:vertical}.fm-btn{padding:10px 14px;border:0;border-radius:9px;background:#215c49;color:#fff;font-weight:850;cursor:pointer}
-@media(max-width:760px){.fm-layout{grid-template-columns:1fr}.fm-weeks{grid-template-columns:repeat(4,1fr)}.fm-weeks a{font-size:9px;text-align:center}.fm-hero h1{font-size:30px}}
-@media(max-width:500px){.fm-weeks{grid-template-columns:repeat(2,1fr)}}
+.fm{width:min(1180px,calc(100% - 32px));margin:18px auto 48px;color:#28232c}.fm *{box-sizing:border-box}
+.fm-hero{padding:28px 30px;border-radius:22px;background:#fff;border:1px solid #e5e0e5}.fm-kicker{margin:0 0 7px;color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}.fm-hero h1{margin:0;font-size:34px;letter-spacing:-.04em}.fm-hero p{margin:7px 0 0;color:#756f79;font-size:14px;line-height:1.55}.fm-hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.fm-pill{padding:7px 10px;border-radius:999px;background:#edf6f0;color:#2e7551;font-size:10px;font-weight:850}
+.fm-nav{display:flex;gap:8px;margin:14px 0;overflow:auto;padding-bottom:2px}.fm-nav a{white-space:nowrap;padding:9px 13px;border-radius:9px;text-decoration:none;color:#756f79;font-size:11px;font-weight:850;background:#fff;border:1px solid #e5e0e5}.fm-nav a.active{background:#edf6f0;color:#2e7551;border-color:#cce1d2}
+.fm-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:14px}.fm-main,.fm-side{display:grid;gap:14px;align-content:start}.fm-card{padding:20px;border:1px solid #e5e0e5;border-radius:17px;background:#fff}.fm-card h2{margin:0;font-size:21px;letter-spacing:-.025em}.fm-card h3{margin:0;font-size:15px}.fm-muted{margin:5px 0 0;color:#756f79;font-size:12px;line-height:1.55}.fm-label{display:block;color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}.fm-section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}.fm-phase{padding:6px 9px;border-radius:999px;background:#edf6f0;color:#2e7551;font-size:10px;font-weight:850}.fm-content{padding:14px;border-radius:12px;background:#faf7fb;color:#4f4852;font-size:13px;line-height:1.65}
+.fm-actions{display:grid;gap:8px}.fm-action{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #eee8f0;border-radius:12px}.fm-action input{width:19px;height:19px;accent-color:#2e7551}.fm-action strong{font-size:13px}.fm-action span{display:block;margin-top:3px;color:#756f79;font-size:10px}
+.fm-session{padding:13px;border:1px solid #eee8f0;border-radius:11px}.fm-session+.fm-session{margin-top:8px}.fm-session strong{font-size:12px}.fm-session span{display:block;margin-top:3px;color:#756f79;font-size:10px}.fm-session a{display:inline-block;margin-top:8px;color:#2e7551;font-size:11px;font-weight:850;text-decoration:none}
+.fm-post{padding:14px 0;border-top:1px solid #eee8f0}.fm-post:first-child{border-top:0;padding-top:0}.fm-post-meta{font-size:10px;color:#756f79}.fm-post-body{margin-top:6px;font-size:13px;line-height:1.6;white-space:pre-wrap}.fm-form{display:grid;gap:10px}.fm-form textarea{width:100%;min-height:80px;padding:10px;border:1px solid #e5e0e5;border-radius:9px;font:inherit;font-size:13px;resize:vertical}.fm-btn{padding:10px 14px;border:0;border-radius:9px;background:#215c49;color:#fff;font-weight:850;cursor:pointer}.fm-private{max-height:310px;overflow:auto}.fm-msg{padding:9px 11px;border-radius:11px;background:#f6f3f7;margin-bottom:7px;font-size:12px;line-height:1.5}.fm-msg.member{background:#edf6f0}.fm-msg-meta{display:block;color:#756f79;font-size:9px;margin-bottom:3px}.fm-link{color:#2e7551;text-decoration:none;font-weight:850;font-size:11px}
+@media(max-width:850px){.fm-grid{grid-template-columns:1fr}.fm-side{grid-template-columns:1fr 1fr}.fm-side .fm-card{height:100%}}
+@media(max-width:560px){.fm{width:calc(100% - 22px)}.fm-hero{padding:22px}.fm-hero h1{font-size:29px}.fm-side{grid-template-columns:1fr}.fm-nav a{font-size:10px}}
 </style>
 
 <div class="fm">
   <section class="fm-hero">
-    <h1>NourisHer Foundations</h1>
-    <p>Week {{ selected_week }} · {{ week_data.title }} — {{ week_data.description }}</p>
-    <div class="fm-hero-meta">
-      <span class="fm-pill">{{ week_data.phase }}</span>
-      <span class="fm-pill">Week {{ selected_week }} of 16</span>
-      <span class="fm-pill">Group programme</span>
-    </div>
+    <span class="fm-kicker">NourisHer Foundations</span>
+    <h1>Week {{ selected_week }} · {{ week_data.title }}</h1>
+    <p>{{ week_data.description }}</p>
+    <div class="fm-hero-meta"><span class="fm-pill">{{ week_data.phase }}</span><span class="fm-pill">Week {{ selected_week }} of 16</span><span class="fm-pill">Your cohort</span></div>
   </section>
 
-  <div class="fm-layout">
-    <nav class="fm-weeks" aria-label="Foundations journey">
-      {% for w in weeks %}
-      <a href="/client/{{ access_token }}/foundations?week={{ w.week_number }}" class="{% if w.week_number == current_week %}current{% endif %} {% if w.week_number == selected_week %}selected{% endif %}">
-        Week {{ w.week_number }}<br><small>{{ w.phase }}</small>
-      </a>
-      {% endfor %}
-    </nav>
+  <nav class="fm-nav" aria-label="Foundations weeks">
+    {% for w in weeks %}
+    <a href="/client/{{ access_token }}/foundations?week={{ w.week_number }}" class="{% if w.week_number == selected_week %}active{% endif %}">Week {{ w.week_number }} · {{ w.phase }}</a>
+    {% endfor %}
+  </nav>
 
+  <div class="fm-grid">
     <main class="fm-main">
       {% if week_data.teaching %}
       <section class="fm-card">
-        <div class="fm-section-head"><div><span class="fm-label">This week's focus</span><h2>{{ week_data.title }}</h2></div><span class="fm-phase">{{ week_data.phase }}</span></div>
+        <div class="fm-section-head"><div><span class="fm-label">Learn</span><h2>{{ week_data.title }}</h2></div><span class="fm-phase">{{ week_data.phase }}</span></div>
         <div class="fm-content">{{ week_data.teaching }}</div>
       </section>
       {% endif %}
 
       <section class="fm-card">
-        <div class="fm-section-head"><div><span class="fm-label">Your Foundations actions</span><h2>What you're practising</h2><p class="fm-muted">These actions build as the programme progresses. Once introduced, an action stays with you — you keep practising it while new ones are added.</p></div></div>
-        {% if actions %}
-        <div class="fm-actions">
-          {% for action in actions %}
-          <form class="fm-action" method="post" action="/client/{{ access_token }}/foundations/action">
-            <input type="hidden" name="action_id" value="{{ action.id }}"><input type="hidden" name="week" value="{{ selected_week }}">
-            <input type="hidden" name="completed" value="false">
-            <input type="checkbox" name="completed" value="true" {% if action.completed_today %}checked{% endif %} onchange="this.form.submit()" aria-label="Mark {{ action.action_name }} complete">
-            <div><strong>{{ action.action_name }}</strong><span>{% if action.target_count %}{{ action.target_count }} {{ action.target_unit or "" }}{% else %}Practise consistently{% endif %} · Introduced Week {{ action.week_number }}</span></div>
-          </form>
-          {% endfor %}
-        </div>
-        {% else %}
-        <div class="fm-content">Your Foundations actions will appear here once the programme is opened by Sushma.</div>
-        {% endif %}
+        <div class="fm-section-head"><div><span class="fm-label">Practise</span><h2>Your actions</h2><p class="fm-muted">These build over time. Once an action is introduced, keep practising it as new ones are added.</p></div></div>
+        {% if actions %}<div class="fm-actions">{% for action in actions %}<form class="fm-action" method="post" action="/client/{{ access_token }}/foundations/action"><input type="hidden" name="action_id" value="{{ action.id }}"><input type="hidden" name="week" value="{{ selected_week }}"><input type="hidden" name="completed" value="false"><input type="checkbox" name="completed" value="true" {% if action.completed_today %}checked{% endif %} onchange="this.form.submit()"><div><strong>{{ action.action_name }}</strong><span>{% if action.target_count %}{{ action.target_count }} {{ action.target_unit or "" }}{% else %}Practise consistently{% endif %} · Introduced Week {{ action.week_number }}</span></div></form>{% endfor %}</div>{% else %}<div class="fm-content">Your Foundations actions will appear here once the programme is opened by Sushma.</div>{% endif %}
       </section>
 
       <section class="fm-card">
-        <div class="fm-section-head"><div><span class="fm-label">Group sessions</span><h2>This week's sessions</h2><p class="fm-muted">The same sessions are available to everyone in your cohort.</p></div></div>
-        {% if sessions %}
-        <div class="fm-sessions">
-          {% for s in sessions %}
-          <div class="fm-session"><strong>{{ s.session_type|title }} · {{ s.title }}</strong><span>{% if s.session_date %}{{ s.session_date.strftime("%d %b %Y") }}{% endif %}{% if s.session_time %} · {{ s.session_time.strftime("%I:%M %p") }}{% endif %}</span>{% if s.notes %}<span>{{ s.notes }}</span>{% endif %}{% if s.meeting_url %}<a href="{{ s.meeting_url }}" target="_blank" rel="noopener">Join session →</a>{% endif %}</div>
-          {% endfor %}
-        </div>
-        {% else %}<div class="fm-content">Your group sessions will be listed here.</div>{% endif %}
+        <div class="fm-section-head"><div><span class="fm-label">Connect</span><h2>Community</h2><p class="fm-muted">Share a win, ask a general question or encourage someone in your cohort. Everyone can see these posts.</p></div></div>
+        <form class="fm-form" method="post" action="/client/{{ access_token }}/foundations/community"><textarea name="body" placeholder="Share something with your Foundations cohort..."></textarea><button class="fm-btn" type="submit">Post to cohort</button></form>
+        <div style="margin-top:18px">{% if posts %}{% for post in posts %}<div class="fm-post"><div class="fm-post-meta"><strong>{{ post.author_name or "Sushma" if post.author_role == "coach" else post.author_name or "Member" }}</strong> · {{ post.created_at.strftime("%d %b %Y · %I:%M %p") }}</div><div class="fm-post-body">{{ post.body }}</div></div>{% endfor %}{% else %}<div class="fm-content">No posts yet. You can start the conversation.</div>{% endif %}</div>
       </section>
 
       <section class="fm-card">
-        <div class="fm-section-head"><div><span class="fm-label">Weekly reflection</span><h2>How did this week feel?</h2><p class="fm-muted">{{ week_data.reflection_prompt or "Take a few minutes to reflect. There is no perfect answer." }}</p></div></div>
-        <form class="fm-form" method="post" action="/client/{{ access_token }}/foundations/reflection">
-          <input type="hidden" name="week_number" value="{{ selected_week }}">
-          <div><label>What went well?</label><textarea name="wins">{{ reflection.wins if reflection else "" }}</textarea></div>
-          <div><label>What felt difficult?</label><textarea name="challenges">{{ reflection.challenges if reflection else "" }}</textarea></div>
-          <div><label>What support would help?</label><textarea name="support_needed">{{ reflection.support_needed if reflection else "" }}</textarea></div>
-          <button class="fm-btn" type="submit">Save my reflection</button>
-        </form>
+        <div class="fm-section-head"><div><span class="fm-label">Reflect</span><h2>How did this week feel?</h2><p class="fm-muted">{{ week_data.reflection_prompt or "There is no perfect answer." }}</p></div></div>
+        <form class="fm-form" method="post" action="/client/{{ access_token }}/foundations/reflection"><input type="hidden" name="week_number" value="{{ selected_week }}"><textarea name="wins" placeholder="What went well?">{{ reflection.wins if reflection else "" }}</textarea><textarea name="challenges" placeholder="What felt difficult?">{{ reflection.challenges if reflection else "" }}</textarea><textarea name="support_needed" placeholder="What support would help?">{{ reflection.support_needed if reflection else "" }}</textarea><button class="fm-btn" type="submit">Save reflection</button></form>
       </section>
     </main>
+
+    <aside class="fm-side">
+      <section class="fm-card">
+        <div class="fm-section-head"><div><span class="fm-label">Move</span><h2>Sessions</h2><p class="fm-muted">Your cohort's live sessions for this week.</p></div></div>
+        {% if sessions %}{% for s in sessions %}<div class="fm-session"><strong>{{ s.session_type|title }} · {{ s.title }}</strong><span>{% if s.session_date %}{{ s.session_date.strftime("%d %b %Y") }}{% endif %}{% if s.session_time %} · {{ s.session_time.strftime("%I:%M %p") }}{% endif %}</span>{% if s.notes %}<span>{{ s.notes }}</span>{% endif %}{% if s.meeting_url %}<a href="{{ s.meeting_url }}" target="_blank" rel="noopener">Join session →</a>{% endif %}</div>{% endfor %}{% else %}<div class="fm-content">Your strength and group sessions will appear here when scheduled.</div>{% endif %}
+      </section>
+
+      <section class="fm-card">
+        <div class="fm-section-head"><div><span class="fm-label">From Sushma</span><h2>Latest update</h2></div></div>
+        {% set coach_post = posts|selectattr("author_role","equalto","coach")|list|first %}
+        {% if coach_post %}<div class="fm-post"><div class="fm-post-meta">{{ coach_post.created_at.strftime("%d %b %Y · %I:%M %p") }}</div><div class="fm-post-body">{{ coach_post.body }}</div></div>{% else %}<div class="fm-content">Sushma's cohort updates will appear here.</div>{% endif %}
+      </section>
+
+      <section class="fm-card">
+        <div class="fm-section-head"><div><span class="fm-label">Private</span><h2>Ask Sushma</h2><p class="fm-muted">This conversation is only between you and Sushma.</p></div></div>
+        <div class="fm-private">{% if private_messages %}{% for message in private_messages %}<div class="fm-msg {% if message.sender_role == 'member' %}member{% endif %}"><span class="fm-msg-meta">{% if message.sender_role == 'coach' %}Sushma{% else %}You{% endif %} · {{ message.created_at.strftime("%d %b %Y · %I:%M %p") }}</span>{{ message.body }}</div>{% endfor %}{% else %}<div class="fm-content">Ask anything about your food, movement, routine or the programme.</div>{% endif %}</div>
+        <form class="fm-form" style="margin-top:12px" method="post" action="/client/{{ access_token }}/foundations/private"><textarea name="body" placeholder="Ask Sushma privately..."></textarea><button class="fm-btn" type="submit">Send privately</button></form>
+      </section>
+    </aside>
   </div>
 </div>
 {% endblock %}
