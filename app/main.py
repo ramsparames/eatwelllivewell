@@ -12,6 +12,7 @@ from app.auth import set_templates as set_auth_templates
 from app.config import SESSION_SECRET, validate_required_settings
 from pathlib import Path
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from app.database import (
