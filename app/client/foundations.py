@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -44,12 +44,19 @@ def _member(access_token: str):
         raise HTTPException(status_code=404, detail="Foundations enrolment not found")
     return client, enrollment
 
+
+def _week_dates(start_date, week_number):
+    week_start = start_date + timedelta(days=(week_number - 1) * 7)
+    return week_start, week_start + timedelta(days=6)
+
 @router.get("/client/{access_token}/foundations", response_class=HTMLResponse)
-def foundations_member_home(request: Request, access_token: str, week: int | None = None):
+def foundations_member_home(request: Request, access_token: str, week: int | None = None, tab: str = "overview"):
     client, enrollment = _member(access_token)
     today = get_local_today(client)
     current_week = current_week_number(enrollment["start_date"], today)
     selected_week = current_week
+    week_start, week_end = _week_dates(enrollment["start_date"], selected_week)
+    tab = tab if tab in {"overview", "actions", "community", "sessions", "reflect", "private"} else "overview"
     cohort = get_cohort()
     week_data = get_week(enrollment["cohort_id"], selected_week)
     weeks = get_weeks(enrollment["cohort_id"])
@@ -79,6 +86,10 @@ def foundations_member_home(request: Request, access_token: str, week: int | Non
             "private_thread": private_thread,
             "private_messages": private_messages,
             "today": today,
+            "week_start": week_start,
+            "week_end": week_end,
+            "tab": tab,
+            "is_current_week": True,
             "member_timezone": get_member_timezone(client),
         },
     )
@@ -91,8 +102,8 @@ def foundations_mark_action(
     week: int = Form(...),
 ):
     client, enrollment = _member(access_token)
-    save_action_log(enrollment["id"], action_id, date.today(), completed)
-    return RedirectResponse(f"/client/{access_token}/foundations?week={week}", status_code=303)
+    save_action_log(enrollment["id"], action_id, get_local_today(client), completed)
+    return RedirectResponse(f"/client/{access_token}/foundations?tab=actions", status_code=303)
 
 @router.post("/client/{access_token}/foundations/reflection")
 def foundations_save_reflection(
@@ -104,7 +115,7 @@ def foundations_save_reflection(
 ):
     client, enrollment = _member(access_token)
     save_reflection(enrollment["id"], week_number, wins, challenges, support_needed)
-    return RedirectResponse(f"/client/{access_token}/foundations?week={week_number}&saved=reflection", status_code=303)
+    return RedirectResponse(f"/client/{access_token}/foundations?tab=reflect", status_code=303)
 
 
 @router.post("/client/{access_token}/foundations/community")
