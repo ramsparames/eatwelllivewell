@@ -23,7 +23,7 @@
 
       <section class="fc-card">
         <div class="fc-head"><div><span class="fc-label">Practise</span><h2>Actions</h2></div><a class="fc-link" href="/dashboard/foundations/edit?week={{ selected_week }}">Manage actions →</a></div>
-        {% if cumulative_actions %}{% for action in cumulative_actions %}<div class="fc-action"><strong>{{ action.action_name }}</strong><span>Introduced Week {{ action.week_number }}{% if action.target_count %} · {{ action.target_count }} {{ action.target_unit or "" }}{% endif %}</span></div>{% endfor %}{% else %}<p class="fc-muted">No actions introduced yet.</p>{% endif %}
+        {% if actions %}{% for action in actions %}<div class="fc-action"><strong>{{ action.action_name }}</strong><span>Introduced Week {{ action.week_number }}{% if action.target_count %} · {{ action.target_count }} {{ action.target_unit or "" }}{% endif %}</span></div>{% endfor %}{% else %}<p class="fc-muted">No actions introduced yet.</p>{% endif %}
       </section>
 
       <section class="fc-card">
@@ -41,7 +41,7 @@
 
       <section class="fc-card">
         <div class="fc-head"><div><span class="fc-label">Members</span><h2>At a glance</h2></div></div>
-        <div class="fc-stats"><div class="fc-stat"><span>Enrolled</span><strong>{{ engagement|length }}</strong></div><div class="fc-stat"><span>Reflections</span><strong>{{ engagement|selectattr("reflection_submitted")|list|length }}</strong></div><div class="fc-stat"><span>Active actions</span><strong>{{ cumulative_actions|length }}</strong></div></div>
+        <div class="fc-stats"><div class="fc-stat"><span>Enrolled</span><strong>{{ engagement|length }}</strong></div><div class="fc-stat"><span>Reflections</span><strong>{{ engagement|selectattr("reflection_submitted")|list|length }}</strong></div><div class="fc-stat"><span>Active actions</span><strong>{{ actions|length }}</strong></div></div>
         <p class="fc-muted" style="margin-bottom:0">Use the member table below when you need detail. The current page stays focused on what needs attention this week.</p>
       </section>
 
