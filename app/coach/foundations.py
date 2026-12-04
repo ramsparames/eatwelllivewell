@@ -55,7 +55,7 @@ def _require_coach(request: Request):
             f"path={request.url.path} "
             f"session_keys={list(request.session.keys())}"
         )
-        return RedirectResponse("/coach/login", status_code=303)
+        return RedirectResponse(f"/coach/login?next={request.url.path}", status_code=303)
     return None
 
 @router.get("/dashboard/foundations", response_class=HTMLResponse)
