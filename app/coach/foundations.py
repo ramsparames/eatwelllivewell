@@ -57,6 +57,7 @@ def foundations_cohort(request: Request, week: int | None = None):
     redirect = _require_coach(request)
     if redirect:
         return redirect
+    ensure_foundations_cohort_schema()
     cohort = get_cohort()
     if not cohort:
         raise HTTPException(status_code=404, detail="Foundations cohort not found")
