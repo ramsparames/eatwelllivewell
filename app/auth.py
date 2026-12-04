@@ -1,7 +1,7 @@
 import hashlib
 import hmac
 
-from fastapi import APIRouter, Form, Request
+from fastapi import APIRouter, Form, Request, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -44,13 +44,14 @@ def coach_is_logged_in(request: Request) -> bool:
 
 
 @router.get("/coach/login", response_class=HTMLResponse)
-def coach_login_page(request: Request):
+def coach_login_page(request: Request, next: str = "/dashboard"):
     if templates is None:
         raise RuntimeError("Templates are not configured")
 
     if coach_is_logged_in(request):
+        safe_next = next if next.startswith("/") and not next.startswith("//") else "/dashboard"
         return RedirectResponse(
-            "/dashboard",
+            safe_next,
             status_code=303,
         )
 
@@ -59,6 +60,7 @@ def coach_login_page(request: Request):
         {
             "request": request,
             "error": None,
+            "next": next,
         },
     )
 
@@ -68,6 +70,7 @@ def coach_login(
     request: Request,
     username: str = Form(...),
     password: str = Form(...),
+    next: str = Form("/dashboard"),
 ):
     if templates is None:
         raise RuntimeError("Templates are not configured")
@@ -89,6 +92,7 @@ def coach_login(
         {
             "request": request,
             "error": "The username or password is incorrect.",
+            "next": next,
         },
         status_code=401,
     )
