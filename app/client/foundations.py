@@ -49,6 +49,14 @@ def _week_dates(start_date, week_number):
     week_start = start_date + timedelta(days=(week_number - 1) * 7)
     return week_start, week_start + timedelta(days=6)
 
+def _display_local(dt, timezone_name):
+    if not dt:
+        return None
+    try:
+        return dt.astimezone(ZoneInfo(timezone_name)).strftime("%d %b · %I:%M %p")
+    except (AttributeError, ValueError):
+        return dt.strftime("%d %b · %I:%M %p")
+
 @router.get("/client/{access_token}/foundations", response_class=HTMLResponse)
 def foundations_member_home(request: Request, access_token: str, week: int | None = None, tab: str = "overview"):
     client, enrollment = _member(access_token)
