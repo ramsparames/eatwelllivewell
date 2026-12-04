@@ -81,6 +81,7 @@ def coach_login(
         and verify_coach_password(password)
     ):
         request.session["coach_authenticated"] = True
+        safe_next = next if next.startswith("/") and not next.startswith("//") else "/dashboard"
 
         return RedirectResponse(
             safe_next,
