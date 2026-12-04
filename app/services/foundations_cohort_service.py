@@ -37,6 +37,8 @@ def ensure_foundations_cohort_schema() -> None:
                 )
             """)
 
+            cursor.execute("ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ")
+
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS foundations_actions (
                     id BIGSERIAL PRIMARY KEY,
