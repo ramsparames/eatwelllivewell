@@ -108,7 +108,7 @@ def foundations_publish_week(request: Request, week_number: int = Form(...), act
         publish_week(cohort["id"], week_number)
     return RedirectResponse(f"/dashboard/foundations/edit?week={week_number}", status_code=303)
 
-@router.post("/dashboard/foundations/save-week")
+@router.post("/dashboard/foundations/week")
 def foundations_save_week(
     request: Request,
     week_number: int = Form(...),
