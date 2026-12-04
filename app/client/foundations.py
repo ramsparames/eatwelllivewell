@@ -23,6 +23,10 @@ from app.services.foundations_cohort_service import (
     create_foundations_post,
     get_or_create_private_thread,
     add_private_message,
+    get_local_today,
+    get_member_timezone,
+    format_session_for_timezone,
+    get_member_history,
 )
 
 router = APIRouter()
@@ -43,9 +47,9 @@ def _member(access_token: str):
 @router.get("/client/{access_token}/foundations", response_class=HTMLResponse)
 def foundations_member_home(request: Request, access_token: str, week: int | None = None):
     client, enrollment = _member(access_token)
-    today = date.today()
+    today = get_local_today(client)
     current_week = current_week_number(enrollment["start_date"], today)
-    selected_week = max(1, min(16, week or current_week))
+    selected_week = current_week
     cohort = get_cohort()
     week_data = get_week(enrollment["cohort_id"], selected_week)
     weeks = get_weeks(enrollment["cohort_id"])
@@ -53,6 +57,7 @@ def foundations_member_home(request: Request, access_token: str, week: int | Non
     sessions = get_sessions(enrollment["cohort_id"], selected_week)
     reflection = get_member_reflection(enrollment["id"], selected_week)
     posts, sessions, private_thread, private_messages = get_foundations_home_data(enrollment["id"], enrollment["cohort_id"], client["id"], selected_week)
+    sessions = [format_session_for_timezone(s, get_member_timezone(client)) for s in sessions]
 
     return templates.TemplateResponse(
         "client/foundations_home.html",
@@ -74,6 +79,7 @@ def foundations_member_home(request: Request, access_token: str, week: int | Non
             "private_thread": private_thread,
             "private_messages": private_messages,
             "today": today,
+            "member_timezone": get_member_timezone(client),
         },
     )
 
@@ -115,3 +121,12 @@ def foundations_private_message(access_token: str, body: str = Form(...)):
         thread = get_or_create_private_thread(enrollment["id"])
         add_private_message(thread["id"], "member", body)
     return RedirectResponse(f"/client/{access_token}/foundations", status_code=303)
+
+
+@router.get("/client/{access_token}/foundations/history", response_class=HTMLResponse)
+def foundations_history(request: Request, access_token: str):
+    client, enrollment = _member(access_token)
+    history = get_member_history(enrollment["id"], enrollment["cohort_id"])
+    today = get_local_today(client)
+    current_week = current_week_number(enrollment["start_date"], today)
+    return templates.TemplateResponse("client/foundations_history.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "history": history, "current_week": current_week})
