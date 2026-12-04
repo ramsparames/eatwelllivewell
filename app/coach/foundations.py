@@ -48,7 +48,13 @@ def _display_ist(dt):
         return dt.strftime("%d %b · %I:%M %p")
 
 def _require_coach(request: Request):
-    if not coach_is_logged_in(request):
+    authenticated = coach_is_logged_in(request)
+    if not authenticated:
+        print(
+            "[Foundations auth] session_authenticated=False "
+            f"path={request.url.path} "
+            f"session_keys={list(request.session.keys())}"
+        )
         return RedirectResponse("/coach/login", status_code=303)
     return None
 
