@@ -22,7 +22,7 @@
 
       <section class="fc-card">
         <div class="fc-head"><div><span class="fc-label">Practise</span><h2>Actions</h2></div><a class="fc-link" href="/dashboard/foundations/edit?week={{ selected_week }}">Manage actions →</a></div>
-        {% if actions %}{% for action in cumulative_actions %}<div class="fc-action"><strong>{{ action.action_name }}</strong><span>Introduced Week {{ action.week_number }}{% if action.target_count %} · {{ action.target_count }} {{ action.target_unit or "" }}{% endif %}</span></div>{% endfor %}{% else %}<p class="fc-muted">No actions introduced yet.</p>{% endif %}
+        {% if cumulative_actions %}{% for action in cumulative_actions %}<div class="fc-action"><strong>{{ action.action_name }}</strong><span>Introduced Week {{ action.week_number }}{% if action.target_count %} · {{ action.target_count }} {{ action.target_unit or "" }}{% endif %}</span></div>{% endfor %}{% else %}<p class="fc-muted">No actions introduced yet.</p>{% endif %}
       </section>
 
       <section class="fc-card">
