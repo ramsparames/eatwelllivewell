@@ -452,7 +452,6 @@ def get_private_messages(thread_id):
 
 
 def get_cohort():
-    ensure_foundations_cohort_schema()
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
