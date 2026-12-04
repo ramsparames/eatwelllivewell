@@ -1,0 +1,12 @@
+{% extends "coach/base.html" %}
+{% block title %}Foundations History | NourisHer Coach{% endblock %}
+{% block content %}
+<style>
+.fh{max-width:950px;margin:0 auto;display:grid;gap:14px}.fh-card{background:#fff;border:1px solid var(--coach-border);border-radius:18px;padding:22px}.fh-kicker{color:var(--coach-purple);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.fh h1{margin:5px 0;font-size:30px;letter-spacing:-.04em}.fh p{color:var(--coach-muted);font-size:12px;line-height:1.55}.fh-nav{display:flex;gap:8px}.fh-nav a{padding:9px 13px;border:1px solid var(--coach-border);border-radius:9px;text-decoration:none;color:var(--coach-muted);font-size:11px;font-weight:850}.fh-nav a.active{background:#f2e8f7;color:var(--coach-purple)}.fh-week{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid #eee8f0;align-items:center}.fh-week:first-child{border-top:0}.fh-week h3{margin:0;font-size:14px}.fh-meta{color:var(--coach-muted);font-size:10px;margin-top:4px}.fh-link{color:var(--coach-purple);font-size:10px;font-weight:850;text-decoration:none}@media(max-width:600px){.fh-week{align-items:flex-start;flex-direction:column}}
+</style>
+<div class="fh">
+<section class="fh-card"><div class="fh-kicker">Foundations · Programme history</div><h1>All weeks</h1><p>Keep the coach workspace focused on the current week. Use this page when you need to review or edit an earlier week.</p></section>
+<nav class="fh-nav"><a href="/dashboard/foundations">Current week</a><a class="active" href="/dashboard/foundations/history">History</a></nav>
+<section class="fh-card">{% for w in weeks|reverse %}<div class="fh-week"><div><h3>Week {{ w.week_number }} · {{ w.title }}</h3><div class="fh-meta">{{ w.phase }} · {{ w.description }}</div></div><a class="fh-link" href="/dashboard/foundations/edit?week={{ w.week_number }}">Open week →</a></div>{% endfor %}</section>
+</div>
+{% endblock %}
