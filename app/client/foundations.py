@@ -136,3 +136,16 @@ def foundations_history(request: Request, access_token: str, week: int | None = 
     _, sessions, _, _ = get_foundations_home_data(enrollment["id"], enrollment["cohort_id"], client["id"], selected_week)
     sessions = [format_session_for_timezone(s, get_member_timezone(client)) for s in sessions]
     return templates.TemplateResponse("client/foundations_history.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "history": history, "current_week": current_week, "selected_week": selected_week, "week_data": week_data, "actions": actions, "reflection": reflection, "sessions": sessions, "member_timezone": get_member_timezone(client)})
+
+
+@router.post("/client/{access_token}/foundations/timezone")
+def foundations_set_timezone(access_token: str, timezone: str = Form(...)):
+    client, _ = _member(access_token)
+    allowed = {"Asia/Kolkata", "Asia/Dubai", "Asia/Singapore", "Europe/London", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Australia/Sydney"}
+    if timezone not in allowed:
+        timezone = "Asia/Kolkata"
+    from app.database import get_connection
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE clients SET timezone=%s WHERE id=%s", (timezone, client["id"]))
+    return RedirectResponse(f"/client/{access_token}/foundations", status_code=303)
