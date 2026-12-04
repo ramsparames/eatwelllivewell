@@ -1,4 +1,5 @@
-from datetime import date
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from app.database import get_connection
 
@@ -62,9 +63,12 @@ def ensure_foundations_cohort_schema() -> None:
                     meeting_url TEXT,
                     notes TEXT,
                     active BOOLEAN NOT NULL DEFAULT TRUE,
+                    timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+
+            cursor.execute("ALTER TABLE foundations_sessions ADD COLUMN IF NOT EXISTS timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata'")
 
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS foundations_action_logs (
@@ -571,6 +575,52 @@ def add_action(cohort_id, week_number, name, target_count, target_unit):
             )
 
 
+def get_member_timezone(client):
+    tz_name = (client.get("timezone") if client else None) or "Asia/Kolkata"
+    try:
+        ZoneInfo(tz_name)
+        return tz_name
+    except Exception:
+        return "Asia/Kolkata"
+
+
+def get_local_today(client):
+    return datetime.now(ZoneInfo(get_member_timezone(client))).date()
+
+
+def format_session_for_timezone(session, target_timezone="Asia/Kolkata"):
+    if not session.get("session_date") or not session.get("session_time"):
+        return session
+    source_tz = session.get("timezone") or "Asia/Kolkata"
+    try:
+        source = ZoneInfo(source_tz)
+        target = ZoneInfo(target_timezone or "Asia/Kolkata")
+    except Exception:
+        source, target = ZoneInfo("Asia/Kolkata"), ZoneInfo("Asia/Kolkata")
+    local_dt = datetime.combine(session["session_date"], session["session_time"]).replace(tzinfo=source).astimezone(target)
+    row = dict(session)
+    row["display_date"] = local_dt.date()
+    row["display_time"] = local_dt.time().replace(second=0, microsecond=0)
+    row["display_timezone"] = target_timezone or "Asia/Kolkata"
+    return row
+
+
+def get_member_history(enrollment_id, cohort_id):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT * FROM foundations_weeks WHERE cohort_id=%s ORDER BY week_number",
+                (cohort_id,),
+            )
+            weeks = cursor.fetchall()
+            cursor.execute(
+                "SELECT week_number, submitted_at, wins, challenges, support_needed FROM foundations_reflections WHERE enrollment_id=%s ORDER BY week_number DESC",
+                (enrollment_id,),
+            )
+            reflections = {row["week_number"]: row for row in cursor.fetchall()}
+            return [(w, reflections.get(w["week_number"])) for w in weeks]
+
+
 def get_sessions(cohort_id, week_number):
     with get_connection() as connection:
         with connection.cursor() as cursor:
@@ -594,6 +644,7 @@ def add_session(
     session_time,
     meeting_url,
     notes,
+    timezone="Asia/Kolkata",
 ):
     with get_connection() as connection:
         with connection.cursor() as cursor:
@@ -601,8 +652,8 @@ def add_session(
                 """
                 INSERT INTO foundations_sessions
                     (cohort_id, week_number, session_type, title, session_date,
-                     session_time, meeting_url, notes)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                     session_time, meeting_url, notes, timezone)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 """,
                 (
                     cohort_id,
@@ -613,6 +664,7 @@ def add_session(
                     session_time or None,
                     meeting_url.strip() or None,
                     notes.strip() or None,
+                    timezone or "Asia/Kolkata",
                 ),
             )
 
