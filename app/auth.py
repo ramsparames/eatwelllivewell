@@ -6,7 +6,7 @@ from fastapi import APIRouter, Form, Request, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from app.config import SESSION_SECRET,
+from app.config import SESSION_SECRET
 from app.config import (
     COACH_PASSWORD_HASH,
     COACH_PASSWORD_SALT,
