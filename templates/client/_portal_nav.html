@@ -11,11 +11,7 @@
   background:rgba(255,255,255,.96);box-shadow:0 5px 18px rgba(48,27,59,.045)
 }
 .nh-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.nh-mark{
-  width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
-  background:linear-gradient(135deg,var(--nh-purple),var(--nh-purple-2));
-  color:#fff;font-family:Georgia,serif;font-size:20px;font-weight:800
-}
+.nh-mark{display:none}
 .nh-brand-copy strong{display:block;color:var(--nh-ink);font-size:15px}
 .nh-brand-copy span{display:block;margin-top:2px;color:var(--nh-muted);font-size:11px}
 .nh-nav{display:flex;align-items:center;gap:3px;padding:4px;border-radius:12px;background:#f8f4fa}
@@ -40,10 +36,14 @@
 <div class="nh-shell">
   <header class="nh-portal-head">
     <div class="nh-brand">
-      <div class="nh-mark">N</div>
       <div class="nh-brand-copy">
+        {% if (client.program or "")|lower == "foundations" %}
+        <strong>NourisHer Foundations</strong>
+        <span>{{ client.name }} · 16-week cohort programme</span>
+        {% else %}
         <strong>NourisHer</strong>
         <span>{{ client.name }}{% if portal_week_number %} · Week {{ portal_week_number }}{% endif %}</span>
+        {% endif %}
       </div>
     </div>
     <nav class="nh-nav" aria-label="Client portal">
