@@ -7,6 +7,6 @@
 <div class="fh">
 <section class="fh-card"><div class="fh-kicker">Foundations · Programme history</div><h1>All weeks</h1><p>Keep the coach workspace focused on the current week. Use this page when you need to review or edit an earlier week.</p></section>
 <nav class="fh-nav"><a href="/dashboard/foundations">Current week</a><a class="active" href="/dashboard/foundations/history">History</a></nav>
-<section class="fh-card">{% for w in weeks|reverse %}<div class="fh-week"><div><h3>Week {{ w.week_number }} · {{ w.title }}</h3><div class="fh-meta">{{ w.phase }} · {{ w.description }}</div></div><a class="fh-link" href="/dashboard/foundations/edit?week={{ w.week_number }}">Open week →</a></div>{% endfor %}</section>
+<section class="fh-card">{% for w in weeks %}<div class="fh-week"><div><h3>Week {{ w.week_number }} · {{ w.title }}</h3><div class="fh-meta">{{ w.phase }} · {{ w.description }}</div></div><div style="display:flex;gap:10px;align-items:center"><a class="fh-link" href="/dashboard/foundations/edit?week={{ w.week_number }}">Manage →</a></div></div>{% endfor %}</section>
 </div>
 {% endblock %}
