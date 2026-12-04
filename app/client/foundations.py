@@ -161,6 +161,8 @@ def foundations_history(request: Request, access_token: str, week: int | None = 
         selected_week = max(1, min(16, week))
         week_start, week_end = _week_dates(enrollment["start_date"], selected_week)
         week_data = get_week(enrollment["cohort_id"], selected_week)
+        if not week_data or not week_data.get("published_at") or selected_week > current_week:
+            return RedirectResponse(f"/client/{access_token}/foundations/history", status_code=303)
         actions = get_member_actions(enrollment["id"], enrollment["cohort_id"], selected_week)
         reflection = get_member_reflection(enrollment["id"], selected_week)
         posts, sessions, private_thread, private_messages = get_foundations_home_data(enrollment["id"], enrollment["cohort_id"], client["id"], selected_week)
@@ -170,7 +172,7 @@ def foundations_history(request: Request, access_token: str, week: int | None = 
             post["display_created_at"] = _display_local(post.get("created_at"), member_timezone)
         for message in private_messages:
             message["display_created_at"] = _display_local(message.get("created_at"), member_timezone)
-        return templates.TemplateResponse("client/foundations_home.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "cohort": get_cohort(), "enrollment": enrollment, "current_week": current_week, "selected_week": selected_week, "week_data": week_data, "weeks": get_weeks(enrollment["cohort_id"]), "actions": actions, "sessions": sessions, "reflection": reflection, "posts": posts, "private_thread": private_thread, "private_messages": private_messages, "today": today, "week_start": week_start, "week_end": week_end, "member_timezone": member_timezone, "tab": tab if tab in {"overview", "actions", "community", "sessions", "reflect", "private"} else "overview", "is_current_week": selected_week == current_week, "history_mode": True})
+        return templates.TemplateResponse("client/foundations_home.html", {"request": request, "client": client, "access_token": access_token, "active_tab": "foundations", "cohort": get_cohort(), "enrollment": enrollment, "current_week": current_week, "selected_week": selected_week, "week_data": week_data, "weeks": get_weeks(enrollment["cohort_id"]), "actions": actions, "sessions": sessions, "reflection": reflection, "posts": posts, "private_thread": private_thread, "private_messages": private_messages, "today": today, "week_start": week_start, "week_end": week_end, "member_timezone": member_timezone, "week_published": True, "tab": tab if tab in {"overview", "actions", "community", "sessions", "reflect", "private"} else "overview", "is_current_week": selected_week == current_week, "history_mode": True})
     history_rows = []
     for week_row, reflection_row in history:
         week_start, week_end = _week_dates(enrollment["start_date"], week_row["week_number"])
