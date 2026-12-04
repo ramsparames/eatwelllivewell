@@ -699,18 +699,20 @@ def get_member_actions(enrollment_id, cohort_id, week_number):
                        EXISTS(
                            SELECT 1
                            FROM foundations_action_logs l
+                           JOIN foundations_enrollments e ON e.id=l.enrollment_id
+                           JOIN foundations_cohorts c ON c.id=e.cohort_id
                            WHERE l.action_id=a.id
                              AND l.enrollment_id=%s
-                             AND l.tracked_on=CURRENT_DATE
+                             AND l.tracked_on = (c.start_date + ((%s-1)*7))
                              AND l.completed=TRUE
-                       ) AS completed_today
+                       ) AS completed_for_week
                 FROM foundations_actions a
                 WHERE a.cohort_id=%s
-                  AND a.week_number <= %s
+                  AND a.week_number=%s
                   AND a.active=TRUE
-                ORDER BY a.week_number, a.id
+                ORDER BY a.id
                 """,
-                (enrollment_id, cohort_id, week_number),
+                (enrollment_id, week_number, cohort_id, week_number),
             )
             return cursor.fetchall()
 
@@ -803,7 +805,7 @@ def get_member_engagement(cohort_id, week_number):
                 LEFT JOIN client_portal_access cpa ON cpa.client_id=c.id AND cpa.enabled=TRUE
                 LEFT JOIN foundations_actions a
                     ON a.cohort_id=e.cohort_id
-                   AND a.week_number <= %s
+                   AND a.week_number = %s
                    AND a.active=TRUE
                 LEFT JOIN foundations_action_logs l
                     ON l.enrollment_id=e.id
