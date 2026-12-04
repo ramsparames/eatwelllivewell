@@ -33,7 +33,7 @@
   .nh-nav a{padding:0 11px}
 }
 </style>
-<div class="nh-shell">
+{% if (client.program or "")|lower != "foundations" %}<div class="nh-shell">
   <header class="nh-portal-head">
     <div class="nh-brand">
       <div class="nh-brand-copy">
@@ -59,4 +59,4 @@
       {% endif %}
     </nav>
   </header>
-</div>
+</div>{% endif %}
