@@ -137,6 +137,7 @@ def ensure_foundations_cohort_schema() -> None:
 
 
             _seed_foundations_curriculum(cohort_id)
+            cursor.execute("UPDATE foundations_weeks SET published_at=COALESCE(published_at, NOW()) WHERE cohort_id=%s AND week_number=1", (cohort_id,))
 
 
 FOUNDATIONS_CURRICULUM = {
