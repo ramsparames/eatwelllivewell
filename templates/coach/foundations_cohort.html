@@ -1,162 +1,59 @@
 {% extends "coach/base.html" %}
-{% block title %}Foundations Cohort | NourisHer Coach{% endblock %}
+{% block title %}Foundations | NourisHer Coach{% endblock %}
 {% block content %}
 <style>
-.fc{max-width:1180px;margin:0 auto;display:grid;gap:14px}.fc h1,.fc h2,.fc h3{letter-spacing:-.025em}
-.fc-hero{padding:25px;border:1px solid var(--coach-border);border-radius:20px;background:#fff}
-.fc-eyebrow{margin:0 0 5px;color:var(--coach-purple);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
-.fc-hero h1{margin:0;font-size:32px}.fc-hero p{margin:6px 0 0;color:var(--coach-muted);font-size:13px}
-.fc-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.fc-pill{padding:7px 10px;border:1px solid var(--coach-border);border-radius:999px;background:#fbf9fc;font-size:11px;font-weight:800}
-.fc-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}.fc-weeks,.fc-panel{border:1px solid var(--coach-border);border-radius:17px;background:#fff}
-.fc-weeks{padding:10px;display:grid;gap:4px;align-self:start}.fc-weeks a{padding:10px 11px;border-radius:10px;text-decoration:none;color:var(--coach-muted);font-size:12px;font-weight:800}.fc-weeks a.active{background:#f2e8f7;color:var(--coach-purple)}
-.fc-panel{border:1px solid var(--coach-border);border-radius:17px;background:#fff}
-.fc-weeks{padding:8px;display:grid;gap:6px;align-self:start}.fc-phase{border:1px solid #eee8f0;border-radius:12px;overflow:hidden;background:#fff}.fc-phase summary{padding:10px 11px;cursor:pointer;list-style:none;color:#403947;font-size:12px;font-weight:900}.fc-phase summary::-webkit-details-marker{display:none}.fc-phase summary::after{content:"+";float:right;color:var(--coach-purple)}.fc-phase[open] summary::after{content:"−"}.fc-phase-links{display:grid;gap:2px;padding:0 5px 5px}.fc-phase-links a{padding:8px 7px;border-radius:8px;text-decoration:none;color:var(--coach-muted);font-size:11px;font-weight:800}.fc-phase-links a.active{background:#f2e8f7;color:var(--coach-purple)}
-.fc-panel{padding:20px}.fc-panel-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.fc-panel h2{margin:0;font-size:22px}.fc-muted{color:var(--coach-muted);font-size:12px;line-height:1.5}
-.fc-form{display:grid;gap:10px}.fc-form label{display:block;margin-bottom:4px;color:var(--coach-muted);font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.06em}.fc-form input,.fc-form textarea,.fc-form select{width:100%;padding:10px;border:1px solid var(--coach-border);border-radius:9px;font:inherit;font-size:13px;background:#fff}.fc-form textarea{min-height:80px;resize:vertical}.fc-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fc-btn{padding:10px 14px;border:0;border-radius:9px;background:var(--coach-purple);color:#fff;font-weight:850;cursor:pointer}
-.fc-section{margin-top:16px;padding-top:16px;border-top:1px solid #eee8f0}.fc-section h3{margin:0;font-size:16px}.fc-section>p{margin:4px 0 12px}
-.fc-list{display:grid;gap:7px}.fc-item{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #eee8f0;border-radius:11px}.fc-item strong{font-size:12px}.fc-item span{color:var(--coach-muted);font-size:10px}
-.fc-table{width:100%;border-collapse:collapse}.fc-table th,.fc-table td{padding:10px 7px;border-top:1px solid #eee8f0;text-align:left;font-size:11px}.fc-table th{color:var(--coach-muted);font-size:9px;text-transform:uppercase;letter-spacing:.07em}.fc-status{padding:5px 8px;border-radius:999px;background:#f2e8f7;color:var(--coach-purple);font-weight:800}
-.fc-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.fc-stat{padding:14px;border:1px solid #eee8f0;border-radius:12px}.fc-stat span{display:block;color:var(--coach-muted);font-size:10px}.fc-stat strong{display:block;margin-top:4px;color:var(--coach-purple);font-size:24px}
-@media(max-width:850px){.fc-layout{grid-template-columns:1fr}.fc-weeks{grid-template-columns:repeat(4,1fr)}.fc-weeks a{font-size:10px}.fc-three{grid-template-columns:1fr}.fc-grid2{grid-template-columns:1fr}}
-@media(max-width:560px){.fc-weeks{grid-template-columns:repeat(2,1fr)}}
+.fc{max-width:1120px;margin:0 auto;display:grid;gap:14px;color:#302b34}.fc *{box-sizing:border-box}.fc-hero,.fc-card{background:#fff;border:1px solid var(--coach-border);border-radius:18px}.fc-hero{padding:24px}.fc-kicker{margin:0 0 5px;color:var(--coach-purple);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.fc h1{margin:0;font-size:31px;letter-spacing:-.04em}.fc h2{margin:0;font-size:20px;letter-spacing:-.025em}.fc h3{margin:0;font-size:14px}.fc-muted{color:var(--coach-muted);font-size:12px;line-height:1.55}.fc-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.fc-pill{padding:7px 10px;border:1px solid var(--coach-border);border-radius:999px;background:#fbf9fc;font-size:10px;font-weight:850}.fc-nav{display:flex;gap:8px;align-items:center}.fc-nav a{padding:9px 13px;border:1px solid var(--coach-border);border-radius:9px;text-decoration:none;color:var(--coach-muted);font-size:11px;font-weight:850}.fc-nav a.active{background:#f2e8f7;color:var(--coach-purple)}.fc-time{margin-left:auto;color:var(--coach-muted);font-size:10px}.fc-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:14px}.fc-stack{display:grid;gap:14px}.fc-card{padding:19px}.fc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:13px}.fc-label{display:block;color:var(--coach-purple);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}.fc-action,.fc-session,.fc-thread{padding:11px 12px;border:1px solid #eee8f0;border-radius:10px}.fc-action+.fc-action,.fc-session+.fc-session,.fc-thread+.fc-thread{margin-top:7px}.fc-action strong,.fc-session strong,.fc-thread strong{font-size:12px}.fc-action span,.fc-session span,.fc-thread span{display:block;margin-top:3px;color:var(--coach-muted);font-size:10px}.fc-btn{display:inline-block;padding:9px 12px;border-radius:9px;background:var(--coach-purple);color:#fff;text-decoration:none;font-size:10px;font-weight:850}.fc-link{color:var(--coach-purple);text-decoration:none;font-size:10px;font-weight:850}.fc-composer{display:grid;gap:9px}.fc-composer textarea{width:100%;min-height:75px;padding:10px;border:1px solid var(--coach-border);border-radius:9px;font:inherit;font-size:12px}.fc-post{padding:11px 0;border-top:1px solid #eee8f0}.fc-post:first-child{border-top:0;padding-top:0}.fc-post-meta{font-size:9px;color:var(--coach-muted)}.fc-post-body{margin-top:4px;font-size:12px;line-height:1.5}.fc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fc-stat{padding:12px;border:1px solid #eee8f0;border-radius:10px}.fc-stat span{display:block;color:var(--coach-muted);font-size:9px}.fc-stat strong{display:block;margin-top:3px;color:var(--coach-purple);font-size:21px}.fc-table{width:100%;border-collapse:collapse}.fc-table th,.fc-table td{padding:9px 6px;border-top:1px solid #eee8f0;text-align:left;font-size:10px}.fc-table th{color:var(--coach-muted);font-size:8px;text-transform:uppercase;letter-spacing:.06em}@media(max-width:820px){.fc-grid{grid-template-columns:1fr}.fc-time{display:none}}@media(max-width:560px){.fc-stats{grid-template-columns:1fr}}
 </style>
-
 <div class="fc">
   <section class="fc-hero">
-    <p class="fc-eyebrow">Foundations · Cohort workspace</p>
-    <h1>{{ cohort.name }}</h1>
-    <p>This is the programme workspace — not an individual coaching client screen. Set the week once for the whole cohort, then members work through it together.</p>
-    <div class="fc-meta">
-      <span class="fc-pill">Starts {{ cohort.start_date.strftime("%d %b %Y") }}</span>
-      <span class="fc-pill">{{ cohort.enrolled_count }} enrolled</span>
-      <span class="fc-pill">16 weeks</span>
-      <span class="fc-pill">Build → Practise → Adapt → Own</span>
-    </div>
+    <p class="fc-kicker">Foundations · Coach workspace</p>
+    <h1>Week {{ selected_week }} · {{ week_data.title }}</h1>
+    <p class="fc-muted">{{ week_data.description }}</p>
+    <div class="fc-meta"><span class="fc-pill">{{ week_data.phase }}</span><span class="fc-pill">{{ cohort.enrolled_count }} members</span><span class="fc-pill">16-week programme</span><span class="fc-pill">IST · Asia/Kolkata</span></div>
   </section>
+  <nav class="fc-nav"><a class="active" href="/dashboard/foundations">Current week</a><a href="/dashboard/foundations/history">History</a><a href="/dashboard/foundations/edit?week={{ selected_week }}">Manage this week →</a><span class="fc-time">Programme times default to IST</span></nav>
 
-  <div class="fc-layout">
-    <nav class="fc-weeks" aria-label="Foundations weeks">
-      {% for w in weeks %}
-      <a class="{% if w.week_number == selected_week %}active{% endif %}" href="/dashboard/foundations?week={{ w.week_number }}">
-        Week {{ w.week_number }}<br><small>{{ w.phase }}</small>
-      </a>
-      {% endfor %}
-    </nav>
-
-    <main class="fc-panel">
-      <div class="fc-panel-head">
-        <div>
-          <p class="fc-eyebrow">Week {{ selected_week }} · {{ week_data.phase }}</p>
-          <h2>{{ week_data.title }}</h2>
-          <p class="fc-muted">{{ week_data.description }}</p>
-        </div>
-        <span class="fc-status">{{ cohort.enrolled_count }} members</span>
-      </div>
-
-      <section class="fc-section">
-        <h3>Week content</h3>
-        <p class="fc-muted">Write this once. Every Foundations member sees the same programme content.</p>
-        <form class="fc-form" method="post" action="/dashboard/foundations/week">
-          <input type="hidden" name="week_number" value="{{ selected_week }}">
-          <div><label>Week title</label><input name="title" value="{{ week_data.title }}" required></div>
-          <div><label>Member-facing description</label><textarea name="description">{{ week_data.description }}</textarea></div>
-          <div><label>Teaching / focus</label><textarea name="teaching">{{ week_data.teaching or "" }}</textarea></div>
-          <div><label>Weekly reflection prompt</label><textarea name="reflection_prompt">{{ week_data.reflection_prompt or "" }}</textarea></div>
-          <button class="fc-btn" type="submit">Save week →</button>
-        </form>
+  <div class="fc-grid">
+    <main class="fc-stack">
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">This week</span><h2>{{ week_data.title }}</h2></div><a class="fc-btn" href="/dashboard/foundations/edit?week={{ selected_week }}">Edit week</a></div>
+        {% if week_data.teaching %}<p class="fc-muted" style="margin-top:0">{{ week_data.teaching }}</p>{% endif %}
       </section>
 
-      <section class="fc-section">
-        <h3>Foundations actions</h3>
-        <p class="fc-muted">Actions are introduced at cohort level. Once introduced, they carry forward into every later week so members keep practising them while new actions are added.</p>
-        {% if cumulative_actions %}
-        <div class="fc-list">
-          {% for action in cumulative_actions %}
-          <div class="fc-item"><div><strong>{{ action.action_name }}</strong><span>Introduced Week {{ action.week_number }}</span></div><span>{% if action.target_count %}{{ action.target_count }} {{ action.target_unit or "" }}{% else %}No numeric target{% endif %}</span></div>
-          {% endfor %}
-        </div>
-        {% else %}<p class="fc-muted">No Foundations actions have been introduced yet.</p>{% endif %}
-        <form class="fc-form" style="margin-top:10px" method="post" action="/dashboard/foundations/action">
-          <input type="hidden" name="week_number" value="{{ selected_week }}">
-          <div><label>Introduce a new action in Week {{ selected_week }}</label><input name="action_name" placeholder="e.g. Add protein to breakfast" required></div>
-          <div class="fc-grid2"><div><label>Target count (optional)</label><input type="number" min="1" name="target_count" placeholder="e.g. 5"></div><div><label>Unit</label><select name="target_unit"><option value="">Choose</option><option value="days">days</option><option value="sessions">sessions</option><option value="times">times</option></select></div></div>
-          <button class="fc-btn" type="submit">Introduce cohort action</button>
-        </form>
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Practise</span><h2>Actions</h2></div><a class="fc-link" href="/dashboard/foundations/edit?week={{ selected_week }}">Manage actions →</a></div>
+        {% if actions %}{% for action in cumulative_actions %}<div class="fc-action"><strong>{{ action.action_name }}</strong><span>Introduced Week {{ action.week_number }}{% if action.target_count %} · {{ action.target_count }} {{ action.target_unit or "" }}{% endif %}</span></div>{% endfor %}{% else %}<p class="fc-muted">No actions introduced yet.</p>{% endif %}
       </section>
 
-      <section class="fc-section">
-        <h3>Group sessions</h3>
-        <p class="fc-muted">Schedule the shared coaching and strength experience for the cohort.</p>
-        {% if sessions %}
-        <div class="fc-list">
-          {% for s in sessions %}
-          <div class="fc-item"><div><strong>{{ s.session_type|title }} · {{ s.title }}</strong><span>{% if s.session_date %}{{ s.session_date.strftime("%d %b %Y") }}{% endif %}{% if s.session_time %} · {{ s.session_time.strftime("%I:%M %p") }}{% endif %}</span></div>{% if s.meeting_url %}<a href="{{ s.meeting_url }}" target="_blank">Join</a>{% endif %}</div>
-          {% endfor %}
-        </div>
-        {% else %}<p class="fc-muted">No group sessions scheduled for this week yet.</p>{% endif %}
-        <form class="fc-form" style="margin-top:10px" method="post" action="/dashboard/foundations/session">
-          <input type="hidden" name="week_number" value="{{ selected_week }}">
-          <div class="fc-grid2"><div><label>Session type</label><select name="session_type"><option>Group coaching</option><option>Strength</option><option>Workshop</option><option>Other</option></select></div><div><label>Title</label><input name="title" placeholder="e.g. Foundations Week 1 Q&A" required></div></div>
-          <div class="fc-grid2"><div><label>Date</label><input type="date" name="session_date"></div><div><label>Time</label><input type="time" name="session_time"></div></div>
-          <div><label>Meeting link</label><input name="meeting_url" placeholder="https://..."></div>
-          <div><label>Notes</label><textarea name="notes" placeholder="Anything members should know"></textarea></div>
-          <button class="fc-btn" type="submit">Add group session</button>
-        </form>
-      </section>
-
-      <section class="fc-section">
-        <h3>Post to cohort</h3>
-        <p class="fc-muted">Share one update with the whole Foundations cohort. Members will see it on their Home feed.</p>
-        <form class="fc-form" method="post" action="/dashboard/foundations/community">
-          <textarea name="body" required placeholder="Write a weekly update, reminder, encouragement or resource..."></textarea>
-          <button class="fc-btn" type="submit">Post to cohort</button>
-        </form>
-      </section>
-
-      <section class="fc-section">
-        <h3>Community</h3>
-        <p class="fc-muted">Latest cohort conversation.</p>
-        {% if posts %}
-        <div class="fc-list">
-          {% for post in posts[:8] %}
-          <div class="fc-item"><div><strong>{{ post.author_name or "Sushma" if post.author_role == "coach" else post.author_name or "Member" }}</strong><span>{{ post.created_at.strftime("%d %b %Y · %I:%M %p") }}</span></div><span>{{ post.body }}</span></div>
-          {% endfor %}
-        </div>
-        {% else %}<p class="fc-muted">No cohort posts yet.</p>{% endif %}
-      </section>
-
-      <section class="fc-section">
-        <h3>Private conversations</h3>
-        <p class="fc-muted">Only Sushma and the member can see these conversations.</p>
-        {% if private_threads %}
-        <div class="fc-list">
-          {% for thread in private_threads %}
-          <a class="fc-item" style="text-decoration:none;color:inherit" href="/dashboard/foundations/private/{{ thread.id }}"><div><strong>{{ thread.client_name }}</strong><span>{% if thread.last_message_at %}{{ thread.last_message_at.strftime("%d %b %Y · %I:%M %p") }}{% else %}No messages yet{% endif %}</span></div><span>Open private chat →</span></a>
-          {% endfor %}
-        </div>
-        {% else %}<p class="fc-muted">Private conversations will appear here when members message Sushma.</p>{% endif %}
-      </section>
-
-      <section class="fc-section">
-        <h3>Member engagement</h3>
-        <p class="fc-muted">This is for coaching visibility — not a 0/7 daily-update score.</p>
-        <div class="fc-three">
-          <div class="fc-stat"><span>Actions in member system</span><strong>{{ cumulative_actions|length }}</strong></div>
-          <div class="fc-stat"><span>Members</span><strong>{{ engagement|length }}</strong></div>
-          <div class="fc-stat"><span>Reflections submitted</span><strong>{{ engagement|selectattr("reflection_submitted")|list|length }}</strong></div>
-        </div>
-        <div style="overflow:auto;margin-top:12px">
-          <table class="fc-table">
-            <thead><tr><th>Member</th><th>Actions</th><th>Reflection</th><th>Last activity</th><th>Member view</th></tr></thead>
-            <tbody>
-            {% for m in engagement %}
-            <tr><td><strong>{{ m.name }}</strong></td><td>{{ m.actions_completed or 0 }} / {{ m.actions_available or 0 }}</td><td>{% if m.reflection_submitted %}Submitted{% else %}Not yet{% endif %}</td><td>{{ m.last_action_activity.strftime("%d %b %I:%M %p") if m.last_action_activity else "—" }}</td><td>{% if m.access_token %}<a href="/client/{{ m.access_token }}/foundations" target="_blank" rel="noopener">Open →</a>{% else %}No portal access{% endif %}</td></tr>
-            {% else %}<tr><td colspan="5">No enrolled members yet.</td></tr>{% endfor %}
-            </tbody>
-          </table>
-        </div>
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Community</span><h2>Cohort conversation</h2></div></div>
+        <form class="fc-composer" method="post" action="/dashboard/foundations/community"><textarea name="body" required placeholder="Share a weekly update, encouragement or reminder..."></textarea><button class="fc-btn" type="submit" style="border:0;cursor:pointer;width:max-content">Post to cohort</button></form>
+        <div style="margin-top:15px">{% for post in posts[:5] %}<div class="fc-post"><div class="fc-post-meta"><strong>{{ post.author_name or "Sushma" if post.author_role == "coach" else post.author_name or "Member" }}</strong> · {{ post.created_at.strftime("%d %b · %I:%M %p") }}</div><div class="fc-post-body">{{ post.body }}</div></div>{% else %}<p class="fc-muted">No community posts yet.</p>{% endfor %}</div>
       </section>
     </main>
+
+    <aside class="fc-stack">
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Move</span><h2>Sessions</h2></div><a class="fc-link" href="/dashboard/foundations/edit?week={{ selected_week }}">Manage →</a></div>
+        {% for s in sessions %}<div class="fc-session"><strong>{{ s.session_type|title }} · {{ s.title }}</strong><span>{% if s.display_date %}{{ s.display_date.strftime("%d %b %Y") }}{% endif %}{% if s.display_time %} · {{ s.display_time.strftime("%I:%M %p") }} IST{% endif %}</span>{% if s.meeting_url %}<a class="fc-link" href="{{ s.meeting_url }}" target="_blank">Open link →</a>{% endif %}</div>{% else %}<p class="fc-muted">No sessions scheduled for this week.</p>{% endfor %}
+      </section>
+
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Members</span><h2>At a glance</h2></div></div>
+        <div class="fc-stats"><div class="fc-stat"><span>Enrolled</span><strong>{{ engagement|length }}</strong></div><div class="fc-stat"><span>Reflections</span><strong>{{ engagement|selectattr("reflection_submitted")|list|length }}</strong></div><div class="fc-stat"><span>Active actions</span><strong>{{ cumulative_actions|length }}</strong></div></div>
+        <p class="fc-muted" style="margin-bottom:0">Use the member table below when you need detail. The current page stays focused on what needs attention this week.</p>
+      </section>
+
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Private</span><h2>Member messages</h2></div></div>
+        {% for thread in private_threads[:5] %}<a class="fc-thread" style="display:block;text-decoration:none;color:inherit" href="/dashboard/foundations/private/{{ thread.id }}"><strong>{{ thread.client_name }}</strong><span>{% if thread.last_message_at %}{{ thread.last_message_at.strftime("%d %b · %I:%M %p") }}{% else %}No messages yet{% endif %}</span></a>{% else %}<p class="fc-muted">No private conversations yet.</p>{% endfor %}
+      </section>
+    </aside>
   </div>
+
+  <section class="fc-card">
+    <div class="fc-head"><div><span class="fc-label">Member detail</span><h2>Who needs attention?</h2></div></div>
+    <div style="overflow:auto"><table class="fc-table"><thead><tr><th>Member</th><th>Actions</th><th>Reflection</th><th>Last activity</th><th></th></tr></thead><tbody>{% for m in engagement %}<tr><td><strong>{{ m.name }}</strong></td><td>{{ m.actions_completed or 0 }} / {{ m.actions_available or 0 }}</td><td>{% if m.reflection_submitted %}Submitted{% else %}Not yet{% endif %}</td><td>{{ m.last_action_activity.strftime("%d %b %I:%M %p") if m.last_action_activity else "—" }}</td><td>{% if m.access_token %}<a class="fc-link" href="/client/{{ m.access_token }}/foundations" target="_blank">Open →</a>{% endif %}</td></tr>{% else %}<tr><td colspan="5">No enrolled members yet.</td></tr>{% endfor %}</tbody></table></div>
+  </section>
 </div>
 {% endblock %}
