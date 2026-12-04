@@ -481,6 +481,23 @@ def get_week(cohort_id, week_number):
             return cursor.fetchone()
 
 
+def publish_week(cohort_id, week_number):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE foundations_weeks SET published_at=NOW(), updated_at=NOW() WHERE cohort_id=%s AND week_number=%s",
+                (cohort_id, week_number),
+            )
+
+def unpublish_week(cohort_id, week_number):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE foundations_weeks SET published_at=NULL, updated_at=NOW() WHERE cohort_id=%s AND week_number=%s",
+                (cohort_id, week_number),
+            )
+
+
 def get_weeks(cohort_id):
     with get_connection() as connection:
         with connection.cursor() as cursor:
