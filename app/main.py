@@ -187,8 +187,20 @@ async def protect_coach_dashboard(request: Request, call_next):
         print(f"[Coach auth] dashboard session={dict(request.session)} cookie_present={bool(request.headers.get('cookie'))}")
         if not coach_is_logged_in(request):
             next_path = path
-            return RedirectResponse(f"/coach/login?next={next_path}", status_code=303)
-    return await call_next(request)
+            response = RedirectResponse(f"/coach/login?next={next_path}", status_code=303)
+            return response
+    response = await call_next(request)
+    if path in {"/dashboard", "/dashboard/"} and coach_is_logged_in(request):
+        response.set_cookie(
+            "ewlw_coach_auth",
+            request.cookies.get("ewlw_coach_auth", ""),
+            max_age=60 * 60 * 12,
+            httponly=True,
+            secure=False,
+            samesite="lax",
+            path="/",
+        )
+    return response
 
 app.add_middleware(
     SessionMiddleware,
