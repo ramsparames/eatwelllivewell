@@ -21,6 +21,7 @@ from app.services.foundations_cohort_service import (
     get_private_threads,
     get_private_messages,
     add_private_message,
+    format_session_for_timezone,
 )
 
 router = APIRouter()
@@ -51,6 +52,7 @@ def foundations_cohort(request: Request, week: int | None = None):
     actions = get_actions(cohort["id"], current_week)
     cumulative_actions = get_actions_through_week(cohort["id"], current_week)
     sessions = get_sessions(cohort["id"], current_week)
+    sessions = [format_session_for_timezone(s, "Asia/Kolkata") for s in sessions]
     engagement = get_member_engagement(cohort["id"], current_week)
     posts = get_cohort_posts(cohort["id"])
     private_threads = get_private_threads(cohort["id"])
@@ -165,3 +167,33 @@ def foundations_private_reply(request: Request, thread_id: int, body: str = Form
     if body.strip():
         add_private_message(thread_id, "coach", body)
     return RedirectResponse(f"/dashboard/foundations/private/{thread_id}", status_code=303)
+
+
+@router.get("/dashboard/foundations/history", response_class=HTMLResponse)
+def foundations_history(request: Request):
+    redirect = _require_coach(request)
+    if redirect:
+        return redirect
+    ensure_foundations_cohort_schema()
+    cohort = get_cohort()
+    if not cohort:
+        raise HTTPException(status_code=404, detail="Foundations cohort not found")
+    weeks = get_weeks(cohort["id"])
+    return templates.TemplateResponse("coach/foundations_history.html", {"request": request, "active_nav": "foundations", "cohort": cohort, "weeks": weeks})
+
+@router.get("/dashboard/foundations/edit", response_class=HTMLResponse)
+def foundations_edit_week(request: Request, week: int = 1):
+    redirect = _require_coach(request)
+    if redirect:
+        return redirect
+    ensure_foundations_cohort_schema()
+    cohort = get_cohort()
+    if not cohort:
+        raise HTTPException(status_code=404, detail="Foundations cohort not found")
+    selected_week = max(1, min(16, week))
+    week_data = get_week(cohort["id"], selected_week)
+    weeks = get_weeks(cohort["id"])
+    actions = get_actions(cohort["id"], selected_week)
+    cumulative_actions = get_actions_through_week(cohort["id"], selected_week)
+    sessions = [format_session_for_timezone(s, "Asia/Kolkata") for s in get_sessions(cohort["id"], selected_week)]
+    return templates.TemplateResponse("coach/foundations_week_editor.html", {"request": request, "active_nav": "foundations", "cohort": cohort, "weeks": weeks, "selected_week": selected_week, "week_data": week_data, "actions": actions, "cumulative_actions": cumulative_actions, "sessions": sessions})
