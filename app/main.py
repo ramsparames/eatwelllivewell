@@ -183,9 +183,11 @@ app.include_router(transformation_interest_router)
 @app.middleware("http")
 async def protect_coach_dashboard(request: Request, call_next):
     path = request.url.path
-    if path in {"/dashboard", "/dashboard/"} and not coach_is_logged_in(request):
-        next_path = path
-        return RedirectResponse(f"/coach/login?next={next_path}", status_code=303)
+    if path in {"/dashboard", "/dashboard/"}:
+        print(f"[Coach auth] dashboard session={dict(request.session)} cookie_present={bool(request.headers.get('cookie'))}")
+        if not coach_is_logged_in(request):
+            next_path = path
+            return RedirectResponse(f"/coach/login?next={next_path}", status_code=303)
     return await call_next(request)
 
 app.add_middleware(
