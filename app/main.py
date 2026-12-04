@@ -7,7 +7,7 @@ from app.client.foundations import router as foundations_member_router
 from app.dashboard import set_templates
 from starlette.middleware.sessions import SessionMiddleware
 from app.application import router as application_router, _verify_form_token, _rate_limit, _client_ip
-from app.auth import router as auth_router
+from app.auth import router as auth_router, coach_is_logged_in
 from app.auth import set_templates as set_auth_templates
 from app.config import SESSION_SECRET, validate_required_settings
 from pathlib import Path
@@ -186,6 +186,14 @@ def welcome():
     return FileResponse(BASE_DIR / "welcome.html")
 
 app.include_router(transformation_interest_router)
+
+@app.middleware("http")
+async def protect_coach_dashboard(request: Request, call_next):
+    path = request.url.path
+    if path in {"/dashboard", "/dashboard/"} and not coach_is_logged_in(request):
+        next_path = path
+        return RedirectResponse(f"/coach/login?next={next_path}", status_code=303)
+    return await call_next(request)
 
 app.add_middleware(
     CORSMiddleware,
