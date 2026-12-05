@@ -30,6 +30,7 @@
         {% endif %}
 
         <form method="post" action="/coach/login" class="login-form">
+        <input type="hidden" name="next" value="{{ next|default('/dashboard') }}">
 
             <label for="username">Username</label>
             <input

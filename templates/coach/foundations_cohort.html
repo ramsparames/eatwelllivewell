@@ -1,92 +1,60 @@
 {% extends "coach/base.html" %}
-{% block title %}Foundations Cohort | NourisHer Coach{% endblock %}
-
+{% block title %}Foundations | NourisHer Coach{% endblock %}
 {% block content %}
 <style>
-.fc{max-width:1080px;margin:0 auto;display:grid;gap:16px}
-.fc-hero{padding:24px;border:1px solid var(--coach-border);border-radius:18px;background:#fff}
-.fc-eyebrow{margin:0 0 6px;color:var(--coach-purple);font-size:12px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
-.fc h1{margin:0;font-size:32px;letter-spacing:-.04em}
-.fc-sub{margin:7px 0 0;color:var(--coach-muted);font-size:14px}
-.fc-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.fc-pill{padding:8px 11px;border:1px solid var(--coach-border);border-radius:999px;background:#fbf9fc;color:var(--coach-text);font-size:12px;font-weight:750}
-.fc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.fc-card{padding:18px;border:1px solid var(--coach-border);border-radius:16px;background:#fff}
-.fc-label{display:block;color:var(--coach-muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-.fc-value{display:block;margin-top:7px;color:var(--coach-purple);font-size:28px;font-weight:850;letter-spacing:-.04em}
-.fc-note{margin-top:3px;color:var(--coach-muted);font-size:11px}
-.fc-panel{padding:20px;border:1px solid var(--coach-border);border-radius:16px;background:#fff}
-.fc-panel h2{margin:0;font-size:21px;letter-spacing:-.025em}
-.fc-panel p{margin:5px 0 15px;color:var(--coach-muted);font-size:13px}
-.fc-table{width:100%;border-collapse:collapse}
-.fc-table th,.fc-table td{text-align:left;padding:11px 8px;border-top:1px solid #eee8f0;font-size:12px}
-.fc-table th{color:var(--coach-muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
-.fc-empty{padding:24px;border:1px dashed var(--coach-border);border-radius:12px;background:#fcfafc;color:var(--coach-muted);font-size:13px}
-.fc-status{display:inline-block;padding:5px 9px;border-radius:999px;background:#f2e8f7;color:var(--coach-purple);font-weight:800;font-size:11px}
-@media(max-width:700px){.fc-grid{grid-template-columns:1fr}.fc-table{min-width:620px}.fc-panel{overflow:auto}}
+.fc{max-width:1180px;margin:0 auto;display:grid;gap:14px;color:#302b34}.fc *{box-sizing:border-box}.fc-hero,.fc-card{background:#fff;border:1px solid var(--coach-border);border-radius:18px}.fc-hero{padding:24px}.fc-kicker{margin:0 0 5px;color:var(--coach-purple);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.fc h1{margin:0;font-size:31px;letter-spacing:-.04em}.fc h2{margin:0;font-size:20px;letter-spacing:-.025em}.fc h3{margin:0;font-size:14px}.fc-muted{color:var(--coach-muted);font-size:12px;line-height:1.55}.fc-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.fc-pill{padding:7px 10px;border:1px solid var(--coach-border);border-radius:999px;background:#fbf9fc;font-size:10px;font-weight:850}.fc-nav{display:flex;gap:8px;align-items:center}.fc-nav a{padding:9px 13px;border:1px solid var(--coach-border);border-radius:9px;text-decoration:none;color:var(--coach-muted);font-size:11px;font-weight:850}.fc-nav a.active{background:#f2e8f7;color:var(--coach-purple)}.fc-time{margin-left:auto;color:var(--coach-muted);font-size:10px}.fc-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:14px}.fc-stack{display:grid;gap:14px}.fc-card{padding:19px}.fc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:13px}.fc-label{display:block;color:var(--coach-purple);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}.fc-action,.fc-session,.fc-thread{padding:11px 12px;border:1px solid #eee8f0;border-radius:10px}.fc-action+.fc-action,.fc-session+.fc-session,.fc-thread+.fc-thread{margin-top:7px}.fc-action strong,.fc-session strong,.fc-thread strong{font-size:12px}.fc-action span,.fc-session span,.fc-thread span{display:block;margin-top:3px;color:var(--coach-muted);font-size:10px}.fc-btn{display:inline-block;padding:9px 12px;border-radius:9px;background:var(--coach-purple);color:#fff;text-decoration:none;font-size:10px;font-weight:850}.fc-link{color:var(--coach-purple);text-decoration:none;font-size:10px;font-weight:850}.fc-composer{display:grid;gap:9px}.fc-composer textarea{width:100%;min-height:75px;padding:10px;border:1px solid var(--coach-border);border-radius:9px;font:inherit;font-size:12px}.fc-post{padding:11px 0;border-top:1px solid #eee8f0}.fc-post:first-child{border-top:0;padding-top:0}.fc-post-meta{font-size:9px;color:var(--coach-muted)}.fc-post-body{margin-top:4px;font-size:12px;line-height:1.5}.fc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fc-stat{padding:12px;border:1px solid #eee8f0;border-radius:10px}.fc-stat span{display:block;color:var(--coach-muted);font-size:9px}.fc-stat strong{display:block;margin-top:3px;color:var(--coach-purple);font-size:21px}.fc-table{width:100%;border-collapse:collapse}.fc-table th,.fc-table td{padding:9px 6px;border-top:1px solid #eee8f0;text-align:left;font-size:10px}.fc-table th{color:var(--coach-muted);font-size:8px;text-transform:uppercase;letter-spacing:.06em}@media(max-width:820px){.fc-grid{grid-template-columns:1fr}.fc-time{display:none}}@media(max-width:560px){.fc-stats{grid-template-columns:1fr}}
 </style>
-
 <div class="fc">
   <section class="fc-hero">
-    <p class="fc-eyebrow">NourisHer Foundations</p>
-    {% if cohort %}
-      <h1>{{ cohort.name }}</h1>
-      <p class="fc-sub">Your first Foundations cohort. This is the home for enrolment and, later, the weekly programme and community.</p>
-      <div class="fc-meta">
-        <span class="fc-pill">Starts 18 January 2027</span>
-        <span class="fc-pill">{{ cohort.status|title }}</span>
-        {% if cohort.capacity %}<span class="fc-pill">Capacity {{ cohort.capacity }}</span>{% endif %}
-      </div>
-    {% else %}
-      <h1>January 2027 Cohort</h1>
-      <p class="fc-sub">The cohort has not been created yet.</p>
-    {% endif %}
+    <p class="fc-kicker">NourisHer Foundations · Coach workspace</p>
+    <h1>Week {{ selected_week }} · {{ week_data.title }}</h1>
+    <p class="fc-muted" style="margin:4px 0 0">{{ cohort.name }} · 16-week cohort programme</p><p class="fc-muted" style="margin:4px 0 0">Week {{ selected_week }} runs {{ week_start.strftime("%d %b %Y") }} – {{ week_end.strftime("%d %b %Y") }} · Week boundaries follow the cohort start date; publishing is controlled by you.</p>
+    <p class="fc-muted">{{ week_data.description }}</p>
+    <div class="fc-meta"><span class="fc-pill">{{ week_data.phase }}</span><span class="fc-pill">{{ cohort.enrolled_count }} members</span><span class="fc-pill">16-week programme</span><span class="fc-pill">IST · Asia/Kolkata</span><span class="fc-pill" style="{% if week_data.published_at %}background:#edf6f0;color:#2e7551{% endif %}">{% if week_data.published_at %}Published{% else %}Draft · Not released{% endif %}</span></div>
   </section>
+  <nav class="fc-nav"><a class="active" href="/dashboard/foundations">Current week</a><a href="/dashboard/foundations/history">History</a><a href="/dashboard/foundations/edit?week={{ selected_week }}">Manage this week →</a><span class="fc-time">Programme times default to IST</span></nav>
 
-  {% if cohort %}
-  <section class="fc-grid">
-    <article class="fc-card">
-      <span class="fc-label">Start date</span>
-      <span class="fc-value">{{ cohort.start_date.strftime("%d %b %Y") }}</span>
-      <span class="fc-note">Monday, 18 January 2027</span>
-    </article>
-    <article class="fc-card">
-      <span class="fc-label">Enrolled</span>
-      <span class="fc-value">{{ cohort.enrolled_count }}</span>
-      <span class="fc-note">Members currently enrolled</span>
-    </article>
-    <article class="fc-card">
-      <span class="fc-label">Programme</span>
-      <span class="fc-value">16 weeks</span>
-      <span class="fc-note">Foundations group programme</span>
-    </article>
+  <div class="fc-grid">
+    <main class="fc-stack">
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">This week</span><h2>{{ week_data.title }}</h2></div><a class="fc-btn" href="/dashboard/foundations/edit?week={{ selected_week }}">Edit week</a></div>
+        {% if week_data.teaching %}<p class="fc-muted" style="margin-top:0">{{ week_data.teaching }}</p>{% endif %}
+      </section>
+
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Practise</span><h2>Actions</h2></div><a class="fc-link" href="/dashboard/foundations/edit?week={{ selected_week }}">Manage actions →</a></div>
+        {% if actions %}{% for action in actions %}<div class="fc-action"><strong>{{ action.action_name }}</strong><span>Introduced Week {{ action.week_number }}{% if action.target_count %} · {{ action.target_count }} {{ action.target_unit or "" }}{% endif %}</span></div>{% endfor %}{% else %}<p class="fc-muted">No actions introduced yet.</p>{% endif %}
+      </section>
+
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Community</span><h2>Cohort conversation</h2></div></div>
+        <form class="fc-composer" method="post" action="/dashboard/foundations/community"><textarea name="body" required placeholder="Share a weekly update, encouragement or reminder..."></textarea><button class="fc-btn" type="submit" style="border:0;cursor:pointer;width:max-content">Post to cohort</button></form>
+        <div style="margin-top:15px">{% for post in posts[:5] %}<div class="fc-post"><div class="fc-post-meta"><strong>{{ post.author_name or "Sushma" if post.author_role == "coach" else post.author_name or "Member" }}</strong> · {{ post.display_created_at }}</div><div class="fc-post-body">{{ post.body }}</div></div>{% else %}<p class="fc-muted">No community posts yet.</p>{% endfor %}</div>
+      </section>
+    </main>
+
+    <aside class="fc-stack">
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Move</span><h2>Sessions</h2></div><a class="fc-link" href="/dashboard/foundations/edit?week={{ selected_week }}">Manage →</a></div>
+        {% for s in sessions %}<div class="fc-session"><strong>{{ s.session_type|title }} · {{ s.title }}</strong><span>{% if s.display_date %}{{ s.display_date.strftime("%d %b %Y") }}{% endif %}{% if s.display_time %} · {{ s.display_time.strftime("%I:%M %p") }} IST{% endif %}</span>{% if s.meeting_url %}<a class="fc-link" href="{{ s.meeting_url }}" target="_blank">Open link →</a>{% endif %}</div>{% else %}<p class="fc-muted">No sessions scheduled for this week.</p>{% endfor %}
+      </section>
+
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Members</span><h2>At a glance</h2></div></div>
+        <div class="fc-stats"><div class="fc-stat"><span>Enrolled</span><strong>{{ engagement|length }}</strong></div><div class="fc-stat"><span>Reflections</span><strong>{{ engagement|selectattr("reflection_submitted")|list|length }}</strong></div><div class="fc-stat"><span>Active actions</span><strong>{{ actions|length }}</strong></div></div>
+        <p class="fc-muted" style="margin-bottom:0">Use the member table below when you need detail. The current page stays focused on what needs attention this week.</p>
+      </section>
+
+      <section class="fc-card">
+        <div class="fc-head"><div><span class="fc-label">Private</span><h2>Member messages</h2></div></div>
+        {% for thread in private_threads[:5] %}<a class="fc-thread" style="display:block;text-decoration:none;color:inherit" href="/dashboard/foundations/private/{{ thread.id }}"><strong>{{ thread.client_name }}</strong><span>{% if thread.last_message_at %}{{ thread.display_last_message_at }}{% else %}No messages yet{% endif %}</span></a>{% else %}<p class="fc-muted">No private conversations yet.</p>{% endfor %}
+      </section>
+    </aside>
+  </div>
+
+  <section class="fc-card">
+    <div class="fc-head"><div><span class="fc-label">Member detail</span><h2>Who needs attention?</h2></div></div>
+    <div style="overflow:auto"><table class="fc-table"><thead><tr><th>Member</th><th>Actions</th><th>Reflection</th><th>Last activity</th><th></th></tr></thead><tbody>{% for m in engagement %}<tr><td><strong>{{ m.name }}</strong></td><td>{{ m.actions_completed or 0 }} / {{ m.actions_available or 0 }}</td><td>{% if m.reflection_submitted %}Submitted{% else %}Not yet{% endif %}</td><td>{{ m.display_last_action_activity or "—" }}</td><td>{% if m.access_token %}<a class="fc-link" href="/client/{{ m.access_token }}/foundations" target="_blank">Open →</a>{% endif %}</td></tr>{% else %}<tr><td colspan="5">No enrolled members yet.</td></tr>{% endfor %}</tbody></table></div>
   </section>
-
-  <section class="fc-panel">
-    <h2>Enrolled members</h2>
-    <p>Applicants appear here when their CRM status is changed to <strong>Enrolled in Foundations</strong>.</p>
-
-    {% if members %}
-      <table class="fc-table">
-        <thead>
-          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Enrolled</th><th>Status</th></tr>
-        </thead>
-        <tbody>
-        {% for member in members %}
-          <tr>
-            <td><strong>{{ member.name or "—" }}</strong></td>
-            <td>{{ member.email or "—" }}</td>
-            <td>{{ member.phone or "—" }}</td>
-            <td>{{ member.enrolled_at.strftime("%d %b %Y") if member.enrolled_at else "—" }}</td>
-            <td><span class="fc-status">{{ member.enrollment_status|title }}</span></td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <div class="fc-empty">No members enrolled yet. Once an applicant is accepted, paid and moved to <strong>Enrolled in Foundations</strong>, they will appear here.</div>
-    {% endif %}
-  </section>
-  {% endif %}
 </div>
 {% endblock %}

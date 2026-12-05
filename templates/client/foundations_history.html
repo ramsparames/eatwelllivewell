@@ -1,0 +1,46 @@
+{% extends "client/base.html" %}
+{% block title %}Foundations History | NourisHer{% endblock %}
+{% block content %}
+{% include "client/_portal_nav.html" %}
+<style>
+.fh{max-width:1180px;width:calc(100% - 32px);margin:18px auto 48px;color:#28232c}
+.fh *{box-sizing:border-box}
+.fh-hero,.fh-card{background:#fff;border:1px solid #e5e0e5;border-radius:18px}
+.fh-hero{padding:24px}
+.fh-kicker{color:#2e7551;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.fh h1{margin:5px 0;font-size:30px;letter-spacing:-.04em}
+.fh p{color:#756f79;font-size:12px;line-height:1.55}
+.fh-nav{display:flex;gap:8px;margin:14px 0}
+.fh-nav a{padding:9px 13px;border-radius:9px;border:1px solid #e5e0e5;text-decoration:none;color:#756f79;font-size:11px;font-weight:850}
+.fh-detail{padding:20px}
+.fh-label{color:#2e7551;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.fh-detail h2{margin:4px 0;font-size:21px}
+.fh-week{display:block;padding:14px 13px;border:1px solid #eee8f0;border-radius:10px;text-decoration:none;color:inherit;margin-top:8px}
+.fh-week-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.fh-current{padding:4px 7px;border-radius:999px;background:#edf6f0;color:#2e7551;font-size:8px;font-weight:850}
+.fh-meta{display:block;color:#756f79;font-size:9px;margin-top:4px}
+@media(max-width:600px){.fh{width:calc(100% - 20px)}.fh-hero,.fh-detail{padding:18px}}
+</style>
+<div class="fh">
+  <section class="fh-hero">
+    <div class="fh-kicker">Foundations · Your journey</div>
+    <h1>History</h1>
+    <p>Revisit any week of your Foundations journey. Each week opens in the same view as your current week.</p>
+    <nav class="fh-nav"><a href="/client/{{ access_token }}/foundations">← This week</a></nav>
+  </section>
+  <section class="fh-card fh-detail" style="margin-top:14px">
+    <div class="fh-label">16-week journey</div>
+    <h2>All weeks</h2>
+    <p>Weeks are shown in programme order.</p>
+    {% for week, reflection_item, week_start, week_end in history_rows %}
+    <a class="fh-week" href="/client/{{ access_token }}/foundations/history?week={{ week.week_number }}">
+      <div class="fh-week-head">
+        <strong style="font-size:12px">Week {{ week.week_number }} · {{ week.title }}</strong>
+        {% if week.week_number == current_week %}<span class="fh-current">Current week</span>{% endif %}
+      </div>
+      <span class="fh-meta">{{ week.phase }} · {{ week_start.strftime("%d %b") }} – {{ week_end.strftime("%d %b %Y") }}{% if reflection_item %} · Reflection saved{% endif %}</span>
+    </a>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

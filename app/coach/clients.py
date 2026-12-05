@@ -1216,7 +1216,12 @@ def clients_page(request: Request):
             status_code=303,
         )
 
-    clients = ClientService.dashboard_clients()
+    # Foundations has its own cohort workspace and should not be treated
+    # like a 1:1 Transformation client in the main Clients directory.
+    clients = [
+        client for client in ClientService.dashboard_clients()
+        if str(client.get("program") or "").strip().lower() != "foundations"
+    ]
     calls_today = ClientService.calls_today()
     calls_this_week = ClientService.calls_this_week()
     latest_nudges = get_latest_client_nudges([client["id"] for client in clients])

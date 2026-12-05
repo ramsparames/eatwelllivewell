@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 from typing import Any
 
 import psycopg
@@ -1404,7 +1405,7 @@ def update_lead_crm(
                 if is_foundations:
                     cursor.execute(
                         """
-                        SELECT id
+                        SELECT id, start_date
                         FROM foundations_cohorts
                         WHERE name = 'NourisHer Foundations — January 2027'
                         """
@@ -1422,6 +1423,115 @@ def update_lead_crm(
                             """,
                             (cohort["id"], application_id),
                         )
+
+                        # A joined Foundations application is also a real
+                        # client. Keep the cohort enrolment and client portal
+                        # in sync so the member can access the programme.
+                        cursor.execute(
+                            """
+                            SELECT name, email, phone
+                            FROM transformation_applications
+                            WHERE id = %s
+                            """,
+                            (application_id,),
+                        )
+                        application_contact = cursor.fetchone()
+
+                        if application_contact:
+                            cursor.execute(
+                                """
+                                SELECT id
+                                FROM clients
+                                WHERE LOWER(COALESCE(email, '')) =
+                                      LOWER(COALESCE(%s, ''))
+                                  AND LOWER(COALESCE(program, '')) = 'foundations'
+                                ORDER BY id
+                                LIMIT 1
+                                """,
+                                (application_contact["email"],),
+                            )
+                            client = cursor.fetchone()
+
+                            if client:
+                                client_id = client["id"]
+                                cursor.execute(
+                                    """
+                                    UPDATE clients
+                                    SET
+                                        name = %s,
+                                        email = %s,
+                                        phone = %s,
+                                        program = 'Foundations',
+                                        status = 'active',
+                                        start_date = %s,
+                                        updated_at = NOW()
+                                    WHERE id = %s
+                                    """,
+                                    (
+                                        application_contact["name"],
+                                        application_contact["email"],
+                                        application_contact["phone"],
+                                        cohort["start_date"],
+                                        client_id,
+                                    ),
+                                )
+                            else:
+                                cursor.execute(
+                                    """
+                                    INSERT INTO clients (
+                                        name, email, phone, program,
+                                        status, start_date, timezone
+                                    )
+                                    VALUES (
+                                        %s, %s, %s, 'Foundations',
+                                        'active', %s, 'Asia/Kolkata'
+                                    )
+                                    RETURNING id
+                                    """,
+                                    (
+                                        application_contact["name"],
+                                        application_contact["email"],
+                                        application_contact["phone"],
+                                        cohort["start_date"],
+                                    ),
+                                )
+                                client_id = cursor.fetchone()["id"]
+
+                            cursor.execute(
+                                """
+                                UPDATE foundations_enrollments
+                                SET client_id = %s
+                                WHERE cohort_id = %s
+                                  AND application_id = %s
+                                """,
+                                (client_id, cohort["id"], application_id),
+                            )
+
+                            # Portal access belongs to the client record.
+                            # Create it here in the same transaction so the
+                            # token is ready as soon as enrolment completes.
+                            cursor.execute(
+                                """
+                                SELECT id, client_id, access_token, enabled
+                                FROM client_portal_access
+                                WHERE client_id = %s
+                                LIMIT 1
+                                """,
+                                (client_id,),
+                            )
+                            portal_access = cursor.fetchone()
+
+                            if not portal_access:
+                                cursor.execute(
+                                    """
+                                    INSERT INTO client_portal_access (
+                                        client_id, access_token
+                                    )
+                                    VALUES (%s, %s)
+                                    RETURNING id, client_id, access_token, enabled
+                                    """,
+                                    (client_id, secrets.token_urlsafe(32)),
+                                )
 
             def create_event(
                 *,

@@ -103,8 +103,8 @@
         <div class="client-brand">
             <img src="/static/eatwelllivewell-logo.png" alt="Eat Well Live Well">
             <div class="client-brand-copy">
-                <strong>NourisHer Client Portal</strong>
-                <span>Your coaching check-in space</span>
+                <strong>NourisHer Client Portal{% if client is defined and client and (client.program or "")|lower == "foundations" %} · {{ client.name }}{% endif %}</strong>
+                <span>{% if client is defined and client and (client.program or "")|lower == "foundations" %}Foundations · 16-week cohort programme{% else %}Your coaching check-in space{% endif %}</span>
             </div>
         </div>
         <div class="client-private">Private coaching portal</div>
