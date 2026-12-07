@@ -1,10 +1,12 @@
 import hashlib
 import hmac
+import time
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.config import SESSION_SECRET
 from app.config import (
     COACH_PASSWORD_HASH,
     COACH_PASSWORD_SALT,
@@ -13,6 +15,23 @@ from app.config import (
 
 
 router = APIRouter()
+COACH_COOKIE = "ewlw_coach_auth"
+
+def _coach_cookie_value() -> str:
+    payload = str(int(time.time()))
+    signature = hmac.new(SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return f"{payload}.{signature}"
+
+def _valid_coach_cookie(value: str | None) -> bool:
+    if not value or "." not in value:
+        return False
+    payload, signature = value.split(".", 1)
+    if not payload.isdigit():
+        return False
+    if int(time.time()) - int(payload) > 60 * 60 * 12:
+        return False
+    expected = hmac.new(SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(signature, expected)
 
 templates: Jinja2Templates | None = None
 
@@ -40,7 +59,7 @@ def verify_coach_password(password: str) -> bool:
 
 
 def coach_is_logged_in(request: Request) -> bool:
-    return request.session.get("coach_authenticated") is True
+    return request.session.get("coach_authenticated") is True or _valid_coach_cookie(request.cookies.get(COACH_COOKIE))
 
 
 @router.get("/coach/login", response_class=HTMLResponse)
@@ -78,11 +97,17 @@ def coach_login(
         and verify_coach_password(password)
     ):
         request.session["coach_authenticated"] = True
-
-        return RedirectResponse(
-            "/dashboard",
-            status_code=303,
+        response = RedirectResponse("/dashboard", status_code=303)
+        response.set_cookie(
+            COACH_COOKIE,
+            _coach_cookie_value(),
+            max_age=60 * 60 * 12,
+            httponly=True,
+            secure=False,
+            samesite="lax",
+            path="/",
         )
+        return response
 
     return templates.TemplateResponse(
         "login.html",
@@ -97,8 +122,6 @@ def coach_login(
 @router.get("/coach/logout")
 def coach_logout(request: Request):
     request.session.clear()
-
-    return RedirectResponse(
-        "/coach/login",
-        status_code=303,
-    )
+    response = RedirectResponse("/coach/login", status_code=303)
+    response.delete_cookie(COACH_COOKIE, path="/")
+    return response
