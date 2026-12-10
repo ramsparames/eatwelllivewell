@@ -1,0 +1,167 @@
+{% extends "coach/base.html" %}
+{% block title %}Foundations Workspace | NourisHer Coach{% endblock %}
+
+{% block content %}
+<style>
+.fw{max-width:1180px;margin:0 auto;display:grid;gap:16px}
+.fw-hero{padding:24px;border:1px solid var(--coach-border);border-radius:18px;background:#fff}
+.fw-eyebrow{margin:0 0 6px;color:var(--coach-purple);font-size:12px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+.fw h1{margin:0;font-size:32px;letter-spacing:-.04em}
+.fw-sub{margin:7px 0 0;color:var(--coach-muted);font-size:14px}
+.fw-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.fw-nav a,.fw-back{display:inline-flex;align-items:center;padding:10px 14px;border:1px solid var(--coach-border);border-radius:10px;background:#fff;color:var(--coach-text);text-decoration:none;font-size:13px;font-weight:800}
+.fw-nav a.active{background:var(--coach-purple);border-color:var(--coach-purple);color:#fff}
+.fw-layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+.fw-weeks,.fw-panel{padding:18px;border:1px solid var(--coach-border);border-radius:16px;background:#fff}
+.fw-weeks h2,.fw-panel h2{margin:0;font-size:19px}
+.fw-week{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 10px;margin-top:6px;border-radius:10px;color:var(--coach-text);text-decoration:none}
+.fw-week:hover{background:#faf7fb}
+.fw-week.selected{background:#f1e4f7;color:var(--coach-purple)}
+.fw-week small{display:block;color:var(--coach-muted);font-size:11px;margin-top:3px}
+.fw-status{font-size:10px;font-weight:800;color:var(--coach-muted)}
+.fw-status.live{color:#28734f}
+.fw-kicker{color:var(--coach-muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.fw-date{margin:4px 0 18px;font-size:13px;color:var(--coach-muted)}
+.fw-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.fw-stat{padding:14px;border:1px solid var(--coach-border);border-radius:12px;background:#fcfafc}
+.fw-stat strong{display:block;font-size:20px;color:var(--coach-purple)}
+.fw-stat span{font-size:11px;color:var(--coach-muted)}
+.fw-features{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fw-feature{padding:15px;border:1px solid var(--coach-border);border-radius:12px}
+.fw-feature strong{display:block;font-size:14px}
+.fw-feature span{display:block;margin-top:4px;color:var(--coach-muted);font-size:12px}
+.fw-empty{padding:18px;border:1px dashed var(--coach-border);border-radius:12px;color:var(--coach-muted);font-size:13px}
+.fw-form{display:grid;gap:12px}
+.fw-toggle{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:14px;border:1px solid var(--coach-border);border-radius:12px}
+.fw-toggle strong{display:block;font-size:14px}
+.fw-toggle span{display:block;margin-top:3px;color:var(--coach-muted);font-size:12px}
+.fw-toggle input{width:20px;height:20px;accent-color:var(--coach-purple)}
+.fw-actions{display:flex;gap:8px;align-items:center;margin-top:6px}
+.fw-save{border:0;border-radius:10px;background:var(--coach-purple);color:#fff;padding:11px 16px;font-weight:850;cursor:pointer}
+.fw-note{font-size:12px;color:var(--coach-muted)}
+.fw-history{display:grid;gap:7px;margin-top:12px}
+.fw-history a{padding:12px;border:1px solid var(--coach-border);border-radius:10px;text-decoration:none;color:var(--coach-text)}
+@media(max-width:800px){.fw-layout{grid-template-columns:1fr}.fw-summary,.fw-features{grid-template-columns:1fr}.fw-weeks{order:2}}
+</style>
+
+<div class="fw">
+  <section class="fw-hero">
+    <p class="fw-eyebrow">NourisHer Foundations</p>
+    <h1>Weekly programme workspace</h1>
+    <p class="fw-sub">Prepare each week once, publish what members need, and keep the member experience simple.</p>
+    <nav class="fw-nav">
+      <a class="{{ 'active' if tab == 'current' else '' }}" href="/dashboard/foundations/workspace?tab=current&week=1">Current week</a>
+      <a class="{{ 'active' if tab == 'history' else '' }}" href="/dashboard/foundations/workspace?tab=history&week=1">History</a>
+      <a class="{{ 'active' if tab == 'manage' else '' }}" href="/dashboard/foundations/workspace?tab=manage&week=1">Manage week</a>
+      <a href="/dashboard/foundations">Cohort overview</a>
+    </nav>
+  </section>
+
+  <div class="fw-layout">
+    <aside class="fw-weeks">
+      <h2>Weeks</h2>
+      {% for item in weeks %}
+        <a class="fw-week {{ 'selected' if item.week_number == selected_week.week_number else '' }}"
+           href="/dashboard/foundations/workspace?tab={{ tab }}&week={{ item.week_number }}">
+          <div>
+            <strong>Week {{ item.week_number }} · {{ item.title }}</strong>
+            <small>{{ item.start_date.strftime("%d %b") }} – {{ item.end_date.strftime("%d %b %Y") }}</small>
+          </div>
+          <span class="fw-status {{ 'live' if item.published else '' }}">{{ 'Published' if item.published else 'Draft' }}</span>
+        </a>
+      {% endfor %}
+    </aside>
+
+    <main class="fw-panel">
+      {% if selected_week %}
+        <div class="fw-kicker">Week {{ selected_week.week_number }}</div>
+        <h2>{{ selected_week.title }}</h2>
+        <p class="fw-date">{{ selected_week.start_date.strftime("%A, %d %B %Y") }} – {{ selected_week.end_date.strftime("%A, %d %B %Y") }}</p>
+
+        {% if tab == 'manage' %}
+          <p class="fw-note">Prepare the week at the end of the previous week. Members only see items that you enable and publish.</p>
+          <form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage">
+            <input type="hidden" name="week" value="{{ selected_week.week_number }}">
+            <label class="fw-toggle">
+              <span><strong>Content</strong><span>Make this week's learning/content available.</span></span>
+              <input type="checkbox" name="content_enabled" {% if selected_week.content_enabled %}checked{% endif %}>
+            </label>
+            <label class="fw-toggle">
+              <span><strong>Actions</strong><span>Show the week's actions for members to complete.</span></span>
+              <input type="checkbox" name="actions_enabled" {% if selected_week.actions_enabled %}checked{% endif %}>
+            </label>
+            <label class="fw-toggle">
+              <span><strong>Group session</strong><span>Make the scheduled group coaching session visible.</span></span>
+              <input type="checkbox" name="group_session_enabled" {% if selected_week.group_session_enabled %}checked{% endif %}>
+            </label>
+            <label class="fw-toggle">
+              <span><strong>Strength session</strong><span>Make the week's strength session visible.</span></span>
+              <input type="checkbox" name="strength_session_enabled" {% if selected_week.strength_session_enabled %}checked{% endif %}>
+            </label>
+            <label class="fw-toggle">
+              <span><strong>Community</strong><span>Open the cohort community space for this week.</span></span>
+              <input type="checkbox" name="community_enabled" {% if selected_week.community_enabled %}checked{% endif %}>
+            </label>
+            <label class="fw-toggle">
+              <span><strong>Reflection</strong><span>Show the weekly reflection/check-in.</span></span>
+              <input type="checkbox" name="reflection_enabled" {% if selected_week.reflection_enabled %}checked{% endif %}>
+            </label>
+            <label class="fw-toggle">
+              <span><strong>Publish week</strong><span>Members can see the enabled items once this is published.</span></span>
+              <input type="checkbox" name="published" {% if selected_week.published %}checked{% endif %}>
+            </label>
+            <div class="fw-actions">
+              <button class="fw-save" type="submit">Save week</button>
+              <span class="fw-note">You can change this later.</span>
+            </div>
+          </form>
+
+        {% elif tab == 'history' %}
+          <p class="fw-note">Select any week to review it in the same workspace. The week dates and publishing state are retained.</p>
+          <div class="fw-summary">
+            <div class="fw-stat"><strong>{{ 'Published' if selected_week.published else 'Draft' }}</strong><span>Status</span></div>
+            <div class="fw-stat"><strong>{{ selected_week.start_date.strftime("%d %b") }}</strong><span>Starts</span></div>
+            <div class="fw-stat"><strong>{{ selected_week.end_date.strftime("%d %b") }}</strong><span>Ends</span></div>
+          </div>
+          <div class="fw-features">
+            <div class="fw-feature"><strong>Content</strong><span>{{ 'Enabled' if selected_week.content_enabled else 'Not enabled' }}</span></div>
+            <div class="fw-feature"><strong>Actions</strong><span>{{ 'Enabled' if selected_week.actions_enabled else 'Not enabled' }}</span></div>
+            <div class="fw-feature"><strong>Group session</strong><span>{{ 'Enabled' if selected_week.group_session_enabled else 'Not enabled' }}</span></div>
+            <div class="fw-feature"><strong>Strength session</strong><span>{{ 'Enabled' if selected_week.strength_session_enabled else 'Not enabled' }}</span></div>
+            <div class="fw-feature"><strong>Community</strong><span>{{ 'Enabled' if selected_week.community_enabled else 'Not enabled' }}</span></div>
+            <div class="fw-feature"><strong>Reflection</strong><span>{{ 'Enabled' if selected_week.reflection_enabled else 'Not enabled' }}</span></div>
+          </div>
+          <div class="fw-actions">
+            <a class="fw-back" href="/dashboard/foundations/workspace?tab=current&week={{ selected_week.week_number }}">View this week</a>
+            <a class="fw-back" href="/dashboard/foundations/workspace?tab=manage&week={{ selected_week.week_number }}">Manage this week</a>
+          </div>
+
+        {% else %}
+          <p class="fw-note">This is the coach view of the selected week. Content will be added to the sections below as we build the curriculum.</p>
+          <div class="fw-summary">
+            <div class="fw-stat"><strong>{{ 'Live' if selected_week.published else 'Preparing' }}</strong><span>Week status</span></div>
+            <div class="fw-stat"><strong>Week {{ selected_week.week_number }}</strong><span>Programme week</span></div>
+            <div class="fw-stat"><strong>{{ selected_week.start_date.strftime("%d %b") }}</strong><span>Week starts</span></div>
+          </div>
+          <div class="fw-features">
+            <div class="fw-feature"><strong>Actions</strong><span>{{ 'Available to members' if selected_week.actions_enabled and selected_week.published else 'Not currently visible' }}</span></div>
+            <div class="fw-feature"><strong>Content</strong><span>{{ 'Available to members' if selected_week.content_enabled and selected_week.published else 'Not currently visible' }}</span></div>
+            <div class="fw-feature"><strong>Group session</strong><span>{{ 'Scheduled/visible' if selected_week.group_session_enabled and selected_week.published else 'Not currently visible' }}</span></div>
+            <div class="fw-feature"><strong>Strength session</strong><span>{{ 'Scheduled/visible' if selected_week.strength_session_enabled and selected_week.published else 'Not currently visible' }}</span></div>
+            <div class="fw-feature"><strong>Community</strong><span>{{ 'Open' if selected_week.community_enabled and selected_week.published else 'Not currently visible' }}</span></div>
+            <div class="fw-feature"><strong>Reflection</strong><span>{{ 'Open' if selected_week.reflection_enabled and selected_week.published else 'Not currently visible' }}</span></div>
+          </div>
+          <div class="fw-actions">
+            <a class="fw-back" href="/dashboard/foundations/workspace?tab=manage&week={{ selected_week.week_number }}">Manage this week</a>
+            {% if selected_week.week_number > 1 %}
+              <a class="fw-back" href="/dashboard/foundations/workspace?tab=current&week={{ selected_week.week_number - 1 }}">Previous week</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="fw-empty">No Foundations weeks are available yet.</div>
+      {% endif %}
+    </main>
+  </div>
+</div>
+{% endblock %}
