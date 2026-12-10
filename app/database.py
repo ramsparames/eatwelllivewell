@@ -435,6 +435,19 @@ def create_database() -> None:
 
             cursor.execute(
                 """
+                UPDATE foundations_weeks w
+                SET
+                    start_date = c.start_date + ((w.week_number - 1) * INTERVAL '7 days')::interval,
+                    end_date = c.start_date + ((w.week_number * 7 - 1) * INTERVAL '1 day')::interval
+                FROM foundations_cohorts c
+                WHERE w.cohort_id = c.id
+                  AND c.name = 'NourisHer Foundations — January 2027'
+                  AND (w.start_date IS NULL OR w.end_date IS NULL)
+                """
+            )
+
+            cursor.execute(
+                """
                 INSERT INTO foundations_weeks (
                     cohort_id, week_number, title, start_date, end_date
                 )
