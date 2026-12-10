@@ -42,7 +42,7 @@
 .fw-history{display:grid;gap:7px;margin-top:12px}
 .fw-history a{padding:12px;border:1px solid var(--coach-border);border-radius:10px;text-decoration:none;color:var(--coach-text)}
 @media(max-width:800px){.fw-layout{grid-template-columns:1fr}.fw-summary,.fw-features{grid-template-columns:1fr}.fw-weeks{order:2}}
-.fw-reflections-card{margin-top:16px}.fw-reflection{border-top:1px solid #e8ebe8;padding:16px 0}.fw-reflection-head{display:flex;justify-content:space-between;gap:10px}.fw-reflection-head span{font-size:11px;color:#747c76}.fw-reflection p{line-height:1.55;font-size:13px}.fw-reflection textarea{width:100%;box-sizing:border-box;border:1px solid #dfe4df;border-radius:8px;padding:10px;font:inherit}.fw-reflection button{margin-top:7px;border:0;border-radius:8px;padding:9px 13px;background:#496d50;color:#fff;font-weight:800}.fw-curriculum-box{padding:15px;border:1px solid var(--coach-border);border-radius:12px;background:#fcfafc}.fw-section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.fw-section-head strong{display:block;font-size:14px}.fw-section-head span{display:block;margin-top:3px;color:var(--coach-muted);font-size:12px}.fw-count{font-weight:800!important;color:var(--coach-purple)!important;white-space:nowrap}.fw-curriculum-action{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--coach-border);margin-top:10px}.fw-action-number{width:24px;height:24px;border-radius:50%;background:#f1e4f7;color:var(--coach-purple);display:grid;place-items:center;font-size:11px;font-weight:850;flex:0 0 24px}.fw-curriculum-action strong{font-size:13px}.fw-curriculum-action p{margin:3px 0 0;color:var(--coach-muted);font-size:12px;line-height:1.45}</style>
+.fw-reflections-card{margin-top:16px}.fw-reflection{border-top:1px solid #e8ebe8;padding:16px 0}.fw-reflection-head{display:flex;justify-content:space-between;gap:10px}.fw-reflection-head span{font-size:11px;color:#747c76}.fw-reflection p{line-height:1.55;font-size:13px}.fw-reflection textarea{width:100%;box-sizing:border-box;border:1px solid #dfe4df;border-radius:8px;padding:10px;font:inherit}.fw-reflection button{margin-top:7px;border:0;border-radius:8px;padding:9px 13px;background:#496d50;color:#fff;font-weight:800}.fw-curriculum-box{padding:15px;border:1px solid var(--coach-border);border-radius:12px;background:#fcfafc}.fw-section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.fw-section-head strong{display:block;font-size:14px}.fw-section-head span{display:block;margin-top:3px;color:var(--coach-muted);font-size:12px}.fw-count{font-weight:800!important;color:var(--coach-purple)!important;white-space:nowrap}.fw-curriculum-action{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--coach-border);margin-top:10px}.fw-action-number{width:24px;height:24px;border-radius:50%;background:#f1e4f7;color:var(--coach-purple);display:grid;place-items:center;font-size:11px;font-weight:850;flex:0 0 24px}.fw-curriculum-action strong{font-size:13px}.fw-curriculum-action p{margin:3px 0 0;color:var(--coach-muted);font-size:12px;line-height:1.45}.fw-curriculum-content{padding:12px 0;border-top:1px solid var(--coach-border);margin-top:10px}.fw-curriculum-content strong{font-size:13px}.fw-curriculum-content p{margin:4px 0 0;color:var(--coach-muted);font-size:12px;line-height:1.5}</style>
 
 <div class="fw">
   <section class="fw-hero">
@@ -106,6 +106,30 @@
               {% else %}
                 <div class="fw-empty">No curriculum actions have been loaded for this week.</div>
               {% endfor %}
+            </section>
+            <section class="fw-curriculum-box">
+              <div class="fw-section-head">
+                <div>
+                  <strong>Week {{ selected_week.week_number }} content</strong>
+                  <span>Review the teaching content that members will see when Content is enabled.</span>
+                </div>
+                <span class="fw-count">{{ (curriculum.group|length + curriculum.coaching|length) }} section{{ '' if (curriculum.group|length + curriculum.coaching|length) == 1 else 's' }}</span>
+              </div>
+              {% for item in curriculum.group %}
+                <div class="fw-curriculum-content">
+                  <strong>{{ item.title }}</strong>
+                  {% for line in item.body.split('\n') %}<p>{{ line }}</p>{% endfor %}
+                </div>
+              {% endfor %}
+              {% for item in curriculum.coaching %}
+                <div class="fw-curriculum-content">
+                  <strong>{{ item.title }}</strong>
+                  {% for line in item.body.split('\n') %}<p>{{ line }}</p>{% endfor %}
+                </div>
+              {% endfor %}
+              {% if not curriculum.group and not curriculum.coaching %}
+                <div class="fw-empty">No curriculum content has been loaded for this week.</div>
+              {% endif %}
             </section>
             <label class="fw-toggle">
               <span><strong>Group session</strong><span>Make the scheduled group coaching session visible.</span></span>
