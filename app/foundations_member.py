@@ -52,6 +52,7 @@ def foundations_member_portal(request: Request, access_token: str):
     curriculum = get_foundations_curriculum(member["cohort_id"], int(selected_week["week_number"])) if selected_week else {"group": [], "strength": [], "coaching": [], "action": [], "milestone": [], "active_actions": []}
     action_state = get_foundations_action_state(member["client_id"], member["cohort_id"], int(selected_week["week_number"])) if selected_week else {}
     reflection = get_foundations_reflection(member["client_id"], member["cohort_id"], int(selected_week["week_number"])) if selected_week else None
+    tab = request.query_params.get("tab", "this-week")
     community_posts = get_foundations_community_posts(member["cohort_id"]) if tab == "community" else []
     private_messages = get_foundations_private_messages(member["client_id"], member["cohort_id"]) if tab == "private" else []
 
