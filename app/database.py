@@ -559,6 +559,63 @@ def create_database() -> None:
 
             cursor.execute(
                 """
+                CREATE TABLE IF NOT EXISTS foundations_action_completions (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    curriculum_id BIGINT NOT NULL REFERENCES foundations_curriculum(id) ON DELETE CASCADE,
+                    completed BOOLEAN NOT NULL DEFAULT TRUE,
+                    completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (client_id, curriculum_id)
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_community_posts (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER,
+                    body TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_private_messages (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    sender_type TEXT NOT NULL CHECK (sender_type IN ('member','coach')),
+                    body TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_reflections (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    reflection TEXT NOT NULL DEFAULT '',
+                    coach_comment TEXT,
+                    submitted_at TIMESTAMPTZ,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (client_id, cohort_id, week_number)
+                )
+                """
+            )
+
+            cursor.execute(
+                """
                 CREATE TABLE IF NOT EXISTS foundations_curriculum (
                     id BIGSERIAL PRIMARY KEY,
                     cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
@@ -1624,6 +1681,129 @@ def get_foundations_curriculum(
 
     current["active_actions"] = active_actions
     return current
+
+
+
+def get_foundations_action_state(client_id: int, cohort_id: int, week_number: int) -> dict[int, bool]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT curriculum_id, completed
+                FROM foundations_action_completions
+                WHERE client_id = %s AND cohort_id = %s AND week_number = %s
+                """,
+                (client_id, cohort_id, week_number),
+            )
+            return {row["curriculum_id"]: row["completed"] for row in cursor.fetchall()}
+
+
+def set_foundations_action_completion(client_id: int, cohort_id: int, week_number: int, curriculum_id: int, completed: bool) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            if completed:
+                cursor.execute(
+                    """
+                    INSERT INTO foundations_action_completions
+                        (client_id, cohort_id, week_number, curriculum_id, completed)
+                    VALUES (%s,%s,%s,%s,TRUE)
+                    ON CONFLICT (client_id, curriculum_id) DO UPDATE
+                    SET completed = TRUE, completed_at = NOW()
+                    """,
+                    (client_id, cohort_id, week_number, curriculum_id),
+                )
+            else:
+                cursor.execute(
+                    """
+                    DELETE FROM foundations_action_completions
+                    WHERE client_id=%s AND curriculum_id=%s
+                    """,
+                    (client_id, curriculum_id),
+                )
+
+
+def get_foundations_community_posts(cohort_id: int, limit: int = 50) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT p.*, c.name AS member_name
+                FROM foundations_community_posts p
+                JOIN clients c ON c.id = p.client_id
+                WHERE p.cohort_id = %s
+                ORDER BY p.created_at DESC
+                LIMIT %s
+                """,
+                (cohort_id, limit),
+            )
+            return cursor.fetchall()
+
+
+def add_foundations_community_post(client_id: int, cohort_id: int, week_number: int, body: str) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_community_posts (client_id, cohort_id, week_number, body)
+                VALUES (%s,%s,%s,%s)
+                """,
+                (client_id, cohort_id, week_number, body.strip()),
+            )
+
+
+def get_foundations_private_messages(client_id: int, cohort_id: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM foundations_private_messages
+                WHERE client_id=%s AND cohort_id=%s
+                ORDER BY created_at ASC
+                """,
+                (client_id, cohort_id),
+            )
+            return cursor.fetchall()
+
+
+def add_foundations_private_message(client_id: int, cohort_id: int, sender_type: str, body: str) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_private_messages (client_id, cohort_id, sender_type, body)
+                VALUES (%s,%s,%s,%s)
+                """,
+                (client_id, cohort_id, sender_type, body.strip()),
+            )
+
+
+def get_foundations_reflection(client_id: int, cohort_id: int, week_number: int) -> dict[str, Any] | None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT * FROM foundations_reflections
+                WHERE client_id=%s AND cohort_id=%s AND week_number=%s
+                """,
+                (client_id, cohort_id, week_number),
+            )
+            return cursor.fetchone()
+
+
+def save_foundations_reflection(client_id: int, cohort_id: int, week_number: int, reflection: str) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_reflections
+                    (client_id, cohort_id, week_number, reflection, submitted_at, updated_at)
+                VALUES (%s,%s,%s,%s,NOW(),NOW())
+                ON CONFLICT (client_id, cohort_id, week_number) DO UPDATE
+                SET reflection=EXCLUDED.reflection, submitted_at=NOW(), updated_at=NOW()
+                """,
+                (client_id, cohort_id, week_number, reflection.strip()),
+            )
 
 def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] | None:
     with get_connection() as connection:
