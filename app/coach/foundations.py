@@ -12,6 +12,7 @@ from app.database import (
     update_foundations_week,
     get_foundations_reflections_for_week,
     set_foundations_reflection_comment,
+    get_foundations_curriculum,
 )
 
 router = APIRouter()
@@ -77,6 +78,7 @@ def foundations_workspace(request: Request, tab: str = "current", week: int = 1)
     week = max(1, min(16, week))
     selected = get_foundations_week(cohort["id"], week)
     reflections = get_foundations_reflections_for_week(cohort["id"], week)
+    curriculum = get_foundations_curriculum(cohort["id"], week)
 
     return templates.TemplateResponse(
         "coach/foundations_workspace.html",
@@ -88,6 +90,7 @@ def foundations_workspace(request: Request, tab: str = "current", week: int = 1)
             "selected_week": selected,
             "tab": tab if tab in {"current", "history", "manage"} else "current",
             "reflections": reflections,
+            "curriculum": curriculum,
         },
     )
 
