@@ -1478,6 +1478,40 @@ def update_foundations_week(
             return cursor.rowcount == 1
 
 
+def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] | None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    c.id AS client_id,
+                    c.name,
+                    c.email,
+                    e.id AS enrollment_id,
+                    e.status AS enrollment_status,
+                    co.id AS cohort_id,
+                    co.name AS cohort_name
+                FROM client_portal_access p
+                JOIN clients c ON c.id = p.client_id
+                JOIN foundations_enrollments e ON e.application_id = (
+                    SELECT a.id
+                    FROM transformation_applications a
+                    WHERE LOWER(a.email) = LOWER(c.email)
+                    ORDER BY a.id DESC
+                    LIMIT 1
+                )
+                JOIN foundations_cohorts co ON co.id = e.cohort_id
+                WHERE p.access_token = %s
+                  AND p.enabled = TRUE
+                  AND e.status = 'enrolled'
+                  AND co.name = 'NourisHer Foundations — January 2027'
+                LIMIT 1
+                """,
+                (access_token,),
+            )
+            return cursor.fetchone()
+
+
 def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
     with get_connection() as connection:
         with connection.cursor() as cursor:
