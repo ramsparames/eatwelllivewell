@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#263028}
-.site-header{border-bottom:1px solid #e6dee9;background:rgba(255,255,255,.96)}.site-header-inner{width:min(1180px,calc(100% - 34px));min-height:76px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:14px;min-width:0}.brand img{width:175px;height:44px;object-fit:contain;object-position:left center}.brand-copy{padding-left:13px;border-left:1px solid #e6dee9}.brand-copy strong{display:block;font-size:14px;letter-spacing:-.01em}.brand-copy span{display:block;margin-top:1px;color:#756f79;font-size:10px}.portal-label{color:#756f79;font-size:11px;font-weight:700}.fm{max-width:1180px;margin:0 auto;padding:28px 18px 48px;display:grid;gap:18px}
+.site-header{border-bottom:1px solid #e6dee9;background:rgba(255,255,255,.96)}.site-header-inner{width:min(1180px,calc(100% - 34px));min-height:76px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:14px;min-width:0}.brand img{width:175px;height:44px;object-fit:contain;object-position:left center}.brand-copy{padding-left:13px;border-left:1px solid #e6dee9}.brand-copy strong{display:block;font-size:14px;letter-spacing:-.01em}.brand-copy span{display:block;margin-top:1px;color:#756f79;font-size:10px}.portal-label{color:#756f79;font-size:11px;font-weight:700}.site-footer{margin-top:8px;border-top:1px solid #e6dee9;background:#fff}.site-footer-inner{width:min(1180px,calc(100% - 34px));margin:0 auto;padding:19px 0;display:flex;justify-content:space-between;gap:18px;color:#756f79;font-size:11px}.site-footer strong{color:#28232c}.fm{max-width:1180px;margin:0 auto;padding:28px 18px 48px;display:grid;gap:18px}
 .fm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
 .fm-kicker{font-size:12px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#6b8f71}
 .fm h1{margin:4px 0 0;font-size:30px;letter-spacing:-.04em}
@@ -27,7 +27,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
 .fm-weeklink{display:flex;justify-content:space-between;gap:16px;padding:13px;border:1px solid #e4e8e4;border-radius:10px;text-decoration:none;color:#263028}
 .fm-weeklink small{color:#68706a}
 .fm-muted{color:#68706a;font-size:13px;line-height:1.5}
-@media(max-width:760px){.site-header-inner{width:calc(100% - 24px);min-height:64px}.brand img{width:145px;height:38px}.brand-copy{display:none}.portal-label{font-size:10px}
+@media(max-width:760px){.site-footer-inner{width:calc(100% - 24px);display:block}.site-footer-inner span{display:block;margin-top:3px}.site-header-inner{width:calc(100% - 24px);min-height:64px}.brand img{width:145px;height:38px}.brand-copy{display:none}.portal-label{font-size:10px}
   .fm{padding:20px 14px 36px}
   .fm-head{display:block}
   .fm-tabs{margin-top:16px}
@@ -143,5 +143,6 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
     {% endif %}
   {% endif %}
 </div>
+<footer class="site-footer"><div class="site-footer-inner"><div><strong>NourisHer Foundations</strong></div><span>Small consistent actions. One day at a time.</span></div></footer>
 </body>
 </html>
