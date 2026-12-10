@@ -350,6 +350,28 @@ def create_database() -> None:
             )
             cursor.execute(
                 """
+                CREATE TABLE IF NOT EXISTS foundations_weeks (
+                    id BIGSERIAL PRIMARY KEY,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    title TEXT NOT NULL,
+                    start_date DATE NOT NULL,
+                    end_date DATE NOT NULL,
+                    content_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    actions_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    group_session_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    strength_session_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    community_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    reflection_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    published BOOLEAN NOT NULL DEFAULT FALSE,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (cohort_id, week_number)
+                )
+                """
+            )
+
+            cursor.execute(
+                """
                 CREATE TABLE IF NOT EXISTS foundations_enrollments (
                     id BIGSERIAL PRIMARY KEY,
                     cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
@@ -375,6 +397,42 @@ def create_database() -> None:
                 ON CONFLICT (name) DO UPDATE SET
                     start_date = EXCLUDED.start_date,
                     program = EXCLUDED.program
+                """
+            )
+
+            cursor.execute(
+                """
+                INSERT INTO foundations_weeks (
+                    cohort_id, week_number, title, start_date, end_date
+                )
+                SELECT
+                    c.id,
+                    v.week_number,
+                    v.title,
+                    c.start_date + ((v.week_number - 1) * INTERVAL '7 days')::interval,
+                    c.start_date + ((v.week_number * 7 - 1) * INTERVAL '1 day')::interval
+                FROM foundations_cohorts c
+                CROSS JOIN (
+                    VALUES
+                        (1, 'Start here'),
+                        (2, 'Build the basics'),
+                        (3, 'Add the next layer'),
+                        (4, 'Make it practical'),
+                        (5, 'Keep showing up'),
+                        (6, 'Repeat before adding'),
+                        (7, 'Build the full set'),
+                        (8, 'Your eight actions'),
+                        (9, 'Busy weeks'),
+                        (10, 'Eating out and social life'),
+                        (11, 'Travel and changing routines'),
+                        (12, 'Stress and poor sleep'),
+                        (13, 'Keep building'),
+                        (14, 'Build confidence'),
+                        (15, 'Make it sustainable'),
+                        (16, 'Own the habits')
+                ) AS v(week_number, title)
+                WHERE c.name = 'NourisHer Foundations — January 2027'
+                ON CONFLICT (cohort_id, week_number) DO NOTHING
                 """
             )
 
@@ -1233,7 +1291,78 @@ def get_foundations_cohort(cohort_name: str | None = None) -> dict[str, Any] | N
             return cursor.fetchone()
 
 
-def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
+def get_foundations_weeks(cohort_id: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM foundations_weeks
+                WHERE cohort_id = %s
+                ORDER BY week_number ASC
+                """,
+                (cohort_id,),
+            )
+            return cursor.fetchall()
+
+
+def get_foundations_week(cohort_id: int, week_number: int) -> dict[str, Any] | None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM foundations_weeks
+                WHERE cohort_id = %s AND week_number = %s
+                """,
+                (cohort_id, week_number),
+            )
+            return cursor.fetchone()
+
+
+def update_foundations_week(
+    cohort_id: int,
+    week_number: int,
+    content_enabled: bool,
+    actions_enabled: bool,
+    group_session_enabled: bool,
+    strength_session_enabled: bool,
+    community_enabled: bool,
+    reflection_enabled: bool,
+    published: bool,
+) -> bool:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE foundations_weeks
+                SET
+                    content_enabled = %s,
+                    actions_enabled = %s,
+                    group_session_enabled = %s,
+                    strength_session_enabled = %s,
+                    community_enabled = %s,
+                    reflection_enabled = %s,
+                    published = %s,
+                    updated_at = NOW()
+                WHERE cohort_id = %s AND week_number = %s
+                """,
+                (
+                    content_enabled,
+                    actions_enabled,
+                    group_session_enabled,
+                    strength_session_enabled,
+                    community_enabled,
+                    reflection_enabled,
+                    published,
+                    cohort_id,
+                    week_number,
+                ),
+            )
+            return cursor.rowcount == 1
+
+
+def def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
