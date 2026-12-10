@@ -22,7 +22,7 @@
 .fc-table th,.fc-table td{text-align:left;padding:11px 8px;border-top:1px solid #eee8f0;font-size:12px}
 .fc-table th{color:var(--coach-muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
 .fc-empty{padding:24px;border:1px dashed var(--coach-border);border-radius:12px;background:#fcfafc;color:var(--coach-muted);font-size:13px}
-.fc-status{display:inline-block;padding:5px 9px;border-radius:999px;background:#f2e8f7;color:var(--coach-purple);font-weight:800;font-size:11px}.fc-open{display:inline-flex;margin-top:18px;padding:11px 16px;border-radius:10px;background:var(--coach-purple);color:#fff;text-decoration:none;font-weight:850;font-size:13px}
+.fc-portal{color:var(--coach-purple);font-weight:850;text-decoration:none;font-size:12px}.fc-status{display:inline-block;padding:5px 9px;border-radius:999px;background:#f2e8f7;color:var(--coach-purple);font-weight:800;font-size:11px}.fc-open{display:inline-flex;margin-top:18px;padding:11px 16px;border-radius:10px;background:var(--coach-purple);color:#fff;text-decoration:none;font-weight:850;font-size:13px}
 @media(max-width:700px){.fc-grid{grid-template-columns:1fr}.fc-table{min-width:620px}.fc-panel{overflow:auto}}
 </style>
 
@@ -70,7 +70,7 @@
     {% if members %}
       <table class="fc-table">
         <thead>
-          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Enrolled</th><th>Status</th></tr>
+          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Enrolled</th><th>Status</th><th>Portal</th></tr>
         </thead>
         <tbody>
         {% for member in members %}
@@ -80,6 +80,7 @@
             <td>{{ member.phone or "—" }}</td>
             <td>{{ member.enrolled_at.strftime("%d %b %Y") if member.enrolled_at else "—" }}</td>
             <td><span class="fc-status">{{ member.enrollment_status|title }}</span></td>
+            <td>{% if member.portal_url %}<a class="fc-portal" href="{{ member.portal_url }}" target="_blank" rel="noopener">Open portal →</a>{% else %}<span class="fc-note">Not linked</span>{% endif %}</td>
           </tr>
         {% endfor %}
         </tbody>
