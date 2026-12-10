@@ -1624,7 +1624,8 @@ def get_foundations_curriculum(
 
     current["active_actions"] = active_actions
     return current
-\ndef get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] | None:
+
+def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] | None:
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
