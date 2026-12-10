@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Form, HTTPException, Request
@@ -39,7 +39,12 @@ def foundations_member_portal(request: Request, access_token: str):
 
     weeks = get_foundations_weeks(member["cohort_id"])
     published_weeks = [w for w in weeks if w["published"]]
-    current = published_weeks[-1] if published_weeks else (weeks[0] if weeks else None)
+    today = date.today()
+    current = next((w for w in published_weeks if w["start_date"] <= today <= w["end_date"]), None)
+    if current is None:
+        current = next((w for w in published_weeks if w["start_date"] >= today), None)
+    if current is None:
+        current = published_weeks[0] if published_weeks else (weeks[0] if weeks else None)
     requested_week = request.query_params.get("week")
     selected_week = current
     if requested_week:
