@@ -392,6 +392,17 @@ def create_database() -> None:
                 """
             )
             for statement in (
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS title TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS start_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS end_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS content_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS actions_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS community_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS reflection_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS published BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_title TEXT",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_date DATE",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_time TIME",
