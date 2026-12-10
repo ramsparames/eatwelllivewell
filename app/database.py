@@ -1491,10 +1491,13 @@ def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
                     a.name,
                     a.email,
                     a.phone,
-                    a.status AS application_status
+                    a.status AS application_status,
+                    c.id AS client_id
                 FROM foundations_enrollments AS e
                 JOIN transformation_applications AS a
                     ON a.id = e.application_id
+                LEFT JOIN clients AS c
+                    ON LOWER(c.email) = LOWER(a.email)
                 WHERE e.cohort_id = %s
                 ORDER BY e.enrolled_at ASC, a.name ASC
                 """,
