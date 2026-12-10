@@ -1778,6 +1778,52 @@ def add_foundations_private_message(client_id: int, cohort_id: int, sender_type:
             )
 
 
+
+
+def get_foundations_reflections_for_week(cohort_id: int, week_number: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT r.*, c.name AS member_name, c.email AS member_email
+                FROM foundations_reflections r
+                JOIN clients c ON c.id = r.client_id
+                WHERE r.cohort_id=%s AND r.week_number=%s
+                ORDER BY r.updated_at DESC
+                """,
+                (cohort_id, week_number),
+            )
+            return cursor.fetchall()
+
+
+def set_foundations_reflection_comment(reflection_id: int, coach_comment: str) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE foundations_reflections
+                SET coach_comment=%s, updated_at=NOW()
+                WHERE id=%s
+                """,
+                (coach_comment.strip(), reflection_id),
+            )
+
+
+def get_foundations_private_threads(cohort_id: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT client_id, MAX(created_at) AS last_message_at
+                FROM foundations_private_messages
+                WHERE cohort_id=%s
+                GROUP BY client_id
+                ORDER BY last_message_at DESC
+                """,
+                (cohort_id,),
+            )
+            return cursor.fetchall()
+
 def get_foundations_reflection(client_id: int, cohort_id: int, week_number: int) -> dict[str, Any] | None:
     with get_connection() as connection:
         with connection.cursor() as cursor:
