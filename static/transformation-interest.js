@@ -16,8 +16,10 @@
 
   const nameField = form.querySelector('[name="name"]');
   const phoneField = form.querySelector('[name="phone"]');
+  const emailField = form.querySelector('[name="email"]');
   if (savedLead.name && nameField) nameField.value = savedLead.name;
   if (savedLead.phone && phoneField) phoneField.value = savedLead.phone;
+  if (savedLead.email && emailField) emailField.value = savedLead.email;
 
   const goalBoxes = [...form.querySelectorAll('input[name="goals"]')];
   goalBoxes.forEach((box) => box.addEventListener("change", () => {
@@ -142,7 +144,9 @@
     const snapshotId = querySnapshotId || savedLead.snapshotId || null;
     const payload = {
       name: nameField?.value.trim() || "",
+      email: emailField?.value.trim() || "",
       phone: phoneField?.value.trim() || "",
+      country: "India",
       age_range: form.querySelector('[name="age_range"]:checked')?.value || "",
       occupation: form.querySelector('[name="occupation"]:checked')?.value || "",
       goals: goalBoxes.filter((item) => item.checked).map((item) => item.value),
