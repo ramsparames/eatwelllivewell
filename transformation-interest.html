@@ -8,210 +8,224 @@
   <link rel="stylesheet" href="/static/styles.css?v=international v2">
   <style>
     :root{
-        iv2 cream:#f7f7f2;
-        iv2 sage:#eaf1ec;
-        iv2 sage deep:#dce9e0;
-        iv2 green:#246e59;
-        iv2 green dark:#1d4f41;
-        iv2 ink:#202923;
-        iv2 soft:#5c655f;
-        iv2 line:#dedfd8;
-        iv2 rose:#b86f79;
-        iv2 white:#fff;
-        iv2 serif:var(  serif, Georgia, serif);
+      --iv2-cream:#f7f7f2;
+      --iv2-sage:#eaf1ec;
+      --iv2-sage-deep:#dce9e0;
+      --iv2-green:#246e59;
+      --iv2-green-dark:#1d4f41;
+      --iv2-ink:#202923;
+      --iv2-soft:#5c655f;
+      --iv2-line:#dedfd8;
+      --iv2-rose:#b86f79;
+      --iv2-white:#fff;
+      --iv2-serif:var(--serif, Georgia, serif);
     }
-    body.international v2{background:var(  iv2 cream);color:var(  iv2 ink)}
-    .iv2 wrap{width:min(1180px,calc(100%   48px));margin:0 auto}
-    .iv2 topbar{position:sticky;top:0;z index:20;background:rgba(247,247,242,.94);backdrop filter:blur(12px);border bottom:1px solid rgba(32,41,35,.08)}
-    .iv2 nav{min height:76px;display:flex;align items:center;justify content:space between;gap:24px}
-    .iv2 nav .wordmark{font size:22px}
-    .iv2 nav links{display:flex;gap:24px;align items:center;font size:14px}
-    .iv2 nav links a{color:var(  iv2 soft);text decoration:none}
-    .iv2 nav links a:hover{color:var(  iv2 green)}
-    .iv2 nav cta{white space:nowrap}
-    .iv2 hero{padding:72px 0 84px;background:linear gradient(180deg,#f7f7f2 0%,#eef4ef 100%)}
-    .iv2 hero grid{display:grid;grid template columns:1.04fr .96fr;gap:64px;align items:center}
-    .iv2 kicker{margin:0 0 18px;color:var(  iv2 green);font size:12px;font weight:800;letter spacing:.18em;text transform:uppercase}
-    .iv2 hero h1{margin:0;max width:700px;font family:var(  iv2 serif);font size:clamp(54px,7vw,88px);font weight:500;line height:.98;letter spacing: .03em}
-    .iv2 hero h1 em{color:var(  iv2 green);font weight:500}
-    .iv2 hero copy{max width:650px;margin:26px 0 0;color:var(  iv2 soft);font size:19px;line height:1.65}
-    .iv2 actions{display:flex;gap:14px;flex wrap:wrap;margin top:30px}
-    .iv2 btn{display:inline flex;align items:center;justify content:center;min height:54px;padding:0 26px;border radius:999px;text decoration:none;font weight:800;font size:15px}
-    .iv2 btn primary{background:var(  iv2 green);color:#fff;box shadow:0 14px 28px rgba(36,110,89,.16)}
-    .iv2 btn secondary{border:1px solid #bfcfc4;background:rgba(255,255,255,.65);color:var(  iv2 green dark)}
-    .iv2 proof row{display:flex;gap:10px;flex wrap:wrap;margin top:28px}
-    .iv2 proof{padding:9px 13px;border:1px solid rgba(36,110,89,.14);border radius:999px;background:rgba(255,255,255,.58);color:#4d6258;font size:12px;font weight:700}
-    .iv2 hero visual{position:relative}
-    .iv2 hero photo{overflow:hidden;border radius:34px;box shadow:0 28px 70px rgba(36,56,44,.16);background:#dfe8e1}
-    .iv2 hero photo img{display:block;width:100%;aspect ratio:4/4.4;object fit:cover}
-    .iv2 result card{position:absolute;left: 28px;bottom:26px;padding:22px 24px;background:#fff;border:1px solid rgba(32,41,35,.08);border radius:22px;box shadow:0 18px 42px rgba(36,56,44,.14);max width:270px}
-    .iv2 result card strong{display:block;font family:var(  iv2 serif);font size:34px;line height:1;color:var(  iv2 rose)}
-    .iv2 result card span{display:block;margin top:6px;color:var(  iv2 soft);font size:13px;line height:1.45}
-    .iv2 section{padding:96px 0}
-    .iv2 section light{background:#fff}
-    .iv2 section sage{background:var(  iv2 sage)}
-    .iv2 center head{max width:780px;margin:0 auto 48px;text align:center}
-    .iv2 eyebrow{margin:0 0 12px;color:var(  iv2 green);font size:12px;font weight:800;letter spacing:.16em;text transform:uppercase}
-    .iv2 center head h2,.iv2 section head h2{margin:0;font family:var(  iv2 serif);font size:clamp(42px,5.2vw,66px);font weight:500;line height:1.02;letter spacing: .02em}
-    .iv2 center head p:last child,.iv2 section head p:last child{margin:20px auto 0;color:var(  iv2 soft);font size:17px;line height:1.65}
-    .iv2 chip row{display:flex;justify content:center;gap:10px;flex wrap:wrap}
-    .iv2 chip{display:inline flex;align items:center;gap:9px;padding:12px 16px;border:1px solid #d9ddd7;border radius:999px;background:#fff;color:#44524a;font size:14px;font weight:700}.iv2 chip::before{content:"✓";display:grid;place items:center;width:22px;height:22px;border radius:50%;background:var(  iv2 sage);color:var(  iv2 green);font size:11px;font weight:900}
-    .iv2 pain grid{display:grid;grid template columns:repeat(3,1fr);gap:16px}
-    .iv2 pain card{padding:30px;border:1px solid #e3e5df;border radius:24px;background:#fff}
-    .iv2 num{display:block;margin bottom:20px;color:var(  iv2 rose);font size:12px;font weight:800;letter spacing:.14em}
-    .iv2 pain card h3{margin:0 0 10px;font family:var(  iv2 serif);font size:29px;line height:1.08;font weight:600}
-    .iv2 pain card p{margin:0;color:var(  iv2 soft);font size:15px;line height:1.6}
-    .iv2 emphasis{max width:860px;margin:48px auto 0;text align:center}
-    .iv2 emphasis h3{margin:0;font family:var(  iv2 serif);font size:clamp(34px,4vw,50px);font weight:500;line height:1.08}
-    .iv2 emphasis p{margin:18px auto 0;max width:720px;color:var(  iv2 soft);font size:17px;line height:1.65}
-    .iv2 method grid{display:grid;grid template columns:repeat(3,minmax(0,1fr));gap:18px}
-    .iv2 method{min width:0}
-    .iv2 method h3{font size:28px}
-    .iv2 method p{max width:300px}
-    .iv2 method{padding:34px;border radius:24px;background:#fff;border:1px solid #e1e4de}
-    .iv2 method:nth child(2),.iv2 method:nth child(5){background:#f5f8f5}
-    .iv2 method number{color:var(  iv2 green);font size:12px;font weight:800;letter spacing:.14em}
-    .iv2 method h3{margin:15px 0 9px;font family:var(  iv2 serif);font size:31px;font weight:600}
-    .iv2 method p{margin:0;color:var(  iv2 soft);line height:1.6;font size:15px}
-    .iv2 video card{max width:980px;margin:0 auto;padding:20px;border radius:30px;background:#fff;border:1px solid #e1e4de;box shadow:0 18px 50px rgba(36,56,44,.08)}
-    .iv2 video placeholder{min height:440px;display:grid;place items:center;border radius:22px;background:linear gradient(135deg,#dfece4,#f5f4ee);text align:center;padding:40px}
-    .iv2 video embed{position:relative;width:100%;aspect ratio:16/9;border radius:22px;overflow:hidden;background:#000}
-    .iv2 video embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-    .iv2 play{width:76px;height:76px;border radius:50%;display:grid;place items:center;background:var(  iv2 green);color:#fff;font size:27px;margin:0 auto 20px;box shadow:0 14px 28px rgba(36,110,89,.2)}
-    .iv2 video placeholder h3{margin:0;font family:var(  iv2 serif);font size:40px;font weight:500}
-    .iv2 video placeholder p{max width:580px;margin:12px auto 0;color:var(  iv2 soft);line height:1.6}
-    .iv2 stories head{display:flex;justify content:space between;gap:28px;align items:end;margin bottom:42px}
-    .iv2 stories head .iv2 btn{white space:nowrap;flex:0 0 auto;min width:210px;text align:center}
-    @media (max width: 700px){
-      .iv2 stories head{display:block;margin bottom:28px}
-      .iv2 stories head .iv2 section head{max width:none}
-      .iv2 stories head .iv2 btn{display:flex;width:100%;min width:0;box sizing:border box;justify content:center;margin top:20px;padding:14px 18px;font size:14px}
+    body.international-v2{background:var(--iv2-cream);color:var(--iv2-ink)}
+    .iv2-wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+    .iv2-topbar{position:sticky;top:0;z-index:20;background:rgba(247,247,242,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(32,41,35,.08)}
+    .iv2-nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .iv2-nav .wordmark{font-size:22px}
+    .iv2-nav-links{display:flex;gap:24px;align-items:center;font-size:14px}
+    .iv2-nav-links a{color:var(--iv2-soft);text-decoration:none}
+    .iv2-nav-links a:hover{color:var(--iv2-green)}
+    .iv2-nav-cta{white-space:nowrap}
+    .iv2-hero{padding:72px 0 84px;background:linear-gradient(180deg,#f7f7f2 0%,#eef4ef 100%)}
+    .iv2-hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:64px;align-items:center}
+    .iv2-kicker{margin:0 0 18px;color:var(--iv2-green);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+    .iv2-hero h1{margin:0;max-width:700px;font-family:var(--iv2-serif);font-size:clamp(54px,7vw,88px);font-weight:500;line-height:.98;letter-spacing:-.03em}
+    .iv2-hero h1 em{color:var(--iv2-green);font-weight:500}
+    .iv2-hero-copy{max-width:650px;margin:26px 0 0;color:var(--iv2-soft);font-size:19px;line-height:1.65}
+    .iv2-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+    .iv2-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:999px;text-decoration:none;font-weight:800;font-size:15px}
+    .iv2-btn-primary{background:var(--iv2-green);color:#fff;box-shadow:0 14px 28px rgba(36,110,89,.16)}
+    .iv2-btn-secondary{border:1px solid #bfcfc4;background:rgba(255,255,255,.65);color:var(--iv2-green-dark)}
+    .iv2-proof-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+    .iv2-proof{padding:9px 13px;border:1px solid rgba(36,110,89,.14);border-radius:999px;background:rgba(255,255,255,.58);color:#4d6258;font-size:12px;font-weight:700}
+    .iv2-hero-visual{position:relative}
+    .iv2-hero-photo{overflow:hidden;border-radius:34px;box-shadow:0 28px 70px rgba(36,56,44,.16);background:#dfe8e1}
+    .iv2-hero-photo img{display:block;width:100%;aspect-ratio:4/4.4;object-fit:cover}
+    .iv2-result-card{position:absolute;left:-28px;bottom:26px;padding:22px 24px;background:#fff;border:1px solid rgba(32,41,35,.08);border-radius:22px;box-shadow:0 18px 42px rgba(36,56,44,.14);max-width:270px}
+    .iv2-result-card strong{display:block;font-family:var(--iv2-serif);font-size:34px;line-height:1;color:var(--iv2-rose)}
+    .iv2-result-card span{display:block;margin-top:6px;color:var(--iv2-soft);font-size:13px;line-height:1.45}
+    .iv2-section{padding:96px 0}
+    .iv2-section-light{background:#fff}
+    .iv2-section-sage{background:var(--iv2-sage)}
+    .iv2-center-head{max-width:780px;margin:0 auto 48px;text-align:center}
+    .iv2-eyebrow{margin:0 0 12px;color:var(--iv2-green);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .iv2-center-head h2,.iv2-section-head h2{margin:0;font-family:var(--iv2-serif);font-size:clamp(42px,5.2vw,66px);font-weight:500;line-height:1.02;letter-spacing:-.02em}
+    .iv2-center-head p:last-child,.iv2-section-head p:last-child{margin:20px auto 0;color:var(--iv2-soft);font-size:17px;line-height:1.65}
+    .iv2-chip-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    .iv2-chip{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid #d9ddd7;border-radius:999px;background:#fff;color:#44524a;font-size:14px;font-weight:700}.iv2-chip::before{content:"✓";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--iv2-sage);color:var(--iv2-green);font-size:11px;font-weight:900}
+    .iv2-pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .iv2-pain-card{padding:30px;border:1px solid #e3e5df;border-radius:24px;background:#fff}
+    .iv2-num{display:block;margin-bottom:20px;color:var(--iv2-rose);font-size:12px;font-weight:800;letter-spacing:.14em}
+    .iv2-pain-card h3{margin:0 0 10px;font-family:var(--iv2-serif);font-size:29px;line-height:1.08;font-weight:600}
+    .iv2-pain-card p{margin:0;color:var(--iv2-soft);font-size:15px;line-height:1.6}
+    .iv2-emphasis{max-width:860px;margin:48px auto 0;text-align:center}
+    .iv2-emphasis h3{margin:0;font-family:var(--iv2-serif);font-size:clamp(34px,4vw,50px);font-weight:500;line-height:1.08}
+    .iv2-emphasis p{margin:18px auto 0;max-width:720px;color:var(--iv2-soft);font-size:17px;line-height:1.65}
+    .iv2-method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .iv2-method{min-width:0}
+    .iv2-method h3{font-size:28px}
+    .iv2-method p{max-width:300px}
+    .iv2-method{padding:34px;border-radius:24px;background:#fff;border:1px solid #e1e4de}
+    .iv2-method:nth-child(2),.iv2-method:nth-child(5){background:#f5f8f5}
+    .iv2-method-number{color:var(--iv2-green);font-size:12px;font-weight:800;letter-spacing:.14em}
+    .iv2-method h3{margin:15px 0 9px;font-family:var(--iv2-serif);font-size:31px;font-weight:600}
+    .iv2-method p{margin:0;color:var(--iv2-soft);line-height:1.6;font-size:15px}
+    .iv2-video-card{max-width:980px;margin:0 auto;padding:20px;border-radius:30px;background:#fff;border:1px solid #e1e4de;box-shadow:0 18px 50px rgba(36,56,44,.08)}
+    .iv2-video-placeholder{min-height:440px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(135deg,#dfece4,#f5f4ee);text-align:center;padding:40px}
+    .iv2-video-embed{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000}
+    .iv2-video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .iv2-play{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--iv2-green);color:#fff;font-size:27px;margin:0 auto 20px;box-shadow:0 14px 28px rgba(36,110,89,.2)}
+    .iv2-video-placeholder h3{margin:0;font-family:var(--iv2-serif);font-size:40px;font-weight:500}
+    .iv2-video-placeholder p{max-width:580px;margin:12px auto 0;color:var(--iv2-soft);line-height:1.6}
+    .iv2-stories-head{display:flex;justify-content:space-between;gap:28px;align-items:end;margin-bottom:42px}
+    .iv2-stories-head .iv2-btn{white-space:nowrap;flex:0 0 auto;min-width:210px;text-align:center}
+    @media (max-width: 700px){
+      .iv2-stories-head{display:block;margin-bottom:28px}
+      .iv2-stories-head .iv2-section-head{max-width:none}
+      .iv2-stories-head .iv2-btn{display:flex;width:100%;min-width:0;box-sizing:border-box;justify-content:center;margin-top:20px;padding:14px 18px;font-size:14px}
     }
-    .iv2 stories head .iv2 section head{max width:780px}
-    .iv2 story grid{display:grid;grid template columns:repeat(3,1fr);gap:18px}
-    .iv2 story{overflow:hidden;border radius:26px;background:#fff;border:1px solid #e1e4de;display:flex;flex direction:column}
-    .iv2 story photo{position:relative}
-    .iv2 story photo img{display:block;width:100%;aspect ratio:1.25;object fit:cover}
-    .iv2 story stat{position:absolute;left:16px;bottom:16px;padding:9px 13px;border radius:999px;background:#fff;color:var(  iv2 green dark);font size:12px;font weight:800}
-    .iv2 story body{padding:28px;display:flex;flex direction:column;flex:1}
-    .iv2 story tag{color:var(  iv2 green);font size:11px;font weight:800;letter spacing:.14em;text transform:uppercase}
-    .iv2 story blockquote{margin:14px 0 20px;font family:var(  iv2 serif);font size:25px;line height:1.18}
-    .iv2 story body p{margin:0;color:var(  iv2 soft);font size:14px;line height:1.6}
-    .iv2 story body strong{display:block;margin top:auto;padding top:18px;color:var(  iv2 ink);font size:13px}
-    .iv2 international grid{display:grid;grid template columns:.9fr 1.1fr;gap:64px;align items:center}
-    .iv2 map card{min height:430px;border radius:32px;background:radial gradient(circle at 30% 30%,#fff 0 7%,transparent 8%),radial gradient(circle at 70% 48%,#fff 0 7%,transparent 8%),linear gradient(135deg,#dfece4,#eef2eb);border:1px solid #d9e3dc;display:grid;place items:center;padding:40px;text align:center}
-    .iv2 map card h3{margin:0;font family:var(  iv2 serif);font size:44px;font weight:500}
-    .iv2 map card p{margin:14px auto 0;max width:360px;color:var(  iv2 soft);line height:1.6}
-    .iv2 international list{display:grid;grid template columns:1fr 1fr;gap:12px;margin top:26px}
-    .iv2 international item{padding:18px;border radius:18px;background:#fff;border:1px solid #e0e4de}
-    .iv2 international item strong{display:block;font family:var(  iv2 serif);font size:22px}
-    .iv2 international item span{display:block;margin top:4px;color:var(  iv2 soft);font size:13px;line height:1.4}
-    .iv2 coach grid{display:grid;grid template columns:.82fr 1.18fr;gap:64px;align items:center}
-    .iv2 coach photo{overflow:hidden;border radius:30px;background:#e5eee8}
-    .iv2 coach photo img{display:block;width:100%;aspect ratio:4/5;object fit:cover}
-    .iv2 coach copy h2{margin:0;font family:var(  iv2 serif);font size:clamp(42px,5vw,62px);font weight:500;line height:1.02}
-    .iv2 coach copy>p{color:var(  iv2 soft);font size:17px;line height:1.65}
-    .iv2 credentials{display:flex;gap:10px;flex wrap:wrap;margin:24px 0}
-    .iv2 credential{padding:10px 13px;border radius:999px;background:var(  iv2 sage);color:var(  iv2 green dark);font size:12px;font weight:800}
-    .iv2 journey{display:grid;grid template columns:repeat(5,minmax(0,1fr));gap:12px;margin top:40px;width:100%}
-    .iv2 journey step{min width:0}
-    .iv2 journey step h3{font size:24px}
-    .iv2 journey step p{max width:190px}
-    .iv2 journey step{padding:24px 18px;border top:2px solid #a9c4b5}
-    .iv2 journey step span{font size:11px;font weight:800;letter spacing:.12em;color:var(  iv2 green)}
-    .iv2 journey step h3{margin:12px 0 8px;font family:var(  iv2 serif);font size:25px}
-    .iv2 journey step p{margin:0;color:var(  iv2 soft);font size:13px;line height:1.5}
-    .iv2 fit grid{display:grid;grid template columns:1fr 1fr;gap:18px}
-    .iv2 fit card{padding:32px;border radius:24px;background:#fff;border:1px solid #e1e4de}
-    .iv2 fit card h3{margin:0 0 18px;font family:var(  iv2 serif);font size:32px;font weight:600}
-    .iv2 fit card ul{margin:0;padding:0;list style:none}
-    .iv2 fit card li{padding:12px 0;border bottom:1px solid #eceee8;color:var(  iv2 soft);line height:1.5}
-    .iv2 fit card li:last child{border bottom:0}
-    .iv2 fit card li::before{content:"✓";margin right:10px;color:var(  iv2 green);font weight:800}
-    .iv2 form section{background:#f1f5f0}
-    .iv2 form shell{max width:900px;margin:0 auto}
-    .iv2 form card{padding:38px;border radius:30px;background:#fff;border:1px solid #dfe4dd;box shadow:0 20px 60px rgba(36,56,44,.08)}
-    .iv2 form card h2{margin:0;font family:var(  iv2 serif);font size:48px;font weight:500;line height:1.05}
-    .iv2 form card>p{color:var(  iv2 soft);line height:1.6}
-    .iv2 form grid{display:grid;grid template columns:1fr 1fr;gap:18px}
-    .iv2 form field{margin top:20px}
-    .iv2 form field.full{grid column:1/ 1}
-    .iv2 form field label{display:block;margin bottom:8px;font size:13px;font weight:800;color:#39443e}
-    .iv2 form field input,.iv2 form field select,.iv2 form field textarea{width:100%;box sizing:border box;padding:15px 16px;border:1px solid #d9ddd7;border radius:15px;background:#fff;color:var(  iv2 ink);font:inherit;font size:16px}
-    .iv2 form stage + .iv2 form divider{margin:38px 0;border top:1px solid #e6e9e3}
-    .iv2 form stage h2{margin:0;font family:var(  iv2 serif);font size:38px;font weight:500;line height:1.08}
-    .iv2 form stage>p:not(.iv2 eyebrow){color:var(  iv2 soft);line height:1.6;margin top:10px}
-    .iv2 form field select{appearance:none;background image:linear gradient(45deg,transparent 50%,#617068 50%),linear gradient(135deg,#617068 50%,transparent 50%);background position:calc(100%   20px) 20px,calc(100%   14px) 20px;background size:6px 6px,6px 6px;background repeat:no repeat;padding right:42px}
+    .iv2-stories-head .iv2-section-head{max-width:780px}
+    .iv2-story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .iv2-story{overflow:hidden;border-radius:26px;background:#fff;border:1px solid #e1e4de;display:flex;flex-direction:column}
+    .iv2-story-photo{position:relative}
+    .iv2-story-photo img{display:block;width:100%;aspect-ratio:1.25;object-fit:cover}
+    .iv2-story-stat{position:absolute;left:16px;bottom:16px;padding:9px 13px;border-radius:999px;background:#fff;color:var(--iv2-green-dark);font-size:12px;font-weight:800}
+    .iv2-story-body{padding:28px;display:flex;flex-direction:column;flex:1}
+    .iv2-story-tag{color:var(--iv2-green);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .iv2-story blockquote{margin:14px 0 20px;font-family:var(--iv2-serif);font-size:25px;line-height:1.18}
+    .iv2-story-body p{margin:0;color:var(--iv2-soft);font-size:14px;line-height:1.6}
+    .iv2-story-body strong{display:block;margin-top:auto;padding-top:18px;color:var(--iv2-ink);font-size:13px}
+    .iv2-international-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center}
+    .iv2-map-card{min-height:430px;border-radius:32px;background:radial-gradient(circle at 30% 30%,#fff 0 7%,transparent 8%),radial-gradient(circle at 70% 48%,#fff 0 7%,transparent 8%),linear-gradient(135deg,#dfece4,#eef2eb);border:1px solid #d9e3dc;display:grid;place-items:center;padding:40px;text-align:center}
+    .iv2-map-card h3{margin:0;font-family:var(--iv2-serif);font-size:44px;font-weight:500}
+    .iv2-map-card p{margin:14px auto 0;max-width:360px;color:var(--iv2-soft);line-height:1.6}
+    .iv2-international-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+    .iv2-international-item{padding:18px;border-radius:18px;background:#fff;border:1px solid #e0e4de}
+    .iv2-international-item strong{display:block;font-family:var(--iv2-serif);font-size:22px}
+    .iv2-international-item span{display:block;margin-top:4px;color:var(--iv2-soft);font-size:13px;line-height:1.4}
+    .iv2-coach-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:64px;align-items:center}
+    .iv2-coach-photo{overflow:hidden;border-radius:30px;background:#e5eee8}
+    .iv2-coach-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+    .iv2-coach-copy h2{margin:0;font-family:var(--iv2-serif);font-size:clamp(42px,5vw,62px);font-weight:500;line-height:1.02}
+    .iv2-coach-copy>p{color:var(--iv2-soft);font-size:17px;line-height:1.65}
+    .iv2-credentials{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+    .iv2-credential{padding:10px 13px;border-radius:999px;background:var(--iv2-sage);color:var(--iv2-green-dark);font-size:12px;font-weight:800}
+    .iv2-journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:40px;width:100%}
+    .iv2-journey-step{min-width:0}
+    .iv2-journey-step h3{font-size:24px}
+    .iv2-journey-step p{max-width:190px}
+    .iv2-journey-step{padding:24px 18px;border-top:2px solid #a9c4b5}
+    .iv2-journey-step span{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--iv2-green)}
+    .iv2-journey-step h3{margin:12px 0 8px;font-family:var(--iv2-serif);font-size:25px}
+    .iv2-journey-step p{margin:0;color:var(--iv2-soft);font-size:13px;line-height:1.5}
+    .iv2-fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .iv2-fit-card{padding:32px;border-radius:24px;background:#fff;border:1px solid #e1e4de}
+    .iv2-fit-card h3{margin:0 0 18px;font-family:var(--iv2-serif);font-size:32px;font-weight:600}
+    .iv2-fit-card ul{margin:0;padding:0;list-style:none}
+    .iv2-fit-card li{padding:12px 0;border-bottom:1px solid #eceee8;color:var(--iv2-soft);line-height:1.5}
+    .iv2-fit-card li:last-child{border-bottom:0}
+    .iv2-fit-card li::before{content:"✓";margin-right:10px;color:var(--iv2-green);font-weight:800}
+    .iv2-form-section{background:#f1f5f0}
+    .iv2-form-shell{max-width:900px;margin:0 auto}
+    .iv2-form-card{padding:38px;border-radius:30px;background:#fff;border:1px solid #dfe4dd;box-shadow:0 20px 60px rgba(36,56,44,.08)}
+    .iv2-form-card h2{margin:0;font-family:var(--iv2-serif);font-size:48px;font-weight:500;line-height:1.05}
+    .iv2-form-card>p{color:var(--iv2-soft);line-height:1.6}
+    .iv2-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .iv2-form-field{margin-top:20px}
+    .iv2-form-field.full{grid-column:1/-1}
+    .iv2-form-field label{display:block;margin-bottom:8px;font-size:13px;font-weight:800;color:#39443e}
+    .iv2-form-field input,.iv2-form-field select,.iv2-form-field textarea{width:100%;box-sizing:border-box;padding:15px 16px;border:1px solid #d9ddd7;border-radius:15px;background:#fff;color:var(--iv2-ink);font:inherit;font-size:16px}
+    .iv2-form-stage + .iv2-form-divider{margin:38px 0;border-top:1px solid #e6e9e3}
+    .iv2-form-stage h2{margin:0;font-family:var(--iv2-serif);font-size:38px;font-weight:500;line-height:1.08}
+    .iv2-form-stage>p:not(.iv2-eyebrow){color:var(--iv2-soft);line-height:1.6;margin-top:10px}
+    .iv2-form-field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#617068 50%),linear-gradient(135deg,#617068 50%,transparent 50%);background-position:calc(100% - 20px) 20px,calc(100% - 14px) 20px;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:42px}
 
-    .iv2 form field input:focus,.iv2 form field select:focus,.iv2 form field textarea:focus{outline:none;border color:var(  iv2 green);box shadow:0 0 0 4px rgba(36,110,89,.1)}
-    .iv2 options{display:grid;grid template columns:1fr 1fr;gap:10px}
-    .iv2 option{display:flex;align items:flex start;gap:10px;padding:14px;border:1px solid #e0e3dd;border radius:15px;cursor:pointer;color:#4d5851;font size:14px;line height:1.45}
-    .iv2 option input{margin top:3px;accent color:var(  iv2 green)}
-    .iv2 submit{margin top:28px;width:100%;border:0;cursor:pointer}
-    .iv2 footnote{margin:18px 0 0;text align:center;color:#737b75;font size:12px;line height:1.5}
-    .iv2 journey six{display:grid;grid template columns:repeat(4,1fr);gap:16px}
-    .iv2 journey six card{padding:28px;border:1px solid #e1e4de;border radius:24px;background:#fff}
-    .iv2 journey six card>span{color:var(  iv2 green);font size:11px;font weight:800;letter spacing:.12em}
-    .iv2 journey six card h3{margin:14px 0 9px;font family:var(  iv2 serif);font size:28px;line height:1.08}
-    .iv2 journey six card p{margin:0;color:var(  iv2 soft);font size:14px;line height:1.6}
-    .iv2 included grid{display:grid;grid template columns:repeat(2,1fr);gap:14px;max width:980px;margin:0 auto}
-    .iv2 included item{padding:24px;border:1px solid #dfe4de;border radius:20px;background:#fff}
-    .iv2 included item strong{display:block;font family:var(  iv2 serif);font size:22px;line height:1.2}
-    .iv2 included item span{display:block;margin top:8px;color:var(  iv2 soft);font size:14px;line height:1.55}
-    .iv2 next step{margin top:28px;padding:24px;border radius:20px;background:var(  iv2 sage)}
-    .iv2 next step h3{margin:0;font family:var(  iv2 serif);font size:27px;font weight:600}
-    .iv2 next step p{margin:10px 0 0;color:var(  iv2 soft);font size:14px;line height:1.6}
-    .iv2 faq{max width:860px;margin:0 auto}
-    .iv2 faq details{padding:22px 0;border bottom:1px solid #dfe2db}
-    .iv2 faq summary{cursor:pointer;font family:var(  iv2 serif);font size:25px;font weight:600}
-    .iv2 faq p{margin:12px 0 0;color:var(  iv2 soft);line height:1.6}
-    .iv2 footer{padding:44px 0;border top:1px solid #dfe2db;background:#fff;color:var(  iv2 soft)}
-    .iv2 footer inner{display:flex;justify content:space between;gap:20px;flex wrap:wrap;font size:13px}
-    @media(max width:950px){
-      .iv2 hero grid,.iv2 international grid,.iv2 coach grid{grid template columns:1fr}
-      .iv2 hero{padding top:50px}
-      .iv2 result card{left:18px}
-      .iv2 pain grid,.iv2 method grid,.iv2 story grid{grid template columns:1fr 1fr}
-      .iv2 journey{grid template columns:1fr 1fr}
-      .iv2 nav links{display:none}
+    .iv2-form-field input:focus,.iv2-form-field select:focus,.iv2-form-field textarea:focus{outline:none;border-color:var(--iv2-green);box-shadow:0 0 0 4px rgba(36,110,89,.1)}
+    .iv2-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .iv2-option{display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #e0e3dd;border-radius:15px;cursor:pointer;color:#4d5851;font-size:14px;line-height:1.45}
+    .iv2-option input{margin-top:3px;accent-color:var(--iv2-green)}
+    .iv2-submit{margin-top:28px;width:100%;border:0;cursor:pointer}
+    .iv2-footnote{margin:18px 0 0;text-align:center;color:#737b75;font-size:12px;line-height:1.5}
+    .iv2-journey-six{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .iv2-journey-six-card{padding:28px;border:1px solid #e1e4de;border-radius:24px;background:#fff}
+    .iv2-journey-six-card>span{color:var(--iv2-green);font-size:11px;font-weight:800;letter-spacing:.12em}
+    .iv2-journey-six-card h3{margin:14px 0 9px;font-family:var(--iv2-serif);font-size:28px;line-height:1.08}
+    .iv2-journey-six-card p{margin:0;color:var(--iv2-soft);font-size:14px;line-height:1.6}
+    .iv2-included-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:980px;margin:0 auto}
+    .iv2-included-item{padding:24px;border:1px solid #dfe4de;border-radius:20px;background:#fff}
+    .iv2-included-item strong{display:block;font-family:var(--iv2-serif);font-size:22px;line-height:1.2}
+    .iv2-included-item span{display:block;margin-top:8px;color:var(--iv2-soft);font-size:14px;line-height:1.55}
+    .iv2-next-step{margin-top:28px;padding:24px;border-radius:20px;background:var(--iv2-sage)}
+    .iv2-next-step h3{margin:0;font-family:var(--iv2-serif);font-size:27px;font-weight:600}
+    .iv2-next-step p{margin:10px 0 0;color:var(--iv2-soft);font-size:14px;line-height:1.6}
+    .iv2-faq{max-width:860px;margin:0 auto}
+    .iv2-faq details{padding:22px 0;border-bottom:1px solid #dfe2db}
+    .iv2-faq summary{cursor:pointer;font-family:var(--iv2-serif);font-size:25px;font-weight:600}
+    .iv2-faq p{margin:12px 0 0;color:var(--iv2-soft);line-height:1.6}
+    .iv2-footer{padding:44px 0;border-top:1px solid #dfe2db;background:#fff;color:var(--iv2-soft)}
+    .iv2-footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px}
+    @media(max-width:950px){
+      .iv2-hero-grid,.iv2-international-grid,.iv2-coach-grid{grid-template-columns:1fr}
+      .iv2-hero{padding-top:50px}
+      .iv2-result-card{left:18px}
+      .iv2-pain-grid,.iv2-method-grid,.iv2-story-grid{grid-template-columns:1fr 1fr}
+      .iv2-journey{grid-template-columns:1fr 1fr}
+      .iv2-nav-links{display:none}
     }
-    @media(max width:680px){
-      .iv2 wrap{width:min(100%   28px,1180px)}
-      .iv2 section{padding:68px 0}
-      .iv2 hero h1{font size:54px}
-      .iv2 pain grid,.iv2 method grid,.iv2 story grid,.iv2 fit grid,.iv2 form grid,.iv2 options,.iv2 journey six,.iv2 included grid{grid template columns:1fr}
-      .iv2 form field.full{grid column:auto}
-      .iv2 hero copy{font size:17px}
-      .iv2 video placeholder{min height:300px}
-      .iv2 video placeholder h3{font size:32px}
-      .iv2 international list{grid template columns:1fr}
-      .iv2 journey{grid template columns:1fr}
-      .iv2 form card{padding:24px 18px}
-      .iv2 form card h2{font size:40px}
-      .iv2 result card{position:relative;left:auto;bottom:auto;margin: 20px 16px 0}
+    @media(max-width:680px){
+      .iv2-wrap{width:min(100% - 28px,1180px)}
+      .iv2-section{padding:68px 0}
+      .iv2-hero h1{font-size:54px}
+      .iv2-pain-grid,.iv2-method-grid,.iv2-story-grid,.iv2-fit-grid,.iv2-form-grid,.iv2-options,.iv2-journey-six,.iv2-included-grid{grid-template-columns:1fr}
+      .iv2-form-field.full{grid-column:auto}
+      .iv2-hero-copy{font-size:17px}
+      .iv2-video-placeholder{min-height:300px}
+      .iv2-video-placeholder h3{font-size:32px}
+      .iv2-international-list{grid-template-columns:1fr}
+      .iv2-journey{grid-template-columns:1fr}
+      .iv2-form-card{padding:24px 18px}
+      .iv2-form-card h2{font-size:40px}
+      .iv2-result-card{position:relative;left:auto;bottom:auto;margin:-20px 16px 0}
     }
   </style>
-<!   Meta Pixel Code   >
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1097733882755104');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1097733882755104&ev=PageView&noscript=1"
-/></noscript>
-<!   End Meta Pixel Code   >
 <style>
-.iv2 clarity preview{display:flex;justify content:space between;align items:center;gap:24px;max width:900px;margin:0 auto 24px;padding:24px 28px}.iv2 clarity preview h3{margin:4px 0 0;font family:var(  iv2 serif);font size:27px;font weight:600}.iv2 clarity preview p:last child{margin:8px 0 0;color:var(  iv2 soft);font size:14px;line height:1.55}.iv2 preview price{display:grid;place items:center;flex:0 0 auto;width:78px;height:78px;border radius:50%;background:var(  iv2 green);color:#fff;font family:var(  iv2 serif);font size:24px;font weight:600}
-#enquiry .iv2 form card{padding:42px}#enquiry .interest question{padding:30px 0;border top:1px solid #e7eae4}#enquiry .interest question:first child{padding top:0;border top:0}#enquiry .interest question h2{margin:0;font family:var(  iv2 serif);font size:34px;font weight:500;line height:1.1}#enquiry .interest question .eyebrow{margin:0 0 10px;color:var(  iv2 green);font size:11px;font weight:800;letter spacing:.15em;text transform:uppercase}#enquiry .helper{margin:20px 0 10px;color:var(  iv2 soft);font size:14px}#enquiry .field grid{display:grid;grid template columns:1fr 1fr;gap:16px;margin top:20px}#enquiry .form field{margin:0}#enquiry .form field label{display:block;margin bottom:8px;font size:13px;font weight:800;color:#39443e}#enquiry .form field input,#enquiry textarea{width:100%;box sizing:border box;padding:15px 16px;border:1px solid #d9ddd7;border radius:15px;background:#fff;color:var(  iv2 ink);font:inherit;font size:16px}#enquiry .interest options{display:grid;grid template columns:1fr 1fr;gap:10px;margin top:12px}#enquiry .interest option{display:flex;align items:flex start;gap:10px;padding:15px;border:1px solid #e0e3dd;border radius:15px;cursor:pointer;color:#4d5851;font size:14px;line height:1.45;background:#fff}#enquiry .interest option:hover{border color:#b9cec0;background:#f8faf7}#enquiry .interest option input{margin top:3px;accent color:var(  iv2 green)}#interest success{max width:900px;margin:28px auto 0}#interest success .interest success card{padding:36px;border radius:30px;background:#fff;border:1px solid #dfe4dd;box shadow:0 20px 60px rgba(36,56,44,.08)}#interest success h2{font family:var(  iv2 serif);font size:44px;font weight:500}#interest success .interest step block{margin top:24px;padding:24px;border radius:20px;background:#f5f8f5;border:1px solid #e0e7df}#interest success .interest step title{font family:var(  iv2 serif);font size:28px;font weight:600}#interest success .interest action row{margin top:18px}#interest success .btn{display:inline flex;align items:center;justify content:center;min height:52px;padding:0 24px;border radius:999px;text decoration:none;font weight:800}#interest success .btn primary{background:var(  iv2 green);color:#fff}#interest success .btn secondary{background:#fff;border:1px solid #bfcfc4;color:var(  iv2 green dark)}
-@media(max width:680px){.iv2 clarity preview{align items:flex start;padding:20px}.iv2 preview price{width:62px;height:62px;font size:19px}#enquiry .iv2 form card{padding:26px 18px}#enquiry .field grid,#enquiry .interest options{grid template columns:1fr}#enquiry .interest question h2{font size:29px}}
+.iv2-clarity-preview{display:flex;justify-content:space-between;align-items:center;gap:24px;max-width:900px;margin:0 auto 24px;padding:24px 28px}
+.iv2-clarity-preview h3{margin:4px 0 0;font-family:var(--iv2-serif);font-size:27px;font-weight:600}
+.iv2-clarity-preview p:last-child{margin:8px 0 0;color:var(--iv2-soft);font-size:14px;line-height:1.55}
+.iv2-preview-price{display:grid;place-items:center;flex:0 0 auto;width:78px;height:78px;border-radius:50%;background:var(--iv2-green);color:#fff;font-family:var(--iv2-serif);font-size:24px;font-weight:600}
+#enquiry .iv2-form-card{padding:42px}
+#enquiry .interest-question{padding:30px 0;border-top:1px solid #e7eae4}
+#enquiry .interest-question:first-child{padding-top:0;border-top:0}
+#enquiry .interest-question h2{margin:0;font-family:var(--iv2-serif);font-size:34px;font-weight:500;line-height:1.1}
+#enquiry .interest-question .eyebrow{margin:0 0 10px;color:var(--iv2-green);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+#enquiry .helper{margin:20px 0 10px;color:var(--iv2-soft);font-size:14px}
+#enquiry .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+#enquiry .form-field{margin:0}
+#enquiry .form-field label{display:block;margin-bottom:8px;font-size:13px;font-weight:800;color:#39443e}
+#enquiry .form-field input,#enquiry textarea{width:100%;box-sizing:border-box;padding:15px 16px;border:1px solid #d9ddd7;border-radius:15px;background:#fff;color:var(--iv2-ink);font:inherit;font-size:16px}
+#enquiry .interest-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#enquiry .interest-option{display:flex;align-items:flex-start;gap:10px;padding:15px;border:1px solid #e0e3dd;border-radius:15px;cursor:pointer;color:#4d5851;font-size:14px;line-height:1.45;background:#fff}
+#enquiry .interest-option:hover{border-color:#b9cec0;background:#f8faf7}
+#enquiry .interest-option input{margin-top:3px;accent-color:var(--iv2-green)}
+#interest-success{max-width:900px;margin:28px auto 0}
+#interest-success .interest-success-card{padding:36px;border-radius:30px;background:#fff;border:1px solid #dfe4dd;box-shadow:0 20px 60px rgba(36,56,44,.08)}
+#interest-success h2{font-family:var(--iv2-serif);font-size:44px;font-weight:500}
+#interest-success .interest-step-block{margin-top:24px;padding:24px;border-radius:20px;background:#f5f8f5;border:1px solid #e0e7df}
+#interest-success .interest-step-title{font-family:var(--iv2-serif);font-size:28px;font-weight:600}
+#interest-success .interest-action-row{margin-top:18px}
+#interest-success .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:800}
+#interest-success .btn-primary{background:var(--iv2-green);color:#fff}
+#interest-success .btn-secondary{background:#fff;border:1px solid #bfcfc4;color:var(--iv2-green-dark)}
+@media(max-width:680px){
+ .iv2-clarity-preview{align-items:flex-start;padding:20px}
+ .iv2-preview-price{width:62px;height:62px;font-size:19px}
+ #enquiry .iv2-form-card{padding:26px 18px}
+ #enquiry .field-grid,#enquiry .interest-options{grid-template-columns:1fr}
+ #enquiry .interest-question h2{font-size:29px}
+}
 </style>
 </head>
 <body class="international v2">
@@ -320,8 +334,8 @@ src="https://www.facebook.com/tr?id=1097733882755104&ev=PageView&noscript=1"
     </div>
     <div class="iv2 journey six">
       <article class="iv2 journey six card"><span>MONTH 1</span><h3>Start Small</h3><p>Understand where you are today. Start making simple changes to your food, exercise and daily routine that feel easy to follow.</p></article>
-      <article class="iv2 journey six card"><span>MONTHS 2 3</span><h3>Find Your Rhythm</h3><p>Learn how to eat balanced meals, get stronger and build healthy habits that fit naturally into your lifestyle.</p></article>
-      <article class="iv2 journey six card"><span>MONTHS 4 5</span><h3>Stay on Track</h3><p>Weekend outings, family functions, travel or busy workdays? Learn how to enjoy them all while continuing to work towards your weight loss and health goals.</p></article>
+      <article class="iv2 journey six card"><span>MONTHS 2–3</span><h3>Find Your Rhythm</h3><p>Learn how to eat balanced meals, get stronger and build healthy habits that fit naturally into your lifestyle.</p></article>
+      <article class="iv2 journey six card"><span>MONTHS 4–5</span><h3>Stay on Track</h3><p>Weekend outings, family functions, travel or busy workdays? Learn how to enjoy them all while continuing to work towards your weight loss and health goals.</p></article>
       <article class="iv2 journey six card"><span>MONTH 6</span><h3>Make It Yours</h3><p>Feel confident making healthy choices on your own, without strict diets or constantly having to start over.</p></article>
     </div>
   </div>
@@ -351,8 +365,8 @@ src="https://www.facebook.com/tr?id=1097733882755104&ev=PageView&noscript=1"
     </div>
     <div class="iv2 journey six">
       <article class="iv2 journey six card"><span>MONTH 1</span><h3>Start Small</h3><p>Understand where you are today. Start making simple changes to your food, exercise and daily routine that feel easy to follow.</p></article>
-      <article class="iv2 journey six card"><span>MONTHS 2 3</span><h3>Find Your Rhythm</h3><p>Learn how to eat balanced meals, get stronger and build healthy habits that fit naturally into your lifestyle.</p></article>
-      <article class="iv2 journey six card"><span>MONTHS 4 5</span><h3>Stay on Track</h3><p>Weekend outings, family functions, travel or busy workdays? Learn how to enjoy them all while continuing to work towards your weight loss and health goals.</p></article>
+      <article class="iv2 journey six card"><span>MONTHS 2–3</span><h3>Find Your Rhythm</h3><p>Learn how to eat balanced meals, get stronger and build healthy habits that fit naturally into your lifestyle.</p></article>
+      <article class="iv2 journey six card"><span>MONTHS 4–5</span><h3>Stay on Track</h3><p>Weekend outings, family functions, travel or busy workdays? Learn how to enjoy them all while continuing to work towards your weight loss and health goals.</p></article>
       <article class="iv2 journey six card"><span>MONTH 6</span><h3>Make It Yours</h3><p>Feel confident making healthy choices on your own, without strict diets or constantly having to start over.</p></article>
     </div>
   </div>
@@ -393,7 +407,7 @@ src="https://www.facebook.com/tr?id=1097733882755104&ev=PageView&noscript=1"
         <span class="iv2 credential">Menopause Specialist</span>
         <span class="iv2 credential">Strength & Movement Coach</span>
       </div>
-      <p><strong>100+ women coached.</strong> The work is personal, practical and grounded in real-life ,  not perfection.</p>
+      <p><strong>100+ women coached.</strong> The work is personal, practical and grounded in real-life, not perfection.</p>
     </div>
   </div>
 </section>
@@ -436,8 +450,8 @@ src="https://www.facebook.com/tr?id=1097733882755104&ev=PageView&noscript=1"
       <p>You do not need to be perfect or highly motivated. You do need to be willing to participate honestly, practise the process and invest in long-term change.</p>
     </div>
     <div class="iv2 fit grid">
-      <div class="iv2 fit card"><h3>This may be right for you if</h3><ul><li>You have tried multiple diets or plans but struggle to sustain them.</li><li>You want individual feedback rather than general advice.</li><li>You want accountability that adapts to real-life.</li><li>You are navigating perimenopause, menopause or metabolic changes.</li><li>You want to become stronger, healthier and more confident ,  not simply lighter.</li></ul></div>
-      <div class="iv2 fit card"><h3>It may not be right if</h3><ul><li>You are looking for a crash diet or a quick 30 day transformation.</li><li>You want someone simply to hand you a meal plan.</li><li>You are not ready to participate in the coaching process.</li><li>You want perfection rather than sustainable progress.</li><li>You are looking for medical treatment rather than health coaching.</li></ul></div>
+      <div class="iv2 fit card"><h3>This may be right for you if</h3><ul><li>You have tried multiple diets or plans but struggle to sustain them.</li><li>You want individual feedback rather than general advice.</li><li>You want accountability that adapts to real-life.</li><li>You are navigating perimenopause, menopause or metabolic changes.</li><li>You want to become stronger, healthier and more confident, not simply lighter.</li></ul></div>
+      <div class="iv2 fit card"><h3>It may not be right if</h3><ul><li>You are looking for a crash diet or a quick 30-day transformation.</li><li>You want someone simply to hand you a meal plan.</li><li>You are not ready to participate in the coaching process.</li><li>You want perfection rather than sustainable progress.</li><li>You are looking for medical treatment rather than health coaching.</li></ul></div>
     </div>
   </div>
 </section>
@@ -451,7 +465,6 @@ src="https://www.facebook.com/tr?id=1097733882755104&ev=PageView&noscript=1"
       <details><summary>Is NourisHer only for women in menopause?</summary><p>No. The coaching is designed for women 40+ navigating changing energy, body composition, recovery, habits and confidence, including perimenopause and menopause.</p></details>
       <details><summary>Will I have to follow a strict diet?</summary><p>No. The approach is built around balanced, realistic eating and your own food preferences. The aim is sustainability, not restriction.</p></details>
       <details><summary>Can I still eat Indian food?</summary><p>Yes. Familiar food and cultural context are part of the approach. You do not need to replace your normal meals with a generic diet menu.</p></details>
-      <details><summary>Can this work if I live outside India?</summary><p>Yes. The international experience is designed around your actual location, schedule, food environment and time zone while keeping the coaching grounded in the NourisHer method.</p></details>
       <details><summary>What happens after I submit the enquiry?</summary><p>Sushma reviews the information you share. If NourisHer appears to be a good fit, the next step is a Clarity Call where you can understand the programme and decide whether it is right for you.</p></details>
     </div>
   </div>
