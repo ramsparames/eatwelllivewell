@@ -36,7 +36,7 @@
 .fw-toggle strong{display:block;font-size:14px}
 .fw-toggle span{display:block;margin-top:3px;color:var(--coach-muted);font-size:12px}
 .fw-toggle input{width:20px;height:20px;accent-color:var(--coach-purple)}
-.fw-actions{display:flex;gap:8px;align-items:center;margin-top:6px}
+.fw-schedule{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}.fw-schedule-box{padding:15px;border:1px solid var(--coach-border);border-radius:12px}.fw-schedule-box h3{margin:0 0 10px;font-size:14px}.fw-field{display:grid;gap:5px;margin-top:8px}.fw-field label{font-size:11px;font-weight:800;color:var(--coach-muted);text-transform:uppercase;letter-spacing:.06em}.fw-field input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--coach-border);border-radius:8px;font:inherit}@media(max-width:800px){.fw-schedule{grid-template-columns:1fr}}.fw-actions{display:flex;gap:8px;align-items:center;margin-top:6px}
 .fw-save{border:0;border-radius:10px;background:var(--coach-purple);color:#fff;padding:11px 16px;font-weight:850;cursor:pointer}
 .fw-note{font-size:12px;color:var(--coach-muted)}
 .fw-history{display:grid;gap:7px;margin-top:12px}
@@ -106,6 +106,22 @@
               <span><strong>Reflection</strong><span>Show the weekly reflection/check-in.</span></span>
               <input type="checkbox" name="reflection_enabled" {% if selected_week.reflection_enabled %}checked{% endif %}>
             </label>
+            <div class="fw-schedule">
+              <section class="fw-schedule-box">
+                <h3>Group coaching session</h3>
+                <div class="fw-field"><label>Session name</label><input name="group_session_title" value="{{ selected_week.group_session_title or '' }}" placeholder="Weekly group coaching"></div>
+                <div class="fw-field"><label>Date</label><input type="date" name="group_session_date" value="{{ selected_week.group_session_date.strftime('%Y-%m-%d') if selected_week.group_session_date else '' }}"></div>
+                <div class="fw-field"><label>Time · IST</label><input type="time" name="group_session_time" value="{{ selected_week.group_session_time.strftime('%H:%M') if selected_week.group_session_time else '' }}"></div>
+                <div class="fw-field"><label>Meeting link</label><input name="group_session_url" value="{{ selected_week.group_session_url or '' }}" placeholder="https://zoom.us/..."></div>
+              </section>
+              <section class="fw-schedule-box">
+                <h3>Strength session</h3>
+                <div class="fw-field"><label>Session name</label><input name="strength_session_title" value="{{ selected_week.strength_session_title or '' }}" placeholder="Weekly strength session"></div>
+                <div class="fw-field"><label>Date</label><input type="date" name="strength_session_date" value="{{ selected_week.strength_session_date.strftime('%Y-%m-%d') if selected_week.strength_session_date else '' }}"></div>
+                <div class="fw-field"><label>Time · IST</label><input type="time" name="strength_session_time" value="{{ selected_week.strength_session_time.strftime('%H:%M') if selected_week.strength_session_time else '' }}"></div>
+                <div class="fw-field"><label>Meeting/video link</label><input name="strength_session_url" value="{{ selected_week.strength_session_url or '' }}" placeholder="https://..."></div>
+              </section>
+            </div>
             <label class="fw-toggle">
               <span><strong>Publish week</strong><span>Members can see the enabled items once this is published.</span></span>
               <input type="checkbox" name="published" {% if selected_week.published %}checked{% endif %}>
