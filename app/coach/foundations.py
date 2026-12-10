@@ -43,7 +43,7 @@ def foundations_cohort(request: Request):
         if member.get("client_id"):
             portal = ensure_portal_access(member["client_id"])
             if portal:
-                member["portal_url"] = f"/client/{portal['access_token']}"
+                member["portal_url"] = f"/foundations/member/{portal['access_token']}"
 
     return templates.TemplateResponse(
         "coach/foundations_cohort.html",
