@@ -42,7 +42,7 @@
 .fw-history{display:grid;gap:7px;margin-top:12px}
 .fw-history a{padding:12px;border:1px solid var(--coach-border);border-radius:10px;text-decoration:none;color:var(--coach-text)}
 @media(max-width:800px){.fw-layout{grid-template-columns:1fr}.fw-summary,.fw-features{grid-template-columns:1fr}.fw-weeks{order:2}}
-</style>
+.fw-reflections-card{margin-top:16px}.fw-reflection{border-top:1px solid #e8ebe8;padding:16px 0}.fw-reflection-head{display:flex;justify-content:space-between;gap:10px}.fw-reflection-head span{font-size:11px;color:#747c76}.fw-reflection p{line-height:1.55;font-size:13px}.fw-reflection textarea{width:100%;box-sizing:border-box;border:1px solid #dfe4df;border-radius:8px;padding:10px;font:inherit}.fw-reflection button{margin-top:7px;border:0;border-radius:8px;padding:9px 13px;background:#496d50;color:#fff;font-weight:800}</style>
 
 <div class="fw">
   <section class="fw-hero">
@@ -173,6 +173,27 @@
               <a class="fw-back" href="/dashboard/foundations/workspace?tab=current&week={{ selected_week.week_number - 1 }}">Previous week</a>
             {% endif %}
           </div>
+        {% endif %}
+        {% if tab == 'current' and selected_week %}
+          <section class="fw-card fw-reflections-card">
+            <div class="fw-section-label">Member reflections</div>
+            <h2>Week {{ selected_week.week_number }} reflections</h2>
+            <p class="fw-note">Read what members shared and respond when useful.</p>
+            {% for reflection in reflections %}
+              <div class="fw-reflection">
+                <div class="fw-reflection-head"><strong>{{ reflection.member_name }}</strong><span>{{ reflection.updated_at.strftime("%d %b %Y · %H:%M") }} IST</span></div>
+                <p>{{ reflection.reflection }}</p>
+                <form method="post" action="/dashboard/foundations/workspace/reflection-comment">
+                  <input type="hidden" name="reflection_id" value="{{ reflection.id }}">
+                  <input type="hidden" name="week" value="{{ selected_week.week_number }}">
+                  <textarea name="coach_comment" rows="2" placeholder="Add a private response...">{{ reflection.coach_comment or '' }}</textarea>
+                  <button type="submit">Save response</button>
+                </form>
+              </div>
+            {% else %}
+              <p class="fw-note">No reflections submitted yet.</p>
+            {% endfor %}
+          </section>
         {% endif %}
       {% else %}
         <div class="fw-empty">No Foundations weeks are available yet.</div>
