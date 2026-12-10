@@ -609,6 +609,26 @@ def create_database() -> None:
             ):
                 cursor.execute(statement)
 
+            for statement in (
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS client_id BIGINT",
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS week_number INTEGER",
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS client_id BIGINT",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS sender_type TEXT NOT NULL DEFAULT 'member'",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS client_id BIGINT",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS week_number INTEGER",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS curriculum_id BIGINT",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS completed BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+            ):
+                cursor.execute(statement)
+
             cursor.execute(
                 """
                 CREATE TABLE IF NOT EXISTS foundations_reflections (
