@@ -530,6 +530,35 @@ def create_database() -> None:
 
             cursor.execute(
                 """
+                UPDATE foundations_weeks
+                SET title = CASE week_number
+                    WHEN 1 THEN 'Where am I now?'
+                    WHEN 2 THEN 'Protein + movement'
+                    WHEN 3 THEN 'Build the plate'
+                    WHEN 4 THEN 'Understand your eating patterns'
+                    WHEN 5 THEN 'Stop reacting, start planning'
+                    WHEN 6 THEN 'Stop starting over'
+                    WHEN 7 THEN 'Healthy eating in real life'
+                    WHEN 8 THEN 'Midpoint reset'
+                    WHEN 9 THEN 'Busy weeks'
+                    WHEN 10 THEN 'Sleep + recovery'
+                    WHEN 11 THEN 'Stress + emotional eating'
+                    WHEN 12 THEN 'The changing body after 40'
+                    WHEN 13 THEN 'Build your NourisHer system'
+                    WHEN 14 THEN 'Reset, don''t restart'
+                    WHEN 15 THEN 'Independence'
+                    WHEN 16 THEN 'Graduation'
+                    ELSE title
+                END
+                WHERE cohort_id = (
+                    SELECT id FROM foundations_cohorts
+                    WHERE name = 'NourisHer Foundations — January 2027'
+                )
+                """
+            )
+
+            cursor.execute(
+                """
                 CREATE TABLE IF NOT EXISTS foundations_curriculum (
                     id BIGSERIAL PRIMARY KEY,
                     cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
