@@ -530,6 +530,93 @@ def create_database() -> None:
 
             cursor.execute(
                 """
+                CREATE TABLE IF NOT EXISTS foundations_curriculum (
+                    id BIGSERIAL PRIMARY KEY,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    section TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    body TEXT NOT NULL DEFAULT '',
+                    sort_order INTEGER NOT NULL DEFAULT 0,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (cohort_id, week_number, section, title)
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                INSERT INTO foundations_curriculum
+                    (cohort_id, week_number, section, title, body, sort_order)
+                SELECT
+                    c.id, v.week_number, v.section, v.title, v.body, v.sort_order
+                FROM foundations_cohorts c
+                CROSS JOIN (
+                    VALUES
+                    (1,'group','What changes after 40?','Why what worked in your 20s and 30s may not work now\nNourishment vs dieting\nMovement vs exercise\nStrength vs simply burning calories\nWhy consistency matters more than intensity\nIntroduction to the NourisHer method',10),
+                    (1,'strength','Strength Foundations 1','Squat\nHinge\nPush\nPull\nCore',20),
+                    (1,'coaching','Baseline + goals','Understand:\nCurrent eating\nMovement\nStrength\nSleep\nStress\nGoals\nLifestyle\nBarriers',30),
+                    (1,'action','Action 1','Build a protein-rich breakfast',40),
+                    (1,'action','Action 2','Establish an individual movement baseline',50),
+
+                    (2,'group','Why protein + movement matter','Why protein matters after 40\nIndian protein sources\nVegetarian and non-vegetarian options\nWhy muscle matters\nWhy movement isn''t just about weight loss',10),
+                    (2,'strength','Strength Foundations','Continue Strength Foundations.',20),
+                    (2,'coaching','Review Actions 1 and 2','What made these easier or harder to do?',30),
+
+                    (3,'group','Build the plate','Protein\nVegetables\nCarbohydrates\nFats\nPortions\nRice and roti\nBuilding meals rather than following a diet chart',10),
+                    (3,'strength','Strength Foundations 2','Strength Foundations 2.',20),
+                    (3,'action','Action 3','Protein + vegetables at one main meal',30),
+                    (3,'action','Action 4','Two strength sessions per week',40),
+
+                    (4,'group','Understand your eating patterns','Hunger\nFullness\nMeal timing\nSnacking\nCravings\nAfternoon/evening eating\nEmotional vs physical hunger',10),
+                    (4,'coaching','Review the first four actions','What''s actually getting in your way?',20),
+                    (4,'milestone','End of BUILD','I understand what a healthy day looks like for me.',30),
+
+                    (5,'group','Stop reacting, start planning','The snack problem.\nInstead of: "Don''t snack."\nTeach: "What should I do when I''m genuinely hungry at 4pm?"',10),
+                    (5,'action','Action 5','Create a personal snack strategy',20),
+                    (5,'action','Action 6','10–15 minute weekly planning ritual',30),
+                    (5,'coaching','Identify the actual snack trigger','Hunger?\nBoredom?\nStress?\nHabit?\nLack of planning?',40),
+
+                    (6,'group','Stop starting over','All-or-nothing thinking\nPerfectionism\nGuilt\n"I''ve ruined the day"\n"I''ll start Monday"\nMinimum viable action\nProgress over perfection',10),
+                    (6,'strength','Progressive strength session','Progressive strength session.',20),
+                    (6,'coaching','Identify the all-or-nothing pattern','Identify each woman''s specific all-or-nothing pattern.',30),
+
+                    (7,'group','Healthy eating in real life','Restaurants\nWeddings\nBirthdays\nFamily meals\nTravel\nFestivals\nEating with children\nSocial occasions',10),
+                    (7,'action','Action 7','One personalised real-life eating strategy.\nExample: "I will choose my protein first when eating out."\nExample: "I will enjoy wedding food without turning the entire day into a free-for-all."',20),
+
+                    (8,'group','Midpoint reset','What''s working?\nWhat''s easier?\nWhat isn''t working?\nWhich habits are becoming automatic?\nWhat needs changing?',10),
+                    (8,'action','Action 8','Weekly reflection\nWhat worked?\nWhat didn''t?\nWhat will I do differently next week?',20),
+                    (8,'milestone','Your 8 NourisHer actions','Each woman now has her 8 NOURISHER ACTIONS. And we stop adding new habits.',30),
+
+                    (9,'group','Busy weeks','IDEAL → NORMAL → MINIMUM\nStrength: Ideal = 3 sessions\nNormal = 2 sessions\nMinimum = 10 minutes\nYour habits need to survive your life.',10),
+
+                    (10,'group','Sleep + recovery','Basic education around:\nSleep routine\nRecovery\nEnergy\nWhy poor sleep can affect food choices\nCreating a realistic wind-down routine',10),
+
+                    (11,'group','Stress + emotional eating','TRIGGER → BEHAVIOUR → RESPONSE\nPause\nBreathe\nWalk\nChange environment\nJournal\nDelay the decision\nReach out',10),
+                    (11,'coaching','Foundations focus','Awareness + one practical strategy.',20),
+
+                    (12,'group','The changing body after 40','Perimenopause\nMenopause\nMuscle\nBone health\nBody composition\nEnergy\nAppetite\nSleep\nStrength\n"Your body has changed. Your strategy may need to change too."\nNot: "Everything is because of hormones."',10),
+
+                    (13,'group','Build your NourisHer system','MY 8 HABITS\nAutomatic?\nInconsistent?\nMost important?\nMost difficult?',10),
+                    (13,'coaching','Personal non-negotiables','Turn these into her personal non-negotiables.',20),
+
+                    (14,'group','Reset, don''t restart','Travel\nWeddings\nIllness\nHolidays\nBusy work periods\nMissed workouts\nWeight fluctuations\nReturn to your habits without punishment.',10),
+
+                    (15,'group','Independence','If Sushma wasn''t checking on me next week, would I know what to do?\nBuild her meals?\nManage protein?\nPlan movement?\nStrength train?\nHandle eating out?\nRecover from a difficult week?\nNotice when she''s slipping?\nReset?',10),
+                    (15,'milestone','The programme has worked','If yes: The programme has worked.',20),
+
+                    (16,'group','Graduation — Your NourisHer Personal Playbook','My 8 non-negotiables\nMy go-to meals\nMy protein sources\nMy movement routine\nMy strength routine\nMy busy-week strategy\nMy travel strategy\nMy reset plan\nMy warning signs\nMy next 90-day plan',10),
+                    (16,'milestone','Leave with your own system','She doesn''t simply finish the programme. She leaves with her own system.',20)
+                ) AS v(week_number, section, title, body, sort_order)
+                WHERE c.name = 'NourisHer Foundations — January 2027'
+                ON CONFLICT (cohort_id, week_number, section, title) DO UPDATE SET
+                    body = EXCLUDED.body,
+                    sort_order = EXCLUDED.sort_order
+                """
+            )
+
+            cursor.execute(
+                """
                 CREATE TABLE IF NOT EXISTS client_weekly_checkins (
                     id SERIAL PRIMARY KEY,
             
@@ -1478,7 +1565,37 @@ def update_foundations_week(
             return cursor.rowcount == 1
 
 
-def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] | None:
+
+
+def get_foundations_curriculum(
+    cohort_id: int,
+    week_number: int,
+) -> dict[str, list[dict[str, Any]]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM foundations_curriculum
+                WHERE cohort_id = %s
+                  AND week_number <= %s
+                ORDER BY week_number ASC, sort_order ASC, id ASC
+                """,
+                (cohort_id, week_number),
+            )
+            rows = cursor.fetchall()
+
+    current = {"group": [], "strength": [], "coaching": [], "action": [], "milestone": []}
+    active_actions = []
+    for row in rows:
+        if row["week_number"] == week_number:
+            current.setdefault(row["section"], []).append(row)
+        if row["section"] == "action":
+            active_actions.append(row)
+
+    current["active_actions"] = active_actions
+    return current
+\ndef get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] | None:
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
