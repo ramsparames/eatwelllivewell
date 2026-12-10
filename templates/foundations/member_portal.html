@@ -112,10 +112,28 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
 
         <div class="fm-grid">
           {% if week.actions_enabled and week.published %}
-            <div class="fm-item"><strong>Actions</strong><span>Your actions for this week will appear here.</span></div>
+            <div class="fm-item">
+              <strong>Actions</strong>
+              {% if curriculum.active_actions %}
+                {% for item in curriculum.active_actions %}
+                  <span><b>{{ item.title }}:</b> {{ item.body.split('\n')[0] }}</span>
+                {% endfor %}
+              {% else %}
+                <span>No actions have been added yet.</span>
+              {% endif %}
+            </div>
           {% endif %}
           {% if week.content_enabled and week.published %}
-            <div class="fm-item"><strong>Content</strong><span>Your Foundations content for this week.</span></div>
+            <div class="fm-item">
+              <strong>{{ curriculum.group[0].title if curriculum.group else 'This week''s content' }}</strong>
+              {% if curriculum.group %}
+                {% for line in curriculum.group[0].body.split('\n') %}
+                  <span>{{ line }}</span>
+                {% endfor %}
+              {% else %}
+                <span>Your Foundations content for this week.</span>
+              {% endif %}
+            </div>
           {% endif %}
           {% if week.group_session_enabled and week.published %}
             <div class="fm-item">
@@ -127,6 +145,30 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
             <div class="fm-item">
               <strong>{{ week.strength_session_title or 'Strength session' }}</strong>
               <span>{{ week.strength_session_date.strftime("%d %b %Y") if week.strength_session_date else 'Date to be confirmed' }} · {{ week.strength_session_time.strftime("%H:%M") if week.strength_session_time else 'Time to be confirmed' }} {{ tz_label }}</span>
+            </div>
+          {% endif %}
+          {% if curriculum.strength and week.published %}
+            <div class="fm-item">
+              <strong>Strength</strong>
+              {% for item in curriculum.strength %}
+                <span><b>{{ item.title }}</b>{% if item.body %} — {{ item.body }}{% endif %}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if curriculum.coaching and week.published %}
+            <div class="fm-item">
+              <strong>Coaching focus</strong>
+              {% for item in curriculum.coaching %}
+                <span><b>{{ item.title }}</b>{% if item.body %}<br>{{ item.body|replace('\n',' · ') }}{% endif %}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if curriculum.milestone and week.published %}
+            <div class="fm-item">
+              <strong>Milestone</strong>
+              {% for item in curriculum.milestone %}
+                <span><b>{{ item.title }}</b>{% if item.body %} — {{ item.body|replace('\n',' · ') }}{% endif %}</span>
+              {% endfor %}
             </div>
           {% endif %}
           {% if week.reflection_enabled and week.published %}
