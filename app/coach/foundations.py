@@ -92,6 +92,14 @@ def foundations_manage_week(
     community_enabled: bool = Form(False),
     reflection_enabled: bool = Form(False),
     published: bool = Form(False),
+    group_session_title: str = Form(""),
+    group_session_date: str = Form(""),
+    group_session_time: str = Form(""),
+    group_session_url: str = Form(""),
+    strength_session_title: str = Form(""),
+    strength_session_date: str = Form(""),
+    strength_session_time: str = Form(""),
+    strength_session_url: str = Form(""),
 ):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
@@ -108,6 +116,14 @@ def foundations_manage_week(
             community_enabled,
             reflection_enabled,
             published,
+            group_session_title,
+            group_session_date,
+            group_session_time,
+            group_session_url,
+            strength_session_title,
+            strength_session_date,
+            strength_session_time,
+            strength_session_url,
         )
     return RedirectResponse(
         f"/dashboard/foundations/workspace?tab=manage&week={week}",
