@@ -22,12 +22,7 @@
   if (savedLead.email && emailField) emailField.value = savedLead.email;
 
   const goalBoxes = [...form.querySelectorAll('input[name="goals"]')];
-  goalBoxes.forEach((box) => box.addEventListener("change", () => {
-    if (goalBoxes.filter((item) => item.checked).length > 2) {
-      box.checked = false;
-      alert("Please choose up to two priorities.");
-    }
-  }));
+
 
   function setPaymentAmount(amountRupees) {
     const payButton = document.getElementById("pay-button");
@@ -149,7 +144,7 @@
       country: "India",
       age_range: form.querySelector('[name="age_range"]:checked')?.value || "",
       occupation: form.querySelector('[name="occupation"]:checked')?.value || "",
-      goals: goalBoxes.filter((item) => item.checked).map((item) => item.value),
+      goals: form.querySelector('[name="goals"]:checked') ? [form.querySelector('[name="goals"]:checked').value] : [],
       frustration: form.querySelector('[name="frustration"]:checked')?.value || "",
       readiness: form.querySelector('[name="readiness"]:checked')?.value || "",
       timeline: form.querySelector('[name="timeline"]:checked')?.value || "",
