@@ -10,6 +10,8 @@ from app.database import (
     get_foundations_weeks,
     get_foundations_week,
     update_foundations_week,
+    get_foundations_reflections_for_week,
+    set_foundations_reflection_comment,
 )
 
 router = APIRouter()
@@ -74,6 +76,7 @@ def foundations_workspace(request: Request, tab: str = "current", week: int = 1)
     weeks = get_foundations_weeks(cohort["id"])
     week = max(1, min(16, week))
     selected = get_foundations_week(cohort["id"], week)
+    reflections = get_foundations_reflections_for_week(cohort["id"], week)
 
     return templates.TemplateResponse(
         "coach/foundations_workspace.html",
@@ -84,6 +87,7 @@ def foundations_workspace(request: Request, tab: str = "current", week: int = 1)
             "weeks": weeks,
             "selected_week": selected,
             "tab": tab if tab in {"current", "history", "manage"} else "current",
+            "reflections": reflections,
         },
     )
 
@@ -136,3 +140,11 @@ def foundations_manage_week(
         f"/dashboard/foundations/workspace?tab=manage&week={week}",
         status_code=303,
     )
+
+
+@router.post("/dashboard/foundations/workspace/reflection-comment")
+def foundations_reflection_comment(request: Request, reflection_id: int = Form(...), week: int = Form(...), coach_comment: str = Form(...)):
+    if not coach_is_logged_in(request):
+        return RedirectResponse("/coach/login", status_code=303)
+    set_foundations_reflection_comment(reflection_id, coach_comment)
+    return RedirectResponse(f"/dashboard/foundations/workspace?tab=current&week={week}", status_code=303)
