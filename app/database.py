@@ -1408,7 +1408,7 @@ def update_foundations_week(
             return cursor.rowcount == 1
 
 
-def def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
+def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
