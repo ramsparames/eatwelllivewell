@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
+from app.client.client_portal_service import ensure_portal_access
 from app.database import (
     get_foundations_cohort,
     get_foundations_cohort_members,
@@ -37,6 +38,12 @@ def foundations_cohort(request: Request):
         if cohort
         else []
     )
+    for member in members:
+        member["portal_url"] = None
+        if member.get("client_id"):
+            portal = ensure_portal_access(member["client_id"])
+            if portal:
+                member["portal_url"] = f"/client/{portal['access_token']}"
 
     return templates.TemplateResponse(
         "coach/foundations_cohort.html",
