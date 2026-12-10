@@ -1,0 +1,84 @@
+{% extends "foundations/base.html" %}
+{% block title %}NourisHer Foundations{% endblock %}
+{% block content %}
+<style>
+.fm{max-width:1120px;margin:0 auto;padding:24px 18px;display:grid;gap:18px}
+.fm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.fm-kicker{font-size:12px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#6b8f71}
+.fm h1{margin:4px 0 0;font-size:30px;letter-spacing:-.04em}
+.fm-sub{margin:5px 0 0;color:#68706a;font-size:14px}
+.fm-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.fm-tabs a{padding:10px 14px;border:1px solid #e4e8e4;border-radius:10px;text-decoration:none;color:#263028;background:#fff;font-weight:800;font-size:13px}
+.fm-tabs a.active{background:#e8f3e9;border-color:#b9d5bd;color:#3f6848}
+.fm-card{background:#fff;border:1px solid #e4e8e4;border-radius:16px;padding:20px}
+.fm-week{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b8f71;font-weight:850}
+.fm-card h2{margin:5px 0;font-size:24px}
+.fm-date{color:#68706a;font-size:13px;margin:0 0 18px}
+.fm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fm-item{padding:16px;border:1px solid #e4e8e4;border-radius:12px}
+.fm-item strong{display:block;font-size:14px}
+.fm-item span{display:block;margin-top:5px;color:#68706a;font-size:12px}
+.fm-weeks{display:grid;gap:7px}
+.fm-weeklink{display:flex;justify-content:space-between;padding:12px;border:1px solid #e4e8e4;border-radius:10px;text-decoration:none;color:#263028}
+.fm-muted{color:#68706a;font-size:13px}
+@media(max-width:700px){.fm-head{display:block}.fm-grid{grid-template-columns:1fr}}
+</style>
+<div class="fm">
+  <header class="fm-head">
+    <div>
+      <div class="fm-kicker">NourisHer Foundations</div>
+      <h1>Welcome, {{ member.name }}</h1>
+      <p class="fm-sub">Your Foundations member space · All session times are {{ tz_label }}.</p>
+    </div>
+    <nav class="fm-tabs">
+      <a class="{{ 'active' if tab == 'this-week' else '' }}" href="?tab=this-week">This week</a>
+      <a class="{{ 'active' if tab == 'community' else '' }}" href="?tab=community">Community</a>
+      <a class="{{ 'active' if tab == 'private' else '' }}" href="?tab=private">Private chat</a>
+      <a class="{{ 'active' if tab == 'history' else '' }}" href="?tab=history">History</a>
+    </nav>
+  </header>
+
+  {% if tab == 'history' %}
+    <section class="fm-card">
+      <div class="fm-week">Your Foundations journey</div>
+      <h2>History</h2>
+      <p class="fm-muted">Choose a week to review what was available during that week.</p>
+      <div class="fm-weeks">
+        {% for week in weeks %}
+          <a class="fm-weeklink" href="?tab=week&week={{ week.week_number }}">
+            <span><strong>Week {{ week.week_number }} · {{ week.title }}</strong><br><small>{{ week.start_date.strftime("%d %b") }} – {{ week.end_date.strftime("%d %b %Y") }}</small></span>
+            <span>{{ 'Available' if week.published else 'Not yet available' }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% elif tab == 'community' %}
+    <section class="fm-card"><div class="fm-week">Community</div><h2>Share with your cohort</h2><p class="fm-muted">This is your shared space for wins, questions and encouragement. Community posting will be connected here next.</p></section>
+  {% elif tab == 'private' %}
+    <section class="fm-card"><div class="fm-week">Private chat</div><h2>Your conversation with Sushma</h2><p class="fm-muted">Your private conversation with Sushma will live here. It is visible only to you and Sushma.</p></section>
+  {% else %}
+    {% set week = current_week %}
+    {% if tab == 'week' %}
+      {% set requested = request.query_params.get('week') %}
+      {% for item in weeks %}{% if item.week_number|string == requested %}{% set week = item %}{% endif %}{% endfor %}
+    {% endif %}
+    {% if week %}
+      <section class="fm-card">
+        <div class="fm-week">Week {{ week.week_number }} · {{ week.phase }}</div>
+        <h2>{{ week.title }}</h2>
+        <p class="fm-date">{{ week.start_date.strftime("%A, %d %B %Y") }} – {{ week.end_date.strftime("%A, %d %B %Y") }}</p>
+        <div class="fm-grid">
+          {% if week.actions_enabled and week.published %}<div class="fm-item"><strong>Actions</strong><span>Your actions for this week will appear here.</span></div>{% endif %}
+          {% if week.content_enabled and week.published %}<div class="fm-item"><strong>Content</strong><span>Your Foundations content for this week.</span></div>{% endif %}
+          {% if week.group_session_enabled and week.published %}<div class="fm-item"><strong>{{ week.group_session_title or 'Group coaching session' }}</strong><span>{{ week.group_session_date.strftime("%d %b %Y") if week.group_session_date else 'Date to be confirmed' }} · {{ week.group_session_time.strftime("%H:%M") if week.group_session_time else 'Time to be confirmed' }} {{ tz_label }}</span></div>{% endif %}
+          {% if week.strength_session_enabled and week.published %}<div class="fm-item"><strong>{{ week.strength_session_title or 'Strength session' }}</strong><span>{{ week.strength_session_date.strftime("%d %b %Y") if week.strength_session_date else 'Date to be confirmed' }} · {{ week.strength_session_time.strftime("%H:%M") if week.strength_session_time else 'Time to be confirmed' }} {{ tz_label }}</span></div>{% endif %}
+          {% if week.reflection_enabled and week.published %}<div class="fm-item"><strong>Weekly reflection</strong><span>Take a moment to reflect on your week.</span></div>{% endif %}
+        </div>
+        {% if not week.published %}<p class="fm-muted">This week hasn't been published yet.</p>{% endif %}
+      </section>
+    {% else %}
+      <section class="fm-card"><h2>Welcome to Foundations</h2><p class="fm-muted">Your first week will appear here when Sushma publishes it.</p></section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
