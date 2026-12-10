@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Next Step | NourisHer Transformation</title>
+<link rel="stylesheet" href="/static/styles.css?v=international-v2">
+<style>
+.next-wrap{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:72px 0 88px}
+.next-card{background:#fff;border:1px solid #e5e9e5;border-radius:30px;padding:64px 70px;box-shadow:0 18px 50px rgba(38,52,43,.07);text-align:center}
+.next-eyebrow{color:#287c67;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin:0 0 16px}
+.next-card h1{font-family:var(--serif);font-size:clamp(42px,6vw,68px);line-height:1.05;letter-spacing:-.025em;margin:0 0 18px;color:var(--ink)}
+.next-intro{max-width:700px;margin:0 auto 38px;color:var(--ink-soft);font-size:19px;line-height:1.65}
+.next-step,.next-booking{max-width:760px;margin:0 auto;padding:38px 42px;border-radius:24px}
+.next-step{background:#f4f7f4;border:1px solid #e1e8e2}
+.next-booking{margin-top:24px;background:#fff;border:1px solid #e1e8e2}
+.next-step-label{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6b756f;margin-bottom:9px}
+.next-step h2{font-family:var(--serif);font-size:36px;line-height:1.1;margin:0 0 15px;color:var(--ink)}
+.next-step p,.next-booking p{max-width:650px;margin:0 auto 14px;color:var(--ink-soft);font-size:17px;line-height:1.6}
+.next-price{font-size:28px;font-weight:800;color:#287c67;margin:22px 0}
+.next-button{display:inline-flex;align-items:center;justify-content:center;padding:15px 30px;border-radius:999px;background:#287c67;color:#fff;text-decoration:none;font-weight:800;font-size:16px;min-width:180px}
+.next-note,.next-helper{font-size:14px!important;color:#78817c!important}
+.next-status{margin-top:22px;padding:13px 18px;border-radius:14px;background:#eef5f0;color:#287c67;font-weight:700}
+.hidden{display:none!important}
+@media(max-width:700px){.next-wrap{padding:40px 0 60px}.next-card{padding:42px 20px}.next-step,.next-booking{padding:30px 20px}.next-card h1{font-size:44px}.next-step h2{font-size:31px}}
+</style>
+</head>
+<body class="journey-page">
+<header class="site-header" data-header><div class="site-header-inner">
+<a class="wordmark" href="/" aria-label="Eat Well Live Well home"><span>Eat</span><span class="script">well</span><span>Live</span><span class="script">well</span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle><span class="sr-only">Open navigation</span><span></span><span></span><span></span></button>
+<nav class="site-nav" id="site-nav" aria-label="Primary" data-nav><a href="/#familiar">Is this you?</a><a href="/#how">How it works</a><a href="/#pillars">Pillars</a><a href="/#programmes">Programmes</a><a href="/#stories">Stories</a><a href="/#bio">About</a></nav>
+<a class="btn btn-primary header-cta" href="/assessment">Take the Assessment</a>
+</div></header>
+<main id="main" class="journey-shell"><div class="next-wrap"><section class="next-card">
+<p class="next-eyebrow">NEXT STEP</p>
+<h1>Thank you, <span id="next-name">there</span>.</h1>
+<p class="next-intro">Sushma has received your details. The next step is a focused Clarity Call to understand where you are and whether NourisHer is right for you.</p>
+<div class="next-step">
+<div class="next-step-label">Step 1</div><h2>Secure your Clarity Call</h2>
+<p>Make a ₹499 commitment to confirm that you would like to have this conversation with Sushma.</p>
+<div class="next-price" id="next-price">₹499</div>
+<a class="next-button" id="pay-button" href="#" target="_blank" rel="noopener">Pay ₹499</a>
+<p class="next-note">If you join NourisHer Transformation, the ₹499 will be adjusted against your programme fee. It is not an additional programme charge.</p>
+<p class="next-helper" id="payment-helper">Complete the payment in the new tab. This page will automatically confirm your payment.</p>
+<div class="next-status hidden" id="payment-status">Payment received ✓</div>
+</div>
+<div class="next-booking hidden" id="booking-step">
+<div class="next-step-label">Step 2</div><h2>Book your Clarity Call</h2>
+<p>Your payment has been received. You can now choose a convenient time to speak with Sushma.</p>
+<a class="next-button" href="https://share.synamate.com/widget/booking/IBwI80BhwMVqhD9qvMXF" id="booking-button" target="_blank" rel="noopener">Book my Clarity Call</a>
+<p class="next-helper" id="booking-helper">Once your booking is confirmed, this page will update automatically.</p>
+<div class="next-status hidden" id="booking-status">Clarity Call booked ✓</div>
+</div>
+</section></div></main>
+<footer class="footer"><div class="wrap"><div class="footer-bottom"><span>© 2026 Eat Well Live Well · Coaching by Sushma</span><span>Made with care · Bengaluru, India</span></div></div></footer>
+<script src="/static/script.js"></script>
+<script>
+(() => {
+const id=sessionStorage.getItem("transformation_interest_id"), name=sessionStorage.getItem("transformation_interest_name")||"there", url=sessionStorage.getItem("transformation_interest_payment_url"), amount=Number(sessionStorage.getItem("transformation_interest_amount"))||499;
+document.getElementById("next-name").textContent=name;
+document.getElementById("next-price").textContent="₹"+amount;
+const pay=document.getElementById("pay-button"); pay.textContent="Pay ₹"+amount; pay.href=url||"#";
+const status=document.getElementById("payment-status"), booking=document.getElementById("booking-step"), bookingBtn=document.getElementById("booking-button");
+if(!id||!url){document.getElementById("payment-helper").textContent="We could not restore your enquiry details. Please return to the enquiry page and submit again.";pay.classList.add("hidden");return;}
+let polling=false;
+async function checkPayment(){try{const r=await fetch("/transformation-interest/payment-status?interest_id="+encodeURIComponent(id),{cache:"no-store"});if(r.ok){const d=await r.json();if(d.paid){status.classList.remove("hidden");booking.classList.remove("hidden");document.getElementById("payment-helper").textContent="Payment received. You can now book your Clarity Call.";return true;}}}catch(_){}return false;}
+async function poll(){if(polling)return;polling=true;for(let i=0;i<200;i++){if(await checkPayment()){polling=false;return;}await new Promise(r=>setTimeout(r,3000));}polling=false;}
+pay.addEventListener("click",()=>{document.getElementById("payment-helper").textContent="Confirming your payment…";poll();});
+async function bookingCheck(){try{const r=await fetch("/transformation-interest/booking-status?interest_id="+encodeURIComponent(id),{cache:"no-store"});if(r.ok){const d=await r.json();if(d.booked||d.qualified){document.getElementById("booking-status").classList.remove("hidden");document.getElementById("booking-helper").textContent="You are all set. Sushma has your details and your booking.";}}}catch(_){}}
+bookingBtn.addEventListener("click",()=>setTimeout(bookingCheck,1000));
+window.addEventListener("focus",()=>{checkPayment();bookingCheck();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkPayment();bookingCheck();}});
+})();
+</script>
+</body></html>
