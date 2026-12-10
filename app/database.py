@@ -354,6 +354,7 @@ def create_database() -> None:
                     id BIGSERIAL PRIMARY KEY,
                     cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
                     week_number INTEGER NOT NULL,
+                    phase TEXT NOT NULL,
                     title TEXT NOT NULL,
                     start_date DATE NOT NULL,
                     end_date DATE NOT NULL,
@@ -392,6 +393,7 @@ def create_database() -> None:
                 """
             )
             for statement in (
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS phase TEXT",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS title TEXT",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS start_date DATE",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS end_date DATE",
@@ -448,35 +450,50 @@ def create_database() -> None:
 
             cursor.execute(
                 """
+                UPDATE foundations_weeks
+                SET phase = CASE
+                    WHEN week_number BETWEEN 1 AND 4 THEN 'Build'
+                    WHEN week_number BETWEEN 5 AND 8 THEN 'Practise'
+                    WHEN week_number BETWEEN 9 AND 12 THEN 'Adapt'
+                    WHEN week_number BETWEEN 13 AND 16 THEN 'Own'
+                    ELSE 'Build'
+                END
+                WHERE phase IS NULL
+                """
+            )
+
+            cursor.execute(
+                """
                 INSERT INTO foundations_weeks (
-                    cohort_id, week_number, title, start_date, end_date
+                    cohort_id, week_number, phase, title, start_date, end_date
                 )
                 SELECT
                     c.id,
                     v.week_number,
+                    v.phase,
                     v.title,
                     c.start_date + ((v.week_number - 1) * INTERVAL '7 days')::interval,
                     c.start_date + ((v.week_number * 7 - 1) * INTERVAL '1 day')::interval
                 FROM foundations_cohorts c
                 CROSS JOIN (
                     VALUES
-                        (1, 'Start here'),
-                        (2, 'Build the basics'),
-                        (3, 'Add the next layer'),
-                        (4, 'Make it practical'),
-                        (5, 'Keep showing up'),
-                        (6, 'Repeat before adding'),
-                        (7, 'Build the full set'),
-                        (8, 'Your eight actions'),
-                        (9, 'Busy weeks'),
-                        (10, 'Eating out and social life'),
-                        (11, 'Travel and changing routines'),
-                        (12, 'Stress and poor sleep'),
-                        (13, 'Keep building'),
-                        (14, 'Build confidence'),
-                        (15, 'Make it sustainable'),
-                        (16, 'Own the habits')
-                ) AS v(week_number, title)
+                        (1, 'Build', 'Start here'),
+                        (2, 'Build', 'Build the basics'),
+                        (3, 'Build', 'Add the next layer'),
+                        (4, 'Build', 'Make it practical'),
+                        (5, 'Practise', 'Keep showing up'),
+                        (6, 'Practise', 'Repeat before adding'),
+                        (7, 'Practise', 'Build the full set'),
+                        (8, 'Practise', 'Your eight actions'),
+                        (9, 'Adapt', 'Busy weeks'),
+                        (10, 'Adapt', 'Eating out and social life'),
+                        (11, 'Adapt', 'Travel and changing routines'),
+                        (12, 'Adapt', 'Stress and poor sleep'),
+                        (13, 'Own', 'Keep building'),
+                        (14, 'Own', 'Build confidence'),
+                        (15, 'Own', 'Make it sustainable'),
+                        (16, 'Own', 'Own the habits')
+                ) AS v(week_number, phase, title)
                 WHERE c.name = 'NourisHer Foundations — January 2027'
                 ON CONFLICT (cohort_id, week_number) DO NOTHING
                 """
