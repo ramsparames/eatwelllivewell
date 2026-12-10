@@ -598,6 +598,17 @@ def create_database() -> None:
                 """
             )
 
+            for statement in (
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS client_id BIGINT",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS week_number INTEGER",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS reflection TEXT NOT NULL DEFAULT ''",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS coach_comment TEXT",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+            ):
+                cursor.execute(statement)
+
             cursor.execute(
                 """
                 CREATE TABLE IF NOT EXISTS foundations_reflections (
