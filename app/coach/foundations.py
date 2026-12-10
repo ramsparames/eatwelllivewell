@@ -1,9 +1,15 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
-from app.database import get_foundations_cohort, get_foundations_cohort_members
+from app.database import (
+    get_foundations_cohort,
+    get_foundations_cohort_members,
+    get_foundations_weeks,
+    get_foundations_week,
+    update_foundations_week,
+)
 
 router = APIRouter()
 templates: Jinja2Templates | None = None
@@ -40,4 +46,70 @@ def foundations_cohort(request: Request):
             "cohort": cohort,
             "members": members,
         },
+    )
+
+
+def _get_cohort():
+    return get_foundations_cohort("NourisHer Foundations — January 2027")
+
+
+@router.get("/dashboard/foundations/workspace", response_class=HTMLResponse)
+def foundations_workspace(request: Request, tab: str = "current", week: int = 1):
+    if not coach_is_logged_in(request):
+        return RedirectResponse("/coach/login", status_code=303)
+    if templates is None:
+        raise RuntimeError("Templates are not configured")
+
+    cohort = _get_cohort()
+    if not cohort:
+        return RedirectResponse("/dashboard/foundations", status_code=303)
+
+    weeks = get_foundations_weeks(cohort["id"])
+    week = max(1, min(16, week))
+    selected = get_foundations_week(cohort["id"], week)
+
+    return templates.TemplateResponse(
+        "coach/foundations_workspace.html",
+        {
+            "request": request,
+            "active_nav": "foundations",
+            "cohort": cohort,
+            "weeks": weeks,
+            "selected_week": selected,
+            "tab": tab if tab in {"current", "history", "manage"} else "current",
+        },
+    )
+
+
+@router.post("/dashboard/foundations/workspace/manage")
+def foundations_manage_week(
+    request: Request,
+    week: int = Form(...),
+    content_enabled: bool = Form(False),
+    actions_enabled: bool = Form(False),
+    group_session_enabled: bool = Form(False),
+    strength_session_enabled: bool = Form(False),
+    community_enabled: bool = Form(False),
+    reflection_enabled: bool = Form(False),
+    published: bool = Form(False),
+):
+    if not coach_is_logged_in(request):
+        return RedirectResponse("/coach/login", status_code=303)
+
+    cohort = _get_cohort()
+    if cohort:
+        update_foundations_week(
+            cohort["id"],
+            week,
+            content_enabled,
+            actions_enabled,
+            group_session_enabled,
+            strength_session_enabled,
+            community_enabled,
+            reflection_enabled,
+            published,
+        )
+    return RedirectResponse(
+        f"/dashboard/foundations/workspace?tab=manage&week={week}",
+        status_code=303,
     )
