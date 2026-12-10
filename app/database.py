@@ -564,7 +564,7 @@ def create_database() -> None:
                     client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
                     cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
                     week_number INTEGER NOT NULL,
-                    curriculum_id BIGINT NOT NULL REFERENCES foundations_curriculum(id) ON DELETE CASCADE,
+                    curriculum_id BIGINT NOT NULL,
                     completed BOOLEAN NOT NULL DEFAULT TRUE,
                     completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                     UNIQUE (client_id, curriculum_id)
