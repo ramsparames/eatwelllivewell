@@ -391,6 +391,19 @@ def create_database() -> None:
                 )
                 """
             )
+            for statement in (
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_title TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_time TIME",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_url TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_title TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_time TIME",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_url TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata'",
+            ):
+                cursor.execute(statement)
+
             cursor.execute(
                 """
                 INSERT INTO foundations_cohorts (
