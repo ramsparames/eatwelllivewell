@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf 8">
-  <meta name="viewport" content="width=device width,initial scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>NourisHer Transformation™ | Indian Women 40+ | Eat Well Live Well</title>
-  <meta name="description" content="NourisHer Transformation™ is personalised coaching for Indian women 40+ balancing work, family, changing bodies, food, strength and real-life.">
-  <link rel="stylesheet" href="/static/styles.css?v=international v2">
+  <meta name="description" content="NourisHer Transformation™ is personalised coaching for Indian women 40+ balancing work, family, changing bodies, food, strength and real life.">
+  <link rel="stylesheet" href="/static/styles.css?v=international-v2">
   <style>
     :root{
       --iv2-cream:#f7f7f2;
@@ -190,407 +190,402 @@
       .iv2-form-card h2{font-size:40px}
       .iv2-result-card{position:relative;left:auto;bottom:auto;margin:-20px 16px 0}
     }
-  </style>
+  
+/* Video and coach pairing */
+.iv2-video-coach-pair{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:stretch}
+.iv2-video-coach-pair .iv2-video-card{margin:0;max-width:none;height:100%;box-sizing:border-box}
+.iv2-video-coach-pair .iv2-video-card .iv2-video-embed{height:100%;min-height:360px;aspect-ratio:auto}
+.iv2-video-coach-pair .iv2-coach-mini{display:flex;flex-direction:column;justify-content:center;padding:34px;border:1px solid #e1e4de;border-radius:30px;background:#fff}
+.iv2-video-coach-pair .iv2-coach-mini h2{margin:0;font-family:var(--iv2-serif);font-size:clamp(38px,4vw,54px);font-weight:500;line-height:1.02}
+.iv2-video-coach-pair .iv2-coach-mini p{color:var(--iv2-soft);font-size:16px;line-height:1.65}
+@media(max-width:850px){.iv2-video-coach-pair{grid-template-columns:1fr}.iv2-video-coach-pair .iv2-video-card .iv2-video-embed{min-height:300px}}
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1097733882755104');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1097733882755104&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 <style>
-.iv2-clarity-preview{display:flex;justify-content:space-between;align-items:center;gap:24px;max-width:900px;margin:0 auto 24px;padding:24px 28px}
-.iv2-clarity-preview h3{margin:4px 0 0;font-family:var(--iv2-serif);font-size:27px;font-weight:600}
-.iv2-clarity-preview p:last-child{margin:8px 0 0;color:var(--iv2-soft);font-size:14px;line-height:1.55}
-.iv2-preview-price{display:grid;place-items:center;flex:0 0 auto;width:78px;height:78px;border-radius:50%;background:var(--iv2-green);color:#fff;font-family:var(--iv2-serif);font-size:24px;font-weight:600}
-#enquiry .iv2-form-card{padding:42px}
-#enquiry .interest-question{padding:30px 0;border-top:1px solid #e7eae4}
-#enquiry .interest-question:first-child{padding-top:0;border-top:0}
-#enquiry .interest-question h2{margin:0;font-family:var(--iv2-serif);font-size:34px;font-weight:500;line-height:1.1}
-#enquiry .interest-question .eyebrow{margin:0 0 10px;color:var(--iv2-green);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
-#enquiry .helper{margin:20px 0 10px;color:var(--iv2-soft);font-size:14px}
-#enquiry .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
-#enquiry .form-field{margin:0}
-#enquiry .form-field label{display:block;margin-bottom:8px;font-size:13px;font-weight:800;color:#39443e}
-#enquiry .form-field input,#enquiry textarea{width:100%;box-sizing:border-box;padding:15px 16px;border:1px solid #d9ddd7;border-radius:15px;background:#fff;color:var(--iv2-ink);font:inherit;font-size:16px}
-#enquiry .interest-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-#enquiry .interest-option{display:flex;align-items:flex-start;gap:10px;padding:15px;border:1px solid #e0e3dd;border-radius:15px;cursor:pointer;color:#4d5851;font-size:14px;line-height:1.45;background:#fff}
-#enquiry .interest-option:hover{border-color:#b9cec0;background:#f8faf7}
-#enquiry .interest-option input{margin-top:3px;accent-color:var(--iv2-green)}
-#interest-success{max-width:900px;margin:28px auto 0}
-#interest-success .interest-success-card{padding:36px;border-radius:30px;background:#fff;border:1px solid #dfe4dd;box-shadow:0 20px 60px rgba(36,56,44,.08)}
-#interest-success h2{font-family:var(--iv2-serif);font-size:44px;font-weight:500}
-#interest-success .interest-step-block{margin-top:24px;padding:24px;border-radius:20px;background:#f5f8f5;border:1px solid #e0e7df}
-#interest-success .interest-step-title{font-family:var(--iv2-serif);font-size:28px;font-weight:600}
-#interest-success .interest-action-row{margin-top:18px}
-#interest-success .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:800}
-#interest-success .btn-primary{background:var(--iv2-green);color:#fff}
-#interest-success .btn-secondary{background:#fff;border:1px solid #bfcfc4;color:var(--iv2-green-dark)}
-@media(max-width:680px){
- .iv2-clarity-preview{align-items:flex-start;padding:20px}
- .iv2-preview-price{width:62px;height:62px;font-size:19px}
- #enquiry .iv2-form-card{padding:26px 18px}
- #enquiry .field-grid,#enquiry .interest-options{grid-template-columns:1fr}
- #enquiry .interest-question h2{font-size:29px}
-}
+.iv2-clarity-preview{display:flex;justify-content:space-between;align-items:center;gap:24px;max-width:900px;margin:0 auto 24px;padding:24px 28px}.iv2-clarity-preview h3{margin:4px 0 0;font-family:var(--iv2-serif);font-size:27px;font-weight:600}.iv2-clarity-preview p:last-child{margin:8px 0 0;color:var(--iv2-soft);font-size:14px;line-height:1.55}.iv2-preview-price{display:grid;place-items:center;flex:0 0 auto;width:78px;height:78px;border-radius:50%;background:var(--iv2-green);color:#fff;font-family:var(--iv2-serif);font-size:24px;font-weight:600}
+#enquiry .iv2-form-card{padding:42px}#enquiry .interest-question{padding:30px 0;border-top:1px solid #e7eae4}#enquiry .interest-question:first-child{padding-top:0;border-top:0}#enquiry .interest-question h2{margin:0;font-family:var(--iv2-serif);font-size:34px;font-weight:500;line-height:1.1}#enquiry .interest-question .eyebrow{margin:0 0 10px;color:var(--iv2-green);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}#enquiry .helper{margin:20px 0 10px;color:var(--iv2-soft);font-size:14px}#enquiry .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}#enquiry .form-field{margin:0}#enquiry .form-field label{display:block;margin-bottom:8px;font-size:13px;font-weight:800;color:#39443e}#enquiry .form-field input,#enquiry textarea{width:100%;box-sizing:border-box;padding:15px 16px;border:1px solid #d9ddd7;border-radius:15px;background:#fff;color:var(--iv2-ink);font:inherit;font-size:16px}#enquiry .interest-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#enquiry .interest-option{display:flex;align-items:flex-start;gap:10px;padding:15px;border:1px solid #e0e3dd;border-radius:15px;cursor:pointer;color:#4d5851;font-size:14px;line-height:1.45;background:#fff}#enquiry .interest-option:hover{border-color:#b9cec0;background:#f8faf7}#enquiry .interest-option input{margin-top:3px;accent-color:var(--iv2-green)}#interest-success{max-width:900px;margin:28px auto 0}#interest-success .interest-success-card{padding:36px;border-radius:30px;background:#fff;border:1px solid #dfe4dd;box-shadow:0 20px 60px rgba(36,56,44,.08)}#interest-success h2{font-family:var(--iv2-serif);font-size:44px;font-weight:500}#interest-success .interest-step-block{margin-top:24px;padding:24px;border-radius:20px;background:#f5f8f5;border:1px solid #e0e7df}#interest-success .interest-step-title{font-family:var(--iv2-serif);font-size:28px;font-weight:600}#interest-success .interest-action-row{margin-top:18px}#interest-success .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:800}#interest-success .btn-primary{background:var(--iv2-green);color:#fff}#interest-success .btn-secondary{background:#fff;border:1px solid #bfcfc4;color:var(--iv2-green-dark)}
+@media(max-width:680px){.iv2-clarity-preview{align-items:flex-start;padding:20px}.iv2-preview-price{width:62px;height:62px;font-size:19px}#enquiry .iv2-form-card{padding:26px 18px}#enquiry .field-grid,#enquiry .interest-options{grid-template-columns:1fr}#enquiry .interest-question h2{font-size:29px}}
 </style>
 </head>
-<body class="international v2">
-<header class="iv2 topbar">
-  <div class="iv2 wrap iv2 nav">
-    <a aria label="Eat Well Live Well home" class="wordmark" href="/index"><span>Eat</span><span class="script">well</span><span>Live</span><span class="script">well</span></a>
-    <nav class="iv2 nav links" aria label="Page navigation">
-      <a href="#journey">6 Month Journey</a>
+<body class="international-v2">
+<header class="iv2-topbar">
+  <div class="iv2-wrap iv2-nav">
+    <a aria-label="Eat Well Live Well home" class="wordmark" href="/index"><span>Eat</span><span class="script">well</span><span>Live</span><span class="script">well</span></a>
+    <nav class="iv2-nav-links" aria-label="Page navigation">
+      <a href="#journey">6-Month Journey</a>
       <a href="#journey">What's Included</a>
       <a href="#method">The Method</a>
       <a href="#stories">Stories</a>
       <a href="#sushma">About Sushma</a>
     </nav>
-    <a class="iv2 btn iv2 btn primary iv2 nav cta" href="#enquiry">Book a Free Consultation</a>
+    <a class="iv2-btn iv2-btn-primary iv2-nav-cta" href="#enquiry">Book a Free Consultation</a>
   </div>
 </header>
 
 <main>
-<section class="iv2 hero">
-  <div class="iv2 wrap iv2 hero grid">
+<section class="iv2-hero">
+  <div class="iv2-wrap iv2-hero-grid">
     <div>
-      <p class="iv2 kicker">NourisHer Transformation™ · Personalised coaching · Indian women 40+</p>
+      <p class="iv2-kicker">NourisHer Transformation™ · Personalised coaching · Indian women 40+</p>
       <h1>Working hard, eating reasonably well   and still not feeling like yourself?</h1>
-      <p class="iv2 hero copy">Your work, family, food, responsibilities and changing body all have to fit into the same day. NourisHer helps you build a healthier routine around the life you actually live   not around a perfect schedule.</p>
-      <p class="iv2 hero copy"><strong>Keep your Indian food. Build strength. Feel better. Create habits that last.</strong></p>
-      <div class="iv2 actions"><a class="iv2 btn iv2 btn primary" href="#enquiry">Explore Working With Sushma</a><a class="iv2 btn iv2 btn secondary" href="#video">Hear From Sushma</a></div>
-      <div class="iv2 proof row"><span class="iv2 proof">100+ women coached</span><span class="iv2 proof">Personalised 1:1 coaching</span><span class="iv2 proof">Six-month transformation</span></div>
+      <p class="iv2-hero-copy">Your work, family, food, responsibilities and changing body all have to fit into the same day. NourisHer helps you build a healthier routine around the life you actually live   not around a perfect schedule.</p>
+      <p class="iv2-hero-copy"><strong>Keep your Indian food. Build strength. Feel better. Create habits that last.</strong></p>
+      <div class="iv2-actions"><a class="iv2-btn iv2-btn-primary" href="#enquiry">Explore Working With Sushma</a><a class="iv2-btn iv2-btn-secondary" href="#video">Hear From Sushma</a></div>
+      <div class="iv2-proof-row"><span class="iv2-proof">100+ women coached</span><span class="iv2-proof">Personalised 1:1 coaching</span><span class="iv2-proof">Six-month transformation</span></div>
     </div>
-    <div class="iv2 hero visual">
-      <div class="iv2 hero photo"><img src="/static/nandhini before after.jpeg" alt="NourisHer client transformation"></div>
-      <div class="iv2 result card"><strong>10 kg</strong><span>Nandini Navneeth lost 10 kg in 6 months while building healthier routines that fit her life.</span></div>
+    <div class="iv2-hero-visual">
+      <div class="iv2-hero-photo"><img src="/static/nandhini-before-after.jpeg" alt="NourisHer client transformation"></div>
+      <div class="iv2-result-card"><strong>10 kg</strong><span>Nandini Navneeth lost 10 kg in 6 months while building healthier routines that fit her life.</span></div>
     </div>
   </div>
 </section>
-<section class="iv2 section iv2 section light">
-  <div class="iv2 wrap">
-    <div class="iv2 center head">
-      <p class="iv2 eyebrow">You are here because...</p>
+<section class="iv2-section iv2-section-light">
+  <div class="iv2-wrap">
+    <div class="iv2-center-head">
+      <p class="iv2-eyebrow">You are here because...</p>
       <h2>Something about your body or your routine has changed.</h2>
       <p>It is rarely just one thing. The combination can leave you feeling like your body has suddenly become unfamiliar.</p>
     </div>
-    <div class="iv2 chip row">
-      <span class="iv2 chip">Weight is harder to lose</span><span class="iv2 chip">Belly fat has increased</span><span class="iv2 chip">Always tired</span><span class="iv2 chip">Sleep has changed</span><span class="iv2 chip">Cravings are stronger</span><span class="iv2 chip">Exercise isn't giving the same results</span><span class="iv2 chip">I keep starting over</span>
+    <div class="iv2-chip-row">
+      <span class="iv2-chip">Weight is harder to lose</span><span class="iv2-chip">Belly fat has increased</span><span class="iv2-chip">Always tired</span><span class="iv2-chip">Sleep has changed</span><span class="iv2-chip">Cravings are stronger</span><span class="iv2-chip">Exercise isn't giving the same results</span><span class="iv2-chip">I keep starting over</span>
     </div>
-    <div class="iv2 pain grid" style="margin top:36px">
-      <article class="iv2 pain card"><span class="iv2 num">01</span><h3>You know what to do, but it is not working like before.</h3><p>You eat better, exercise and try to be consistent, but your body does not respond the way it used to.</p></article>
-      <article class="iv2 pain card"><span class="iv2 num">02</span><h3>Your energy, sleep or hormones feel different.</h3><p>Perimenopause and menopause can change recovery, hunger, sleep and how you experience your own body.</p></article>
-      <article class="iv2 pain card"><span class="iv2 num">03</span><h3>You are tired of starting again.</h3><p>You do not need another short-term reset. You need an approach that survives busy weeks, travel, family and real-life.</p></article>
+    <div class="iv2-pain-grid" style="margin-top:36px">
+      <article class="iv2-pain-card"><span class="iv2-num">01</span><h3>You know what to do, but it is not working like before.</h3><p>You eat better, exercise and try to be consistent, but your body does not respond the way it used to.</p></article>
+      <article class="iv2-pain-card"><span class="iv2-num">02</span><h3>Your energy, sleep or hormones feel different.</h3><p>Perimenopause and menopause can change recovery, hunger, sleep and how you experience your own body.</p></article>
+      <article class="iv2-pain-card"><span class="iv2-num">03</span><h3>You are tired of starting again.</h3><p>You do not need another short term reset. You need an approach that survives busy weeks, travel, family and real life.</p></article>
     </div>
-    <div class="iv2 emphasis"><h3>It is not a lack of willpower.<br><em>You may simply need a different approach for the woman you are now.</em></h3><p>NourisHer is not a diet chart. It is a personalised coaching process designed to help you understand, practise and sustain healthier choices.</p></div>
+    <div class="iv2-emphasis"><h3>It is not a lack of willpower.<br><em>You may simply need a different approach for the woman you are now.</em></h3><p>NourisHer is not a diet chart. It is a personalised coaching process designed to help you understand, practise and sustain healthier choices.</p></div>
   </div>
 </section>
-<section class="iv2 section iv2 section sage" id="working women">
-  <div class="iv2 wrap">
-    <div class="iv2 center head">
-      <p class="iv2 eyebrow">For the working woman</p>
+<section class="iv2-section iv2-section-sage" id="working-women">
+  <div class="iv2-wrap">
+    <div class="iv2-center-head">
+      <p class="iv2-eyebrow">For the working woman</p>
       <h2>Your health has to fit into your real workday.</h2>
       <p>You may be balancing meetings, deadlines, commuting, children, ageing parents, travel and a hundred small decisions. Your coaching should work with that reality.</p>
     </div>
-    <div class="iv2 pain grid">
-      <article class="iv2 pain card"><span class="iv2 num">01</span><h3>Office days and unpredictable meals.</h3><p>Learn how to make better choices at the office, during client lunches, team outings and busy days without carrying a separate diet menu everywhere.</p></article>
-      <article class="iv2 pain card"><span class="iv2 num">02</span><h3>Family responsibilities don't pause.</h3><p>Your own health can easily come last. Build routines that allow you to care for yourself without feeling guilty about everything else you need to do.</p></article>
-      <article class="iv2 pain card"><span class="iv2 num">03</span><h3>Travel, functions and weekends happen.</h3><p>Instead of starting over every Monday, learn how to navigate Indian celebrations, restaurant meals, travel and social occasions while continuing to make progress.</p></article>
+    <div class="iv2-pain-grid">
+      <article class="iv2-pain-card"><span class="iv2-num">01</span><h3>Office days and unpredictable meals.</h3><p>Learn how to make better choices at the office, during client lunches, team outings and busy days without carrying a separate diet menu everywhere.</p></article>
+      <article class="iv2-pain-card"><span class="iv2-num">02</span><h3>Family responsibilities don't pause.</h3><p>Your own health can easily come last. Build routines that allow you to care for yourself without feeling guilty about everything else you need to do.</p></article>
+      <article class="iv2-pain-card"><span class="iv2-num">03</span><h3>Travel, functions and weekends happen.</h3><p>Instead of starting over every Monday, learn how to navigate Indian celebrations, restaurant meals, travel and social occasions while continuing to make progress.</p></article>
     </div>
-    <div class="iv2 emphasis"><h3>Your plan should fit your life.<br><em>Your life should not have to fit your plan.</em></h3><p>That is why NourisHer focuses on practical decisions you can repeat in the middle of a normal Indian working woman's week.</p></div>
+    <div class="iv2-emphasis"><h3>Your plan should fit your life.<br><em>Your life should not have to fit your plan.</em></h3><p>That is why NourisHer focuses on practical decisions you can repeat in the middle of a normal Indian working woman's week.</p></div>
   </div>
 </section>
-<section class="iv2 section iv2 section light" id="indian food">
-  <div class="iv2 wrap">
-    <div class="iv2 coach grid">
+<section class="iv2-section iv2-section-light" id="indian-food">
+  <div class="iv2-wrap">
+    <div class="iv2-coach-grid">
       <div>
-        <p class="iv2 eyebrow">Indian food, real-life</p>
-        <h2 style="margin:0;font family:var(  iv2 serif);font size:clamp(42px,5vw,62px);font weight:500;line height:1.02">You don't have to give up rice to make progress.</h2>
+        <p class="iv2-eyebrow">Indian food, real life</p>
+        <h2 style="margin:0;font-family:var(--iv2-serif);font-size:clamp(42px,5vw,62px);font-weight:500;line-height:1.02">You don't have to give up rice to make progress.</h2>
       </div>
-      <div class="iv2 coach copy">
+      <div class="iv2-coach-copy">
         <p>Food is part of your culture, family and everyday life. NourisHer does not ask you to replace that with a generic diet chart.</p>
         <p>Instead, you learn how to build balanced meals, improve protein and fibre, manage portions, handle cravings and make choices that work whether you are eating at home, at work or at a family function.</p>
-        <div class="iv2 credentials"><span class="iv2 credential">Familiar Indian foods</span><span class="iv2 credential">No crash diets</span><span class="iv2 credential">Practical meal choices</span></div>
+        <div class="iv2-credentials"><span class="iv2-credential">Familiar Indian foods</span><span class="iv2-credential">No crash diets</span><span class="iv2-credential">Practical meal choices</span></div>
       </div>
     </div>
   </div>
 </section>
-<section class="iv2 section iv2 section sage" id="method">
-  <div class="iv2 wrap">
-    <div class="iv2 center head">
-      <p class="iv2 eyebrow">The NourisHer Method™</p>
+<section class="iv2-section iv2-section-sage" id="method">
+  <div class="iv2-wrap">
+    <div class="iv2-center-head">
+      <p class="iv2-eyebrow">The NourisHer Method™</p>
       <h2>Six pillars. One woman: you.</h2>
       <p>The approach brings together the areas that influence how you eat, move, recover and feel, and personalises them around your life.</p>
     </div>
-    <div class="iv2 method grid">
-      <article class="iv2 method"><span class="iv2 method number">01 · NUTRITION</span><h3>Eat to nourish.</h3><p>Balanced, familiar food that supports protein, fibre, metabolic health and satisfaction without turning every meal into a rule.</p></article>
-      <article class="iv2 method"><span class="iv2 method number">02 · MOVEMENT</span><h3>Build strength.</h3><p>Strength focused movement that supports muscle, fitness and confidence while fitting into a busy, imperfect week.</p></article>
-      <article class="iv2 method"><span class="iv2 method number">03 · SLEEP</span><h3>Recover well.</h3><p>Simple routines and practical changes that support recovery, steadier hunger cues and better energy.</p></article>
-      <article class="iv2 method"><span class="iv2 method number">04 · STRESS</span><h3>Make space.</h3><p>Practical resets and boundaries that reduce the background pressure affecting your habits and wellbeing.</p></article>
-      <article class="iv2 method"><span class="iv2 method number">05 · CONNECTION</span><h3>Trust your body.</h3><p>Move away from guilt and all-or-nothing thinking and reconnect with what your body is telling you.</p></article>
-      <article class="iv2 method"><span class="iv2 method number">06 · CONSISTENCY</span><h3>Make it last.</h3><p>Build repeatable habits and accountability systems that keep progress moving when life is busy or imperfect.</p></article>
+    <div class="iv2-method-grid">
+      <article class="iv2-method"><span class="iv2-method-number">01 · NUTRITION</span><h3>Eat to nourish.</h3><p>Balanced, familiar food that supports protein, fibre, metabolic health and satisfaction without turning every meal into a rule.</p></article>
+      <article class="iv2-method"><span class="iv2-method-number">02 · MOVEMENT</span><h3>Build strength.</h3><p>Strength focused movement that supports muscle, fitness and confidence while fitting into a busy, imperfect week.</p></article>
+      <article class="iv2-method"><span class="iv2-method-number">03 · SLEEP</span><h3>Recover well.</h3><p>Simple routines and practical changes that support recovery, steadier hunger cues and better energy.</p></article>
+      <article class="iv2-method"><span class="iv2-method-number">04 · STRESS</span><h3>Make space.</h3><p>Practical resets and boundaries that reduce the background pressure affecting your habits and wellbeing.</p></article>
+      <article class="iv2-method"><span class="iv2-method-number">05 · CONNECTION</span><h3>Trust your body.</h3><p>Move away from guilt and all or nothing thinking and reconnect with what your body is telling you.</p></article>
+      <article class="iv2-method"><span class="iv2-method-number">06 · CONSISTENCY</span><h3>Make it last.</h3><p>Build repeatable habits and accountability systems that keep progress moving when life is busy or imperfect.</p></article>
     </div>
   </div>
 </section>
-<section class="iv2 section iv2 section light" id="journey">
-  <div class="iv2 wrap">
-    <div class="iv2 center head">
-      <p class="iv2 eyebrow">Your six-month coaching journey</p>
+<section class="iv2-section iv2-section-light" id="journey">
+  <div class="iv2-wrap">
+    <div class="iv2-center-head">
+      <p class="iv2-eyebrow">Your six-month coaching journey</p>
       <h2>6 Months to Build Habits That Last</h2>
       <p>Lose weight, build strength and feel better   without giving up your favourite foods, weekend outings or the life you enjoy.</p>
     </div>
-    <div class="iv2 journey six">
-      <article class="iv2 journey six card"><span>MONTH 1</span><h3>Start Small</h3><p>Understand where you are today. Start making simple changes to your food, exercise and daily routine that feel easy to follow.</p></article>
-      <article class="iv2 journey six card"><span>MONTHS 2–3</span><h3>Find Your Rhythm</h3><p>Learn how to eat balanced meals, get stronger and build healthy habits that fit naturally into your lifestyle.</p></article>
-      <article class="iv2 journey six card"><span>MONTHS 4–5</span><h3>Stay on Track</h3><p>Weekend outings, family functions, travel or busy workdays? Learn how to enjoy them all while continuing to work towards your weight loss and health goals.</p></article>
-      <article class="iv2 journey six card"><span>MONTH 6</span><h3>Make It Yours</h3><p>Feel confident making healthy choices on your own, without strict diets or constantly having to start over.</p></article>
+    <div class="iv2-journey-six">
+      <article class="iv2-journey-six-card"><span>MONTH 1</span><h3>Start Small</h3><p>Understand where you are today. Start making simple changes to your food, exercise and daily routine that feel easy to follow.</p></article>
+      <article class="iv2-journey-six-card"><span>MONTHS 2 3</span><h3>Find Your Rhythm</h3><p>Learn how to eat balanced meals, get stronger and build healthy habits that fit naturally into your lifestyle.</p></article>
+      <article class="iv2-journey-six-card"><span>MONTHS 4 5</span><h3>Stay on Track</h3><p>Weekend outings, family functions, travel or busy workdays? Learn how to enjoy them all while continuing to work towards your weight-loss and health goals.</p></article>
+      <article class="iv2-journey-six-card"><span>MONTH 6</span><h3>Make It Yours</h3><p>Feel confident making healthy choices on your own, without strict diets or constantly having to start over.</p></article>
     </div>
   </div>
-    <div class="iv2 center head" style="margin top:72px;margin bottom:34px">
-      <p class="iv2 eyebrow">What's included</p>
-      <h2>Six-months of personalised guidance not another diet chart.</h2>
+    <div class="iv2-center-head" style="margin-top:72px;margin-bottom:34px">
+      <p class="iv2-eyebrow">What's included</p>
+      <h2>Six months of personalised guidance not another diet chart.</h2>
       <p>Your coaching is designed around your life, with the support and adjustments you need as your routine changes.</p>
     </div>
-<div class="iv2 included grid">
-      <article class="iv2 included item"><strong>Fortnightly individual Zoom coaching sessions</strong><span>Personal coaching conversations focused on your progress, questions and next steps.</span></article>
-      <article class="iv2 included item"><strong>Personalised nutrition and lifestyle actions</strong><span>Practical actions shaped around your food, routines, preferences and goals.</span></article>
-      <article class="iv2 included item"><strong>Strength and movement guidance appropriate to your needs</strong><span>Movement guidance based on your needs, experience and current lifestyle.</span></article>
-      <article class="iv2 included item"><strong>WhatsApp accountability during agreed support hours</strong><span>Ongoing support between sessions within clear, agreed support windows.</span></article>
-      <article class="iv2 included item"><strong>Habit tracking and progress reviews</strong><span>See what is working, what needs changing and how your habits are developing.</span></article>
-      <article class="iv2 included item"><strong>Adjustments for travel, work and changing routines</strong><span>Your plan adapts with your life instead of expecting life to adapt to the plan.</span></article>
+<div class="iv2-included-grid">
+      <article class="iv2-included-item"><strong>Fortnightly individual Zoom coaching sessions</strong><span>Personal coaching conversations focused on your progress, questions and next steps.</span></article>
+      <article class="iv2-included-item"><strong>Personalised nutrition and lifestyle actions</strong><span>Practical actions shaped around your food, routines, preferences and goals.</span></article>
+      <article class="iv2-included-item"><strong>Strength and movement guidance appropriate to your needs</strong><span>Movement guidance based on your needs, experience and current lifestyle.</span></article>
+      <article class="iv2-included-item"><strong>WhatsApp accountability during agreed support hours</strong><span>Ongoing support between sessions within clear, agreed support windows.</span></article>
+      <article class="iv2-included-item"><strong>Habit tracking and progress reviews</strong><span>See what is working, what needs changing and how your habits are developing.</span></article>
+      <article class="iv2-included-item"><strong>Adjustments for travel, work and changing routines</strong><span>Your plan adapts with your life instead of expecting life to adapt to the plan.</span></article>
     </div>
-    <div class="iv2 actions" style="justify content:center;margin top:34px">
-      <a class="iv2 btn iv2 btn primary" href="#enquiry">Explore Working With Sushma</a>
+    <div class="iv2-actions" style="justify-content:center;margin-top:34px">
+      <a class="iv2-btn iv2-btn-primary" href="#enquiry">Explore Working With Sushma</a>
     </div>
 </section>
-<section class="iv2 section iv2 section light" id="journey">
-  <div class="iv2 wrap">
-    <div class="iv2 center head">
-      <p class="iv2 eyebrow">Your six-month coaching journey</p>
+<section class="iv2-section iv2-section-light" id="journey">
+  <div class="iv2-wrap">
+    <div class="iv2-center-head">
+      <p class="iv2-eyebrow">Your six-month coaching journey</p>
       <h2>6 Months to Build Habits That Last</h2>
       <p>Lose weight, build strength and feel better   without giving up your favourite foods, weekend outings or the life you enjoy.</p>
     </div>
-    <div class="iv2 journey six">
-      <article class="iv2 journey six card"><span>MONTH 1</span><h3>Start Small</h3><p>Understand where you are today. Start making simple changes to your food, exercise and daily routine that feel easy to follow.</p></article>
-      <article class="iv2 journey six card"><span>MONTHS 2–3</span><h3>Find Your Rhythm</h3><p>Learn how to eat balanced meals, get stronger and build healthy habits that fit naturally into your lifestyle.</p></article>
-      <article class="iv2 journey six card"><span>MONTHS 4–5</span><h3>Stay on Track</h3><p>Weekend outings, family functions, travel or busy workdays? Learn how to enjoy them all while continuing to work towards your weight loss and health goals.</p></article>
-      <article class="iv2 journey six card"><span>MONTH 6</span><h3>Make It Yours</h3><p>Feel confident making healthy choices on your own, without strict diets or constantly having to start over.</p></article>
+    <div class="iv2-journey-six">
+      <article class="iv2-journey-six-card"><span>MONTH 1</span><h3>Start Small</h3><p>Understand where you are today. Start making simple changes to your food, exercise and daily routine that feel easy to follow.</p></article>
+      <article class="iv2-journey-six-card"><span>MONTHS 2 3</span><h3>Find Your Rhythm</h3><p>Learn how to eat balanced meals, get stronger and build healthy habits that fit naturally into your lifestyle.</p></article>
+      <article class="iv2-journey-six-card"><span>MONTHS 4 5</span><h3>Stay on Track</h3><p>Weekend outings, family functions, travel or busy workdays? Learn how to enjoy them all while continuing to work towards your weight-loss and health goals.</p></article>
+      <article class="iv2-journey-six-card"><span>MONTH 6</span><h3>Make It Yours</h3><p>Feel confident making healthy choices on your own, without strict diets or constantly having to start over.</p></article>
     </div>
   </div>
-    <div class="iv2 center head" style="margin top:72px;margin bottom:34px">
-      <p class="iv2 eyebrow">What's included</p>
-      <h2>Six-months of personalised guidance not another diet chart.</h2>
+    <div class="iv2-center-head" style="margin-top:72px;margin-bottom:34px">
+      <p class="iv2-eyebrow">What's included</p>
+      <h2>Six months of personalised guidance not another diet chart.</h2>
       <p>Your coaching is designed around your life, with the support and adjustments you need as your routine changes.</p>
     </div>
-<div class="iv2 included grid">
-      <article class="iv2 included item"><strong>Fortnightly individual Zoom coaching sessions</strong><span>Personal coaching conversations focused on your progress, questions and next steps.</span></article>
-      <article class="iv2 included item"><strong>Personalised nutrition and lifestyle actions</strong><span>Practical actions shaped around your food, routines, preferences and goals.</span></article>
-      <article class="iv2 included item"><strong>Strength and movement guidance appropriate to your needs</strong><span>Movement guidance based on your needs, experience and current lifestyle.</span></article>
-      <article class="iv2 included item"><strong>WhatsApp accountability during agreed support hours</strong><span>Ongoing support between sessions within clear, agreed support windows.</span></article>
-      <article class="iv2 included item"><strong>Habit tracking and progress reviews</strong><span>See what is working, what needs changing and how your habits are developing.</span></article>
-      <article class="iv2 included item"><strong>Adjustments for travel, work and changing routines</strong><span>Your plan adapts with your life instead of expecting life to adapt to the plan.</span></article>
+<div class="iv2-included-grid">
+      <article class="iv2-included-item"><strong>Fortnightly individual Zoom coaching sessions</strong><span>Personal coaching conversations focused on your progress, questions and next steps.</span></article>
+      <article class="iv2-included-item"><strong>Personalised nutrition and lifestyle actions</strong><span>Practical actions shaped around your food, routines, preferences and goals.</span></article>
+      <article class="iv2-included-item"><strong>Strength and movement guidance appropriate to your needs</strong><span>Movement guidance based on your needs, experience and current lifestyle.</span></article>
+      <article class="iv2-included-item"><strong>WhatsApp accountability during agreed support hours</strong><span>Ongoing support between sessions within clear, agreed support windows.</span></article>
+      <article class="iv2-included-item"><strong>Habit tracking and progress reviews</strong><span>See what is working, what needs changing and how your habits are developing.</span></article>
+      <article class="iv2-included-item"><strong>Adjustments for travel, work and changing routines</strong><span>Your plan adapts with your life instead of expecting life to adapt to the plan.</span></article>
     </div>
-    <div class="iv2 actions" style="justify content:center;margin top:34px">
-      <a class="iv2 btn iv2 btn primary" href="#enquiry">Explore Working With Sushma</a>
-    </div>
-</section>
-<section class="iv2 section iv2 section light" id="video">
-<div class="iv2 wrap">
-<div class="iv2 center head"><p class="iv2 eyebrow">Hear from Sushma</p><h2>What Could Change in 6 Months With the Right Support?</h2><p>Sushma explains the philosophy behind the approach, what changes after 40, and why the answer is rarely another restrictive plan.</p></div>
-<div class="iv2 video card"><div class="iv2 video embed"><iframe src="https://www.youtube.com/embed/6UFAlWmCqSM" title="NourisHer introduction by Sushma" loading="lazy" allow="accelerometer; autoplay; clipboard write; encrypted media; gyroscope; picture in picture; web share" allowfullscreen></iframe></div></div>
-<div class="iv2 actions" style="justify content:center;margin top:30px"><a class="iv2 btn iv2 btn primary" href="#enquiry">Book a Clarity Call</a></div>
-</div>
-
-<section class="iv2 section iv2 section light" id="sushma">
-  <div class="iv2 wrap iv2 coach grid">
-    <div class="iv2 coach photo"><img src="/static/sush founder.jpeg" alt="Sushma, founder and coach at NourisHer"></div>
-    <div class="iv2 coach copy">
-      <p class="iv2 eyebrow">Meet your coach</p>
-      <h2>Hi, I'm Sushma.</h2>
-      <p>I spent years putting my own wellbeing last. Strength training rebuilt my confidence and energy, but perimenopause showed me that exercise alone was not enough. Understanding what was happening changed the direction of my work.</p>
-      <p>Today, I help women understand what their bodies need now and turn that understanding into practical changes they can actually live with.</p>
-      <div class="iv2 credentials">
-        <span class="iv2 credential">PN Level 2 Master Health Coach</span>
-        <span class="iv2 credential">Menopause Specialist</span>
-        <span class="iv2 credential">Strength & Movement Coach</span>
-      </div>
-      <p><strong>100+ women coached.</strong> The work is personal, practical and grounded in real-life, not perfection.</p>
-    </div>
-  </div>
-</section>
-</section>
-<section class="iv2 section" id="stories">
-  <div class="iv2 wrap">
-    <div class="iv2 stories head">
-      <div class="iv2 section head">
-        <p class="iv2 eyebrow">Real women. Real results.</p>
-        <h2>Real Women. Real Progress.</h2>
-        <p>Different women, different lives and different starting points. The common thread is that the work went beyond a number on the scale.</p>
-      </div>
-      <a class="iv2 btn iv2 btn secondary" href="/success stories">Read more stories →</a>
-    </div>
-    <div class="iv2 story grid">
-      <article class="iv2 story">
-        <div class="iv2 story photo"><img src="/static/parvathy before after.jpeg" alt="Parvathy before and after NourisHer transformation"><span class="iv2 story stat">10 kg</span></div>
-        <div class="iv2 story body"><span class="iv2 story tag">Sustainable progress</span><blockquote>“The journey was enriching, not just for achieving the goal, but for understanding the importance of sleep, healthy food and movement.”</blockquote><p>Parvathy moved beyond the belief that intense gym workouts were the only answer and built practical changes across food, sleep and movement.</p><strong>Parvathy · Six-month transformation</strong></div>
-      </article>
-      <article class="iv2 story">
-        <div class="iv2 story photo"><img src="/static/nandhini before after.jpeg" alt="Nandhini before and after NourisHer transformation"><span class="iv2 story stat">10 kg</span></div>
-        <div class="iv2 story body"><span class="iv2 story tag">Energy and wellbeing</span><blockquote>“I feel less exhausted and more energetic to handle my hectic day.”</blockquote><p>Nandhini moved away from fluctuating results and crash diets toward a balanced plan designed around her existing routine.</p><strong>Nandhini Navneeth · Energy transformation</strong></div>
-      </article>
-      <article class="iv2 story">
-        <div class="iv2 story photo"><img src="/static/kavitha before after.jpeg" alt="Kavitha before and after NourisHer transformation"><span class="iv2 story stat">Menopause support</span></div>
-        <div class="iv2 story body"><span class="iv2 story tag">Menopause support</span><blockquote>“Sushma was the pillar of support during my toughest time.”</blockquote><p>Kavitha learned how to balance her meals, manage cravings and add movement she enjoyed while navigating menopause related changes.</p><strong>Kavitha · Menopause journey</strong></div>
-      </article>
-    </div>
-  </div>
-    <div class="iv2 actions" style="justify content:center;margin top:34px">
-      <a class="iv2 btn iv2 btn primary" href="#enquiry">Book a Free Consultation</a>
+    <div class="iv2-actions" style="justify-content:center;margin-top:34px">
+      <a class="iv2-btn iv2-btn-primary" href="#enquiry">Explore Working With Sushma</a>
     </div>
 </section>
 
-<section class="iv2 section iv2 section light">
-  <div class="iv2 wrap">
-    <div class="iv2 center head">
-      <p class="iv2 eyebrow">Is this the right fit?</p>
+
+
+<section class="iv2-section iv2-section-light">
+  <div class="iv2-wrap">
+    <div class="iv2-center-head">
+      <p class="iv2-eyebrow">Is this the right fit?</p>
       <h2>Transformation is for women ready for personal support.</h2>
       <p>You do not need to be perfect or highly motivated. You do need to be willing to participate honestly, practise the process and invest in long-term change.</p>
     </div>
-    <div class="iv2 fit grid">
-      <div class="iv2 fit card"><h3>This may be right for you if</h3><ul><li>You have tried multiple diets or plans but struggle to sustain them.</li><li>You want individual feedback rather than general advice.</li><li>You want accountability that adapts to real-life.</li><li>You are navigating perimenopause, menopause or metabolic changes.</li><li>You want to become stronger, healthier and more confident, not simply lighter.</li></ul></div>
-      <div class="iv2 fit card"><h3>It may not be right if</h3><ul><li>You are looking for a crash diet or a quick 30-day transformation.</li><li>You want someone simply to hand you a meal plan.</li><li>You are not ready to participate in the coaching process.</li><li>You want perfection rather than sustainable progress.</li><li>You are looking for medical treatment rather than health coaching.</li></ul></div>
+    <div class="iv2-fit-grid">
+      <div class="iv2-fit-card"><h3>This may be right for you if</h3><ul><li>You have tried multiple diets or plans but struggle to sustain them.</li><li>You want individual feedback rather than general advice.</li><li>You want accountability that adapts to real life.</li><li>You are navigating perimenopause, menopause or metabolic changes.</li><li>You want to become stronger, healthier and more confident ,  not simply lighter.</li></ul></div>
+      <div class="iv2-fit-card"><h3>It may not be right if</h3><ul><li>You are looking for a crash diet or a quick 30 day transformation.</li><li>You want someone simply to hand you a meal plan.</li><li>You are not ready to participate in the coaching process.</li><li>You want perfection rather than sustainable progress.</li><li>You are looking for medical treatment rather than health coaching.</li></ul></div>
     </div>
   </div>
 </section>
-<section class="iv2 section iv2 section light" id="faq">
-  <div class="iv2 wrap">
-    <div class="iv2 center head">
-      <p class="iv2 eyebrow">Questions</p>
+<section class="iv2-section iv2-section-light" id="video">
+<div class="iv2-wrap">
+<div class="iv2-center-head"><p class="iv2-eyebrow">Hear from Sushma</p><h2>What Could Change in 6 Months With the Right Support?</h2><p>Sushma explains the philosophy behind the approach, what changes after 40, and why the answer is rarely another restrictive plan.</p></div>
+<div class="iv2-video-coach-pair">
+<div class="iv2-video-card"><div class="iv2-video-embed"><iframe src="https://www.youtube.com/embed/6UFAlWmCqSM" title="NourisHer introduction by Sushma" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></div>
+<div class="iv2-coach-mini">
+    <div class="iv2-coach-photo"><img src="/static/sush-founder.jpeg" alt="Sushma, founder and coach at NourisHer"></div>
+    <div class="iv2-coach-copy">
+      <p class="iv2-eyebrow">Meet your coach</p>
+      <h2>Hi, I'm Sushma.</h2>
+      <p>I spent years putting my own wellbeing last. Strength training rebuilt my confidence and energy, but perimenopause showed me that exercise alone was not enough. Understanding what was happening changed the direction of my work.</p>
+      <p>Today, I help women understand what their bodies need now and turn that understanding into practical changes they can actually live with.</p>
+      <div class="iv2-credentials">
+        <span class="iv2-credential">PN Level 2 Master Health Coach</span>
+        <span class="iv2-credential">Menopause Specialist</span>
+        <span class="iv2-credential">Strength & Movement Coach</span>
+      </div>
+      <p><strong>100+ women coached.</strong> The work is personal, practical and grounded in real life ,  not perfection.</p>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+<section class="iv2-section" id="stories">
+  <div class="iv2-wrap">
+    <div class="iv2-stories-head">
+      <div class="iv2-section-head">
+        <p class="iv2-eyebrow">Real women. Real results.</p>
+        <h2>Real Women. Real Progress.</h2>
+        <p>Different women, different lives and different starting points. The common thread is that the work went beyond a number on the scale.</p>
+      </div>
+      <a class="iv2-btn iv2-btn-secondary" href="/success-stories">Read more stories →</a>
+    </div>
+    <div class="iv2-story-grid">
+      <article class="iv2-story">
+        <div class="iv2-story-photo"><img src="/static/parvathy-before-after.jpeg" alt="Parvathy before and after NourisHer transformation"><span class="iv2-story-stat">10 kg</span></div>
+        <div class="iv2-story-body"><span class="iv2-story-tag">Sustainable progress</span><blockquote>“The journey was enriching, not just for achieving the goal, but for understanding the importance of sleep, healthy food and movement.”</blockquote><p>Parvathy moved beyond the belief that intense gym workouts were the only answer and built practical changes across food, sleep and movement.</p><strong>Parvathy · Six month transformation</strong></div>
+      </article>
+      <article class="iv2-story">
+        <div class="iv2-story-photo"><img src="/static/nandhini-before-after.jpeg" alt="Nandhini before and after NourisHer transformation"><span class="iv2-story-stat">10 kg</span></div>
+        <div class="iv2-story-body"><span class="iv2-story-tag">Energy and wellbeing</span><blockquote>“I feel less exhausted and more energetic to handle my hectic day.”</blockquote><p>Nandhini moved away from fluctuating results and crash diets toward a balanced plan designed around her existing routine.</p><strong>Nandhini Navneeth · Energy transformation</strong></div>
+      </article>
+      <article class="iv2-story">
+        <div class="iv2-story-photo"><img src="/static/kavitha-before-after.jpeg" alt="Kavitha before and after NourisHer transformation"><span class="iv2-story-stat">Menopause support</span></div>
+        <div class="iv2-story-body"><span class="iv2-story-tag">Menopause support</span><blockquote>“Sushma was the pillar of support during my toughest time.”</blockquote><p>Kavitha learned how to balance her meals, manage cravings and add movement she enjoyed while navigating menopause related changes.</p><strong>Kavitha · Menopause journey</strong></div>
+      </article>
+    </div>
+  </div>
+    <div class="iv2-actions" style="justify-content:center;margin-top:34px">
+      <a class="iv2-btn iv2-btn-primary" href="#enquiry">Book a Free Consultation</a>
+    </div>
+</section>
+<section class="iv2-section iv2-section-light" id="faq">
+  <div class="iv2-wrap">
+    <div class="iv2-center-head">
+      <p class="iv2-eyebrow">Questions</p>
       <h2>What women usually want to know.</h2>
     </div>
-    <div class="iv2 faq">
-      <details><summary>Is NourisHer only for women in menopause?</summary><p>No. The coaching is designed for women 40+ navigating changing energy, body composition, recovery, habits and confidence, including perimenopause and menopause.</p></details>
+    <div class="iv2-faq">
+      <details><summary>Is NourisHer only for women in menopause?</summary><p>No. The coaching is designed for women 40 plus navigating changing energy, body composition, recovery, habits and confidence, including perimenopause and menopause.</p></details>
       <details><summary>Will I have to follow a strict diet?</summary><p>No. The approach is built around balanced, realistic eating and your own food preferences. The aim is sustainability, not restriction.</p></details>
       <details><summary>Can I still eat Indian food?</summary><p>Yes. Familiar food and cultural context are part of the approach. You do not need to replace your normal meals with a generic diet menu.</p></details>
       <details><summary>What happens after I submit the enquiry?</summary><p>Sushma reviews the information you share. If NourisHer appears to be a good fit, the next step is a Clarity Call where you can understand the programme and decide whether it is right for you.</p></details>
     </div>
   </div>
 </section>
-<section class="iv2 section iv2 form section" id="enquiry"><div class="iv2 wrap iv2 form shell">
-<div class="iv2 center head"><p class="iv2 eyebrow">Your next step</p><h2>Let's see if NourisHer is right for you.</h2><p>A few simple details are enough for Sushma to understand what you're looking for and get in touch.</p></div><div class="iv2 next step iv2 clarity preview"><div><p class="iv2 eyebrow">What happens after you enquire?</p><h3>Step 1: Secure your ₹499 Clarity Call</h3><p>After you submit this enquiry, you can make a ₹499 commitment to book your Clarity Call with Sushma. If you join NourisHer Transformation™, the ₹499 is adjusted against your programme fee.</p></div><span class="iv2 preview price">₹499</span></div>
-<form class="iv2 form card" id="transformation interest" novalidate>
-<section class="iv2 form stage interest question"><p class="eyebrow">1 · About you</p><h2>What should Sushma call you?</h2>
-<div class="field grid"><div class="form field"><label for="interest name">Your name</label><input autocomplete="name" id="interest name" maxlength="120" name="name" required=""/></div>
-<div class="form field"><label for="interest phone">Best WhatsApp number</label><input autocomplete="tel" id="interest phone" maxlength="30" name="phone" required="" type="tel"/></div></div>
+<section class="iv2-section iv2-form-section" id="enquiry"><div class="iv2-wrap iv2-form-shell">
+<div class="iv2-center-head"><p class="iv2-eyebrow">Your next step</p><h2>Let's see if NourisHer is right for you.</h2><p>A few simple details are enough for Sushma to understand what you're looking for and get in touch.</p></div><div class="iv2-next-step iv2-clarity-preview"><div><p class="iv2-eyebrow">What happens after you enquire?</p><h3>Step 1: Secure your ₹499 Clarity Call</h3><p>After you submit this enquiry, you can make a ₹499 commitment to book your Clarity Call with Sushma. If you join NourisHer Transformation™, the ₹499 is adjusted against your programme fee.</p></div><span class="iv2-preview-price">₹499</span></div>
+<form class="iv2-form-card" id="transformation-interest" novalidate>
+<section class="iv2-form-stage interest-question"><p class="eyebrow">1 · About you</p><h2>What should Sushma call you?</h2>
+<div class="field-grid"><div class="form-field"><label for="interest-name">Your name</label><input autocomplete="name" id="interest-name" maxlength="120" name="name" required=""/></div>
+<div class="form-field"><label for="interest-phone">Best WhatsApp number</label><input autocomplete="tel" id="interest-phone" maxlength="30" name="phone" required="" type="tel"/></div></div>
 <p class="helper">Which age group are you in?</p>
-<div class="interest options">
-<label class="interest option"><input name="age_range" required="" type="radio" value="Under 30"/><span>Under 30</span></label>
-<label class="interest option"><input name="age_range" type="radio" value="30 39"/><span>30 39</span></label>
-<label class="interest option"><input name="age_range" type="radio" value="40 49"/><span>40 49</span></label>
-<label class="interest option"><input name="age_range" type="radio" value="50 59"/><span>50 59</span></label>
-<label class="interest option"><input name="age_range" type="radio" value="60+"/><span>60+</span></label>
+<div class="interest-options">
+<label class="interest-option"><input name="age_range" required="" type="radio" value="Under 30"/><span>Under 30</span></label>
+<label class="interest-option"><input name="age_range" type="radio" value="30–39"/><span>30 39</span></label>
+<label class="interest-option"><input name="age_range" type="radio" value="40–49"/><span>40 49</span></label>
+<label class="interest-option"><input name="age_range" type="radio" value="50–59"/><span>50 59</span></label>
+<label class="interest-option"><input name="age_range" type="radio" value="60+"/><span>60+</span></label>
 </div></section>
-<section class="interest question"><p class="eyebrow">2 · Your life right now</p><h2>What do you do?</h2><p class="helper">Choose the option that best describes your current work/life situation.</p>
-<div class="interest options">
-<label class="interest option"><input name="occupation" required="" type="radio" value="Corporate / Professional"/><span>Corporate / Professional</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Business owner / Entrepreneur"/><span>Business owner / Entrepreneur</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Consultant / Freelancer"/><span>Consultant / Freelancer</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Healthcare / Medical professional"/><span>Healthcare / Medical professional</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Education / Academic"/><span>Education / Academic</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Government / Public sector"/><span>Government / Public sector</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Other professional"/><span>Other professional</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Homemaker"/><span>Homemaker</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Retired"/><span>Retired</span></label>
-<label class="interest option"><input name="occupation" type="radio" value="Prefer not to say"/><span>Prefer not to say</span></label>
+<section class="interest-question"><p class="eyebrow">2 · Your life right now</p><h2>What do you do?</h2><p class="helper">Choose the option that best describes your current work/life situation.</p>
+<div class="interest-options">
+<label class="interest-option"><input name="occupation" required="" type="radio" value="Corporate / Professional"/><span>Corporate / Professional</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Business owner / Entrepreneur"/><span>Business owner / Entrepreneur</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Consultant / Freelancer"/><span>Consultant / Freelancer</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Healthcare / Medical professional"/><span>Healthcare / Medical professional</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Education / Academic"/><span>Education / Academic</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Government / Public sector"/><span>Government / Public sector</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Other professional"/><span>Other professional</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Homemaker"/><span>Homemaker</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Retired"/><span>Retired</span></label>
+<label class="interest-option"><input name="occupation" type="radio" value="Prefer not to say"/><span>Prefer not to say</span></label>
 </div></section>
-<section class="interest question"><p class="eyebrow">3 · What you want</p><h2>What would you most like to change right now?</h2><p class="helper">Choose up to two.</p>
-<div class="interest options">
-<label class="interest option"><input name="goals" type="checkbox" value="Lose weight and reduce belly fat"/><span>Lose weight and reduce belly fat</span></label>
-<label class="interest option"><input name="goals" type="checkbox" value="Feel better through perimenopause / menopause"/><span>Feel better through perimenopause / menopause</span></label>
-<label class="interest option"><input name="goals" type="checkbox" value="Improve eating habits without dieting"/><span>Improve my eating habits without dieting</span></label>
-<label class="interest option"><input name="goals" type="checkbox" value="Get stronger and feel fitter"/><span>Get stronger and feel fitter</span></label>
-<label class="interest option"><input name="goals" type="checkbox" value="Improve energy, sleep and wellbeing"/><span>Improve my energy, sleep and overall wellbeing</span></label>
-<label class="interest option"><input name="goals" type="checkbox" value="Feel confident and comfortable in my body"/><span>Feel confident and comfortable in my body</span></label>
+<section class="interest-question"><p class="eyebrow">3 · What you want</p><h2>What would you most like to change right now?</h2><p class="helper">Choose up to two.</p>
+<div class="interest-options">
+<label class="interest-option"><input name="goals" type="checkbox" value="Lose weight and reduce belly fat"/><span>Lose weight and reduce belly fat</span></label>
+<label class="interest-option"><input name="goals" type="checkbox" value="Feel better through perimenopause / menopause"/><span>Feel better through perimenopause / menopause</span></label>
+<label class="interest-option"><input name="goals" type="checkbox" value="Improve eating habits without dieting"/><span>Improve my eating habits without dieting</span></label>
+<label class="interest-option"><input name="goals" type="checkbox" value="Get stronger and feel fitter"/><span>Get stronger and feel fitter</span></label>
+<label class="interest-option"><input name="goals" type="checkbox" value="Improve energy, sleep and wellbeing"/><span>Improve my energy, sleep and overall wellbeing</span></label>
+<label class="interest-option"><input name="goals" type="checkbox" value="Feel confident and comfortable in my body"/><span>Feel confident and comfortable in my body</span></label>
 </div></section>
-<section class="interest question"><p class="eyebrow">4 · What's been hard</p><h2>Which of these sounds most like you?</h2>
-<div class="interest options">
-<label class="interest option"><input name="frustration" required="" type="radio" value="I've tried diets but the weight keeps coming back"/><span>I've tried diets but the weight keeps coming back</span></label>
-<label class="interest option"><input name="frustration" type="radio" value="I'm eating fairly well, but my body is changing anyway"/><span>I'm eating fairly well, but my body is changing anyway</span></label>
-<label class="interest option"><input name="frustration" type="radio" value="I don't know what I should actually be eating anymore"/><span>I don't know what I should actually be eating anymore</span></label>
-<label class="interest option"><input name="frustration" type="radio" value="I struggle to stay consistent despite knowing what to do"/><span>I struggle to stay consistent despite knowing what to do</span></label>
-<label class="interest option"><input name="frustration" type="radio" value="Perimenopause / menopause has changed things for me"/><span>Perimenopause / menopause has changed things for me</span></label>
-<label class="interest option"><input name="frustration" type="radio" value="I feel stuck and don't know where to start"/><span>I feel stuck and don't know where to start</span></label>
+<section class="interest-question"><p class="eyebrow">4 · What's been hard</p><h2>Which of these sounds most like you?</h2>
+<div class="interest-options">
+<label class="interest-option"><input name="frustration" required="" type="radio" value="I've tried diets but the weight keeps coming back"/><span>I've tried diets but the weight keeps coming back</span></label>
+<label class="interest-option"><input name="frustration" type="radio" value="I'm eating fairly well, but my body is changing anyway"/><span>I'm eating fairly well, but my body is changing anyway</span></label>
+<label class="interest-option"><input name="frustration" type="radio" value="I don't know what I should actually be eating anymore"/><span>I don't know what I should actually be eating anymore</span></label>
+<label class="interest-option"><input name="frustration" type="radio" value="I struggle to stay consistent despite knowing what to do"/><span>I struggle to stay consistent despite knowing what to do</span></label>
+<label class="interest-option"><input name="frustration" type="radio" value="Perimenopause / menopause has changed things for me"/><span>Perimenopause / menopause has changed things for me</span></label>
+<label class="interest-option"><input name="frustration" type="radio" value="I feel stuck and don't know where to start"/><span>I feel stuck and don't know where to start</span></label>
 </div></section>
-<section class="interest question"><p class="eyebrow">5 · Readiness</p><h2>How ready are you to make a change?</h2>
-<div class="interest options">
-<label class="interest option"><input name="readiness" required="" type="radio" value="Just exploring"/><span>I'm just exploring what's available</span></label>
-<label class="interest option"><input name="readiness" type="radio" value="Seriously considering support"/><span>I've been thinking about getting support and want to understand how it works</span></label>
-<label class="interest option"><input name="readiness" type="radio" value="Ready to make a change"/><span>I'm ready to make a change and am looking for the right coach</span></label>
-<label class="interest option"><input name="readiness" type="radio" value="Ready to start if it feels right"/><span>I'm ready to start if I feel NourisHer is the right fit</span></label>
+<section class="interest-question"><p class="eyebrow">5 · Readiness</p><h2>How ready are you to make a change?</h2>
+<div class="interest-options">
+<label class="interest-option"><input name="readiness" required="" type="radio" value="Just exploring"/><span>I'm just exploring what's available</span></label>
+<label class="interest-option"><input name="readiness" type="radio" value="Seriously considering support"/><span>I've been thinking about getting support and want to understand how it works</span></label>
+<label class="interest-option"><input name="readiness" type="radio" value="Ready to make a change"/><span>I'm ready to make a change and am looking for the right coach</span></label>
+<label class="interest-option"><input name="readiness" type="radio" value="Ready to start if it feels right"/><span>I'm ready to start if I feel NourisHer is the right fit</span></label>
 </div></section>
-<section class="interest question"><p class="eyebrow">6 · Timing</p><h2>If NourisHer feels like the right fit, when would you ideally like to start?</h2>
-<div class="interest options">
-<label class="interest option"><input name="timeline" required="" type="radio" value="As soon as possible"/><span>As soon as possible</span></label>
-<label class="interest option"><input name="timeline" type="radio" value="Within the next month"/><span>Within the next month</span></label>
-<label class="interest option"><input name="timeline" type="radio" value="Within 2 3 months"/><span>Within the next 2 3 months</span></label>
-<label class="interest option"><input name="timeline" type="radio" value="Exploring for now"/><span>I'm exploring for now</span></label>
+<section class="interest-question"><p class="eyebrow">6 · Timing</p><h2>If NourisHer feels like the right fit, when would you ideally like to start?</h2>
+<div class="interest-options">
+<label class="interest-option"><input name="timeline" required="" type="radio" value="As soon as possible"/><span>As soon as possible</span></label>
+<label class="interest-option"><input name="timeline" type="radio" value="Within the next month"/><span>Within the next month</span></label>
+<label class="interest-option"><input name="timeline" type="radio" value="Within 2–3 months"/><span>Within the next 2 3 months</span></label>
+<label class="interest-option"><input name="timeline" type="radio" value="Exploring for now"/><span>I'm exploring for now</span></label>
 </div></section>
-<section class="interest question"><p class="eyebrow">7 · In your words</p><h2>What made you look for support now?</h2><p class="helper">A sentence or two is enough.</p>
-<div class="form field"><textarea id="interest why" maxlength="1200" name="why_now" placeholder="Tell Sushma what is happening and what you'd like to change..." required="" rows="4"></textarea></div></section>
-<div class="iv2 actions" style="justify content:center;margin top:24px"><button class="iv2 btn iv2 btn primary" type="submit">I'd like to explore NourisHer →</button></div>
-<p class="interest footnote">By submitting, you agree that Sushma may contact you about NourisHer Transformation. Your information is handled according to our Privacy Policy.</p>
+<section class="interest-question"><p class="eyebrow">7 · In your words</p><h2>What made you look for support now?</h2><p class="helper">A sentence or two is enough.</p>
+<div class="form-field"><textarea id="interest-why" maxlength="1200" name="why_now" placeholder="Tell Sushma what is happening and what you'd like to change..." required="" rows="4"></textarea></div></section>
+<div class="iv2-actions" style="justify-content:center;margin-top:24px"><button class="iv2-btn iv2-btn-primary" type="submit">I'd like to explore NourisHer →</button></div>
+<p class="interest-footnote">By submitting, you agree that Sushma may contact you about NourisHer Transformation. Your information is handled according to our Privacy Policy.</p>
 </form>
-<section aria live="polite" class="interest success hidden" id="interest success"><div class="interest success card">
-<p class="eyebrow">NEXT STEP</p><h2>Thank you, <span id="success name">there</span>. ❤️</h2>
+<section aria-live="polite" class="interest-success hidden" id="interest-success"><div class="interest-success-card">
+<p class="eyebrow">NEXT STEP</p><h2>Thank you, <span id="success-name">there</span>. ❤️</h2>
 <p>Sushma has received your details.</p>
 <p><strong>Ready to take the next step?</strong></p>
 <p>The Clarity Call with Sushma is a focused conversation to understand where you are, what you are looking for and whether NourisHer Transformation is the right fit for you.</p>
 
-<div id="payment step" class="interest step block">
-  <span class="interest step badge">Step 1</span>
-  <h3 class="interest step title">Secure your Clarity Call</h3>
-  <p class="interest step copy">Make the ₹499 commitment to continue. This confirms you are serious about exploring NourisHer Transformation™ with Sushma.</p>
-  <p class="interest commit note">The ₹499 is not an additional programme charge. If you join NourisHer Transformation™, it will be adjusted against your programme fee.</p>
-  <div class="interest action row">
-    <a class="btn btn primary" href="#" id="pay button" target="_blank" rel="noopener">Pay ₹499 commitment</a>
+<div id="payment-step" class="interest-step-block">
+  <span class="interest-step-badge">Step 1</span>
+  <h3 class="interest-step-title">Secure your Clarity Call</h3>
+  <p class="interest-step-copy">Make the ₹499 commitment to continue. This confirms you are serious about exploring NourisHer Transformation™ with Sushma.</p>
+  <p class="interest-commit-note">The ₹499 is not an additional programme charge. If you join NourisHer Transformation™, it will be adjusted against your programme fee.</p>
+  <div class="interest-action-row">
+    <a class="btn btn-primary" href="#" id="pay-button" target="_blank" rel="noopener">Pay ₹499 commitment</a>
   </div>
 </div>
 
-<p id="payment wait" class="interest helper note"><span id="payment copy">Complete the payment in the new tab. This page will automatically confirm your payment.</span></p>
+<p id="payment-wait" class="interest-helper-note"><span id="payment-copy">Complete the payment in the new tab. This page will automatically confirm your payment.</span></p>
 
-<div id="payment confirming" class="interest step block hidden">
-  <span class="interest step badge soft">Confirming</span>
-  <div class="interest status row">
-    <div class="interest status button waiting">Confirming your payment…</div>
+<div id="payment-confirming" class="interest-step-block hidden">
+  <span class="interest-step-badge soft">Confirming</span>
+  <div class="interest-status-row">
+    <div class="interest-status-button waiting">Confirming your payment…</div>
   </div>
-  <p class="interest helper note">This usually takes a few moments.</p>
+  <p class="interest-helper-note">This usually takes a few moments.</p>
 </div>
 
-<div id="booking step" class="interest step block hidden">
-  <span class="interest step badge">Step 2</span>
-  <div class="interest status row">
-    <div class="interest status button complete">Payment received ✓</div>
+<div id="booking-step" class="interest-step-block hidden">
+  <span class="interest-step-badge">Step 2</span>
+  <div class="interest-status-row">
+    <div class="interest-status-button complete">Payment received ✓</div>
   </div>
-  <p id="booking amount" class="interest helper note">Your ₹499 commitment has been received. If you join NourisHer Transformation™, it will be adjusted against your programme fee.</p>
-  <p class="interest step copy">You are ready to book your Clarity Call with Sushma.</p>
-  <div class="interest action row">
-    <a class="btn btn secondary" href="https://share.synamate.com/widget/booking/IBwI80BhwMVqhD9qvMXF" id="clarity booking button" target="_blank" rel="noopener">Book my Clarity Call →</a>
+  <p id="booking-amount" class="interest-helper-note">Your ₹499 commitment has been received. If you join NourisHer Transformation™, it will be adjusted against your programme fee.</p>
+  <p class="interest-step-copy">You are ready to book your Clarity Call with Sushma.</p>
+  <div class="interest-action-row">
+    <a class="btn btn-secondary" href="https://share.synamate.com/widget/booking/IBwI80BhwMVqhD9qvMXF" id="clarity-booking-button" target="_blank" rel="noopener">Book my Clarity Call →</a>
   </div>
-  <div id="booking confirming" class="interest step block hidden">
-    <div class="interest status row">
-      <div class="interest status button waiting">Waiting for your booking confirmation…</div>
+  <div id="booking-confirming" class="interest-step-block hidden">
+    <div class="interest-status-row">
+      <div class="interest-status-button waiting">Waiting for your booking confirmation…</div>
     </div>
-    <p class="interest helper note">Once Synamate confirms your appointment, this page will update automatically.</p>
+    <p class="interest-helper-note">Once Synamate confirms your appointment, this page will update automatically.</p>
   </div>
-  <div id="booking complete" class="interest step block hidden">
-    <div class="interest status row">
-      <div class="interest status button complete">Clarity Call booked ✓</div>
+  <div id="booking-complete" class="interest-step-block hidden">
+    <div class="interest-status-row">
+      <div class="interest-status-button complete">Clarity Call booked ✓</div>
     </div>
-    <p class="interest helper note">You are all set. Sushma has your details and your booking.</p>
+    <p class="interest-helper-note">You are all set. Sushma has your details and your booking.</p>
   </div>
 </div>
 
-<p id="payment error" class="interest error copy hidden"></p>
+<p id="payment-error" class="interest-error-copy hidden"></p>
 </div></section>
 </div>
 </div></section>
 </main>
 
 </main>
-<footer class="iv2 footer"><div class="iv2 wrap iv2 footer inner"><span>© 2026 Eat Well Live Well · NourisHer Transformation™</span><span>Coaching by Sushma · Chennai, India</span><a href="/privacy policy">Privacy Policy</a></div></footer>
-<script src="/static/transformation interest.js?v=9"></script>
+<footer class="iv2-footer"><div class="iv2-wrap iv2-footer-inner"><span>© 2026 Eat Well Live Well · NourisHer Transformation™</span><span>Coaching by Sushma · Chennai, India</span><a href="/privacy-policy">Privacy Policy</a></div></footer>
+<script src="/static/transformation-interest.js?v=9"></script>
 </body>
 </html>
