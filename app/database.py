@@ -356,6 +356,7 @@ def create_database() -> None:
                     week_number INTEGER NOT NULL,
                     phase TEXT NOT NULL,
                     title TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT '',
                     start_date DATE NOT NULL,
                     end_date DATE NOT NULL,
                     content_enabled BOOLEAN NOT NULL DEFAULT FALSE,
@@ -394,6 +395,7 @@ def create_database() -> None:
             )
             for statement in (
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS phase TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS description TEXT",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS title TEXT",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS start_date DATE",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS end_date DATE",
@@ -451,6 +453,32 @@ def create_database() -> None:
             cursor.execute(
                 """
                 UPDATE foundations_weeks
+                SET description = CASE week_number
+                    WHEN 1 THEN 'Understand the NourisHer approach and make the first small changes feel easy to repeat.'
+                    WHEN 2 THEN 'Build the core habits with simple, repeatable actions.'
+                    WHEN 3 THEN 'Add the next layer without making the week overwhelming.'
+                    WHEN 4 THEN 'Make the foundations practical for everyday life.'
+                    WHEN 5 THEN 'Keep showing up and strengthen consistency.'
+                    WHEN 6 THEN 'Repeat what works before adding more.'
+                    WHEN 7 THEN 'Bring the core actions together.'
+                    WHEN 8 THEN 'Build your full set of foundational actions.'
+                    WHEN 9 THEN 'Adapt the foundations to busy weeks.'
+                    WHEN 10 THEN 'Practise your habits around eating out and social life.'
+                    WHEN 11 THEN 'Handle travel and changing routines with confidence.'
+                    WHEN 12 THEN 'Adapt when stress and poor sleep get in the way.'
+                    WHEN 13 THEN 'Keep building independence with your habits.'
+                    WHEN 14 THEN 'Build confidence in your own decisions.'
+                    WHEN 15 THEN 'Make the habits sustainable for the long term.'
+                    WHEN 16 THEN 'Own the habits and continue without constantly starting over.'
+                    ELSE COALESCE(description, '')
+                END
+                WHERE description IS NULL
+                """
+            )
+
+            cursor.execute(
+                """
+                UPDATE foundations_weeks
                 SET phase = CASE
                     WHEN week_number BETWEEN 1 AND 4 THEN 'Build'
                     WHEN week_number BETWEEN 5 AND 8 THEN 'Practise'
@@ -465,35 +493,36 @@ def create_database() -> None:
             cursor.execute(
                 """
                 INSERT INTO foundations_weeks (
-                    cohort_id, week_number, phase, title, start_date, end_date
+                    cohort_id, week_number, phase, title, description, start_date, end_date
                 )
                 SELECT
                     c.id,
                     v.week_number,
                     v.phase,
                     v.title,
+                    v.description,
                     c.start_date + ((v.week_number - 1) * INTERVAL '7 days')::interval,
                     c.start_date + ((v.week_number * 7 - 1) * INTERVAL '1 day')::interval
                 FROM foundations_cohorts c
                 CROSS JOIN (
                     VALUES
-                        (1, 'Build', 'Start here'),
-                        (2, 'Build', 'Build the basics'),
-                        (3, 'Build', 'Add the next layer'),
-                        (4, 'Build', 'Make it practical'),
-                        (5, 'Practise', 'Keep showing up'),
-                        (6, 'Practise', 'Repeat before adding'),
-                        (7, 'Practise', 'Build the full set'),
-                        (8, 'Practise', 'Your eight actions'),
-                        (9, 'Adapt', 'Busy weeks'),
-                        (10, 'Adapt', 'Eating out and social life'),
-                        (11, 'Adapt', 'Travel and changing routines'),
-                        (12, 'Adapt', 'Stress and poor sleep'),
-                        (13, 'Own', 'Keep building'),
-                        (14, 'Own', 'Build confidence'),
-                        (15, 'Own', 'Make it sustainable'),
-                        (16, 'Own', 'Own the habits')
-                ) AS v(week_number, phase, title)
+                        (1, 'Build', 'Start here', 'Understand the NourisHer approach and make the first small changes feel easy to repeat.'),
+                        (2, 'Build', 'Build the basics', 'Build the core habits with simple, repeatable actions.'),
+                        (3, 'Build', 'Add the next layer', 'Add the next layer without making the week overwhelming.'),
+                        (4, 'Build', 'Make it practical', 'Make the foundations practical for everyday life.'),
+                        (5, 'Practise', 'Keep showing up', 'Keep showing up and strengthen consistency.'),
+                        (6, 'Practise', 'Repeat before adding', 'Repeat what works before adding more.'),
+                        (7, 'Practise', 'Build the full set', 'Bring the core actions together.'),
+                        (8, 'Practise', 'Your eight actions', 'Build your full set of foundational actions.'),
+                        (9, 'Adapt', 'Busy weeks', 'Adapt the foundations to busy weeks.'),
+                        (10, 'Adapt', 'Eating out and social life', 'Practise your habits around eating out and social life.'),
+                        (11, 'Adapt', 'Travel and changing routines', 'Handle travel and changing routines with confidence.'),
+                        (12, 'Adapt', 'Stress and poor sleep', 'Adapt when stress and poor sleep get in the way.'),
+                        (13, 'Own', 'Keep building', 'Keep building independence with your habits.'),
+                        (14, 'Own', 'Build confidence', 'Build confidence in your own decisions.'),
+                        (15, 'Own', 'Make it sustainable', 'Make the habits sustainable for the long term.'),
+                        (16, 'Own', 'Own the habits', 'Own the habits and continue without constantly starting over.')
+                ) AS v(week_number, phase, title, description)
                 WHERE c.name = 'NourisHer Foundations — January 2027'
                 ON CONFLICT (cohort_id, week_number) DO NOTHING
                 """
