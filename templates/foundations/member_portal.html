@@ -124,28 +124,29 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
   </section>
 
   {% if selected_week.published %}
+    {% if selected_week.content_enabled %}
+      <section class="fm-card">
+        <div class="fm-week">Learn</div><h2>Learn this week</h2>
+        {% if selected_week.member_content %}
+          <div class="content-block" style="white-space:pre-wrap;overflow-wrap:anywhere">{{ selected_week.member_content }}</div>
+        {% else %}<p class="empty">Learning material will be added soon.</p>{% endif %}
+      </section>
+    {% endif %}
+
     {% if selected_week.actions_enabled %}
       <section class="fm-card">
-        <div class="section-top"><div><div class="fm-week">Actions</div><h2>Your actions this week</h2></div><span class="hint">Mark each action complete when you've done it.</span></div>
+        <div class="section-top"><div><div class="fm-week">Actions</div><h2>Practise this week</h2></div><span class="hint">Mark each action complete when you've done it.</span></div>
         <div class="actions">
-          {% for item in curriculum.active_actions if item.week_number == selected_week.week_number %}
+          {% for item in curriculum.active_actions %}
             <form class="action-row" method="post" action="/foundations/member/{{ request.path_params.access_token }}/action">
               <input type="hidden" name="curriculum_id" value="{{ item.id }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
               <button class="action-check {{ 'done' if action_state.get(item.id) else '' }}" type="submit" name="completed" value="{{ 'false' if action_state.get(item.id) else 'true' }}" aria-label="Mark action {{ item.title }} {{ 'incomplete' if action_state.get(item.id) else 'complete' }}">
                 <span class="check">{{ '✓' if action_state.get(item.id) else '' }}</span>
-                <span><strong>{{ item.title }}</strong><small>{{ item.body|replace('\n',' · ') }}</small></span>
+                <span><strong>{{ item.title }} · {{ "New" if item.week_number == selected_week.week_number else "Continuing" }}</strong><small>{{ item.body|replace('\n',' · ') }}</small></span>
               </button>
             </form>
           {% else %}<p class="empty">No actions have been published for this week yet.</p>{% endfor %}
         </div>
-      </section>
-    {% endif %}
-
-    {% if selected_week.content_enabled %}
-      <section class="fm-card">
-        <div class="fm-week">Learn</div><h2>This week's content</h2>
-        {% for item in curriculum.group %}<div class="content-block"><h3>{{ item.title }}</h3>{% for line in item.body.split('\n') %}<p>{{ line }}</p>{% endfor %}</div>{% endfor %}
-        {% for item in curriculum.coaching %}<div class="content-block"><h3>{{ item.title }}</h3>{% for line in item.body.split('\n') %}<p>{{ line }}</p>{% endfor %}</div>{% endfor %}
       </section>
     {% endif %}
 

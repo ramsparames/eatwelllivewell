@@ -1,3 +1,6 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from fastapi import APIRouter, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -64,7 +67,7 @@ def _get_cohort():
 
 
 @router.get("/dashboard/foundations/workspace", response_class=HTMLResponse)
-def foundations_workspace(request: Request, tab: str = "current", week: int = 1):
+def foundations_workspace(request: Request, tab: str = "current", week: int | None = None):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
     if templates is None:
@@ -75,6 +78,10 @@ def foundations_workspace(request: Request, tab: str = "current", week: int = 1)
         return RedirectResponse("/dashboard/foundations", status_code=303)
 
     weeks = get_foundations_weeks(cohort["id"])
+    if week is None:
+        today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+        current = next((w for w in weeks if w["start_date"] <= today <= w["end_date"]), None)
+        week = current["week_number"] if current else (weeks[-1]["week_number"] if weeks and today > weeks[-1]["end_date"] else 1)
     week = max(1, min(16, week))
     selected = get_foundations_week(cohort["id"], week)
     reflections = get_foundations_reflections_for_week(cohort["id"], week)
@@ -114,6 +121,7 @@ def foundations_manage_week(
     strength_session_date: str = Form(""),
     strength_session_time: str = Form(""),
     strength_session_url: str = Form(""),
+    member_content: str = Form(""),
 ):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
@@ -138,6 +146,7 @@ def foundations_manage_week(
             strength_session_date,
             strength_session_time,
             strength_session_url,
+            member_content,
         )
     return RedirectResponse(
         f"/dashboard/foundations/workspace?tab=manage&week={week}",

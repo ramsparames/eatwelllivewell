@@ -122,6 +122,7 @@ def create_database() -> None:
                         ON DELETE SET NULL,
 
                     name TEXT NOT NULL,
+                    email TEXT NOT NULL DEFAULT '',
                     phone TEXT NOT NULL,
                     age_range TEXT NOT NULL DEFAULT '',
                     occupation TEXT NOT NULL,
@@ -154,6 +155,13 @@ def create_database() -> None:
                 """
                 ALTER TABLE transformation_interest_leads
                 ADD COLUMN IF NOT EXISTS country TEXT NOT NULL DEFAULT ''
+                """
+            )
+
+            cursor.execute(
+                """
+                ALTER TABLE transformation_interest_leads
+                ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT ''
                 """
             )
 
@@ -567,11 +575,28 @@ def create_database() -> None:
                     curriculum_id BIGINT NOT NULL,
                     completed BOOLEAN NOT NULL DEFAULT TRUE,
                     completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                    UNIQUE (client_id, curriculum_id)
+                    UNIQUE (client_id, cohort_id, week_number, curriculum_id)
                 )
                 """
             )
 
+            cursor.execute(
+                """
+                ALTER TABLE foundations_action_completions
+                DROP CONSTRAINT IF EXISTS foundations_action_completions_client_id_curriculum_id_key
+                """
+            )
+            cursor.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS foundations_action_completions_week_key
+                ON foundations_action_completions (client_id, cohort_id, week_number, curriculum_id)
+                """
+            )
+            cursor.execute(
+                """
+                ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS member_content TEXT NOT NULL DEFAULT ''
+                """
+            )
             cursor.execute(
                 """
                 CREATE TABLE IF NOT EXISTS foundations_community_posts (
@@ -1277,6 +1302,7 @@ def save_transformation_interest(
     *,
     snapshot_id: int | None,
     name: str,
+    email: str,
     phone: str,
     country: str,
     age_range: str,
@@ -1331,6 +1357,7 @@ def save_transformation_interest(
                 INSERT INTO transformation_interest_leads (
                     snapshot_id,
                     name,
+                    email,
                     phone,
                     country,
                     age_range,
@@ -1344,7 +1371,7 @@ def save_transformation_interest(
                     status
                 )
                 VALUES (
-                    %s, %s, %s, %s, %s, %s, %s::jsonb,
+                    %s, %s, %s, %s, %s, %s, %s, %s::jsonb,
                     %s, %s, %s, %s, %s, 'pending'
                 )
                 RETURNING id
@@ -1352,6 +1379,7 @@ def save_transformation_interest(
                 (
                     linked_snapshot_id,
                     name,
+                    email,
                     phone,
                     country,
                     age_range,
@@ -1634,6 +1662,7 @@ def update_foundations_week(
     strength_session_date: str | None = None,
     strength_session_time: str | None = None,
     strength_session_url: str | None = None,
+    member_content: str = '',
 ) -> bool:
     with get_connection() as connection:
         with connection.cursor() as cursor:
@@ -1655,6 +1684,7 @@ def update_foundations_week(
                     strength_session_date = NULLIF(%s, '')::date,
                     strength_session_time = NULLIF(%s, '')::time,
                     strength_session_url = %s,
+                    member_content = %s,
                     published = %s,
                     updated_at = NOW()
                 WHERE cohort_id = %s AND week_number = %s
@@ -1674,6 +1704,7 @@ def update_foundations_week(
                     strength_session_date or "",
                     strength_session_time or "",
                     strength_session_url,
+                    member_content,
                     published,
                     cohort_id,
                     week_number,
@@ -1738,7 +1769,7 @@ def set_foundations_action_completion(client_id: int, cohort_id: int, week_numbe
                     INSERT INTO foundations_action_completions
                         (client_id, cohort_id, week_number, curriculum_id, completed)
                     VALUES (%s,%s,%s,%s,TRUE)
-                    ON CONFLICT (client_id, curriculum_id) DO UPDATE
+                    ON CONFLICT (client_id, cohort_id, week_number, curriculum_id) DO UPDATE
                     SET completed = TRUE, completed_at = NOW()
                     """,
                     (client_id, cohort_id, week_number, curriculum_id),
@@ -1747,9 +1778,9 @@ def set_foundations_action_completion(client_id: int, cohort_id: int, week_numbe
                 cursor.execute(
                     """
                     DELETE FROM foundations_action_completions
-                    WHERE client_id=%s AND curriculum_id=%s
+                    WHERE client_id=%s AND cohort_id=%s AND week_number=%s AND curriculum_id=%s
                     """,
-                    (client_id, curriculum_id),
+                    (client_id, cohort_id, week_number, curriculum_id),
                 )
 
 
@@ -3528,6 +3559,7 @@ def get_transformation_interests() -> list[dict[str, Any]]:
                     i.id,
                     i.snapshot_id,
                     i.name,
+                    i.email,
                     i.phone,
                     i.age_range,
                     i.occupation,
@@ -3608,6 +3640,7 @@ def get_transformation_interest_by_id(
                     id,
                     snapshot_id,
                     name,
+                    email,
                     phone,
                     age_range,
                     occupation,

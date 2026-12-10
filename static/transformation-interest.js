@@ -16,16 +16,13 @@
 
   const nameField = form.querySelector('[name="name"]');
   const phoneField = form.querySelector('[name="phone"]');
+  const emailField = form.querySelector('[name="email"]');
   if (savedLead.name && nameField) nameField.value = savedLead.name;
   if (savedLead.phone && phoneField) phoneField.value = savedLead.phone;
+  if (savedLead.email && emailField) emailField.value = savedLead.email;
 
   const goalBoxes = [...form.querySelectorAll('input[name="goals"]')];
-  goalBoxes.forEach((box) => box.addEventListener("change", () => {
-    if (goalBoxes.filter((item) => item.checked).length > 2) {
-      box.checked = false;
-      alert("Please choose up to two priorities.");
-    }
-  }));
+
 
   function setPaymentAmount(amountRupees) {
     const payButton = document.getElementById("pay-button");
@@ -142,10 +139,12 @@
     const snapshotId = querySnapshotId || savedLead.snapshotId || null;
     const payload = {
       name: nameField?.value.trim() || "",
+      email: emailField?.value.trim() || "",
       phone: phoneField?.value.trim() || "",
+      country: "India",
       age_range: form.querySelector('[name="age_range"]:checked')?.value || "",
       occupation: form.querySelector('[name="occupation"]:checked')?.value || "",
-      goals: goalBoxes.filter((item) => item.checked).map((item) => item.value),
+      goals: form.querySelector('[name="goals"]:checked') ? [form.querySelector('[name="goals"]:checked').value] : [],
       frustration: form.querySelector('[name="frustration"]:checked')?.value || "",
       readiness: form.querySelector('[name="readiness"]:checked')?.value || "",
       timeline: form.querySelector('[name="timeline"]:checked')?.value || "",
@@ -183,36 +182,11 @@
         throw new Error(paymentData.detail || "We couldn't prepare the payment. Please try again.");
       }
 
-      form.classList.add("hidden");
-      if (success) success.classList.remove("hidden");
-      if (successName) successName.textContent = payload.name || "there";
-
-      setPaymentAmount(paymentData.amount_rupees);
-
-      const bookingButton = document.getElementById("clarity-booking-button");
-      if (bookingButton) {
-        try {
-          const bookingUrl = new URL(bookingButton.href);
-          bookingUrl.searchParams.set("name", payload.name);
-          bookingUrl.searchParams.set("full_name", payload.name);
-          bookingUrl.searchParams.set("phone", payload.phone);
-          bookingButton.href = bookingUrl.toString();
-        } catch (_) {}
-        bookingButton.addEventListener("click", () => startBookingWatch(interestId));
-      }
-
-      const payButton = document.getElementById("pay-button");
-      if (payButton) {
-        payButton.href = paymentData.payment_url;
-        payButton.addEventListener("click", () => {
-          const wait = document.getElementById("payment-wait");
-          if (wait) wait.classList.add("hidden");
-          const confirming = document.getElementById("payment-confirming");
-          if (confirming) confirming.classList.remove("hidden");
-          pollPayment(interestId);
-        }, { once: true });
-      }
-      success?.scrollIntoView({ behavior: "smooth", block: "start" });
+      sessionStorage.setItem("transformation_interest_id", String(interestId));
+      sessionStorage.setItem("transformation_interest_name", payload.name || "there");
+      sessionStorage.setItem("transformation_interest_payment_url", paymentData.payment_url || "");
+      sessionStorage.setItem("transformation_interest_amount", String(paymentData.amount_rupees || 499));
+      window.location.href = "/transformation-interest-next-step";
     } catch (error) {
       console.error("Transformation interest submission failed:", error);
       alert(error.message || "We couldn't send your enquiry. Please try again.");

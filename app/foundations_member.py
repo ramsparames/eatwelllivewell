@@ -39,12 +39,12 @@ def foundations_member_portal(request: Request, access_token: str):
 
     weeks = get_foundations_weeks(member["cohort_id"])
     published_weeks = [w for w in weeks if w["published"]]
-    today = date.today()
+    today = datetime.now(ZoneInfo('Asia/Kolkata')).date()
     current = next((w for w in published_weeks if w["start_date"] <= today <= w["end_date"]), None)
     if current is None:
         current = next((w for w in published_weeks if w["start_date"] >= today), None)
     if current is None:
-        current = published_weeks[0] if published_weeks else (weeks[0] if weeks else None)
+        current = published_weeks[-1] if published_weeks else (weeks[0] if weeks else None)
     requested_week = request.query_params.get("week")
     selected_week = current
     if requested_week:
@@ -83,6 +83,12 @@ def foundations_member_portal(request: Request, access_token: str):
 @router.post("/foundations/member/{access_token}/action")
 def foundations_member_action(request: Request, access_token: str, curriculum_id: int = Form(...), week: int = Form(...), completed: bool = Form(False)):
     member = _member_or_404(access_token)
+    selected = get_foundations_week(member["cohort_id"], week)
+    if not selected or not selected["published"] or not selected["actions_enabled"]:
+        raise HTTPException(status_code=403, detail="Actions are not available for this week")
+    allowed = get_foundations_curriculum(member["cohort_id"], week)["active_actions"]
+    if not any(item["id"] == curriculum_id for item in allowed):
+        raise HTTPException(status_code=404, detail="Action not found for this week")
     set_foundations_action_completion(member["client_id"], member["cohort_id"], week, curriculum_id, completed)
     return RedirectResponse(f"/foundations/member/{access_token}?tab=week&week={week}", status_code=303)
 
@@ -106,5 +112,8 @@ def foundations_member_private(request: Request, access_token: str, body: str = 
 @router.post("/foundations/member/{access_token}/reflection")
 def foundations_member_reflection(request: Request, access_token: str, week: int = Form(...), reflection: str = Form(...)):
     member = _member_or_404(access_token)
+    selected = get_foundations_week(member["cohort_id"], week)
+    if not selected or not selected["published"] or not selected["reflection_enabled"]:
+        raise HTTPException(status_code=403, detail="Reflection is not available for this week")
     save_foundations_reflection(member["client_id"], member["cohort_id"], week, reflection)
     return RedirectResponse(f"/foundations/member/{access_token}?tab=week&week={week}", status_code=303)

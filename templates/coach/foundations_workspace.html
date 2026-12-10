@@ -50,9 +50,9 @@
     <h1>Weekly programme workspace</h1>
     <p class="fw-sub">Prepare each week once, publish what members need, and keep the member experience simple.</p>
     <nav class="fw-nav">
-      <a class="{{ 'active' if tab == 'current' else '' }}" href="/dashboard/foundations/workspace?tab=current&week=1">Current week</a>
+      <a class="{{ 'active' if tab == 'current' else '' }}" href="/dashboard/foundations/workspace?tab=current">Current week</a>
       <a class="{{ 'active' if tab == 'history' else '' }}" href="/dashboard/foundations/workspace?tab=history&week=1">History</a>
-      <a class="{{ 'active' if tab == 'manage' else '' }}" href="/dashboard/foundations/workspace?tab=manage&week=1">Manage week</a>
+      <a class="{{ 'active' if tab == 'manage' else '' }}" href="/dashboard/foundations/workspace?tab=manage">Manage week</a>
       <a href="/dashboard/foundations">Cohort overview</a>
     </nav>
   </section>
@@ -82,72 +82,45 @@
           <p class="fw-note">Prepare the week at the end of the previous week. Members only see items that you enable and publish.</p>
           <form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage">
             <input type="hidden" name="week" value="{{ selected_week.week_number }}">
-            <label class="fw-toggle">
-              <span><strong>Content</strong><span>Make this week's learning/content available.</span></span>
+            <section class="fw-curriculum-box">
+              <h3>1. Curriculum / Coach Teaching</h3>
+              <p class="fw-note">Coach only — never published to the member portal.</p>
+              {% for key, heading in [('group','Group teaching'),('coaching','Coaching discussion'),('strength','Strength curriculum'),('milestone','Milestone')] %}
+                <h4>{{ heading }}</h4>
+                {% for item in curriculum[key] %}
+                  <div class="fw-curriculum-content"><strong>{{ item.title }}</strong>{% for line in item.body.split('\n') %}<p>{{ line }}</p>{% endfor %}</div>
+                {% else %}<p class="fw-note">Nothing planned for this section.</p>{% endfor %}
+              {% endfor %}
+            </section>
+            <section class="fw-curriculum-box">
+              <h3>2. Member Content</h3>
+              <label class="fw-toggle">
+              <span><strong>Show member content</strong><span>Make this week's learning/content available.</span></span>
               <input type="checkbox" name="content_enabled" {% if selected_week.content_enabled %}checked{% endif %}>
             </label>
-            <label class="fw-toggle">
+              <div class="fw-field"><label for="member_content">Member-facing learning material</label><textarea id="member_content" name="member_content" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:10px" placeholder="Write the key takeaways and resources for members.">{{ selected_week.member_content or '' }}</textarea></div>
+            </section>
+            <section class="fw-curriculum-box">
+              <h3>3. Member Actions</h3>
+              <label class="fw-toggle">
               <span><strong>Actions</strong><span>Show the week's actions for members to complete.</span></span>
               <input type="checkbox" name="actions_enabled" {% if selected_week.actions_enabled %}checked{% endif %}>
             </label>
-            <section class="fw-curriculum-box">
-              <div class="fw-section-head">
-                <div>
-                  <strong>Week {{ selected_week.week_number }} actions</strong>
-                  <span>These are the actions from the Foundations curriculum. Enable Actions above to make them visible to members.</span>
-                </div>
-                <span class="fw-count">{{ curriculum.active_actions|length }} action{{ '' if curriculum.active_actions|length == 1 else 's' }}</span>
-              </div>
               {% for action in curriculum.active_actions %}
-                <div class="fw-curriculum-action">
-                  <span class="fw-action-number">{{ loop.index }}</span>
-                  <div><strong>{{ action.title }}</strong><p>{{ action.body|replace('\n',' · ') }}</p></div>
-                </div>
-              {% else %}
-                <div class="fw-empty">No curriculum actions have been loaded for this week.</div>
-              {% endfor %}
+                <div class="fw-curriculum-action"><span class="fw-action-number">{{ loop.index }}</span><div><strong>{{ action.title }} · {{ 'New this week' if action.week_number == selected_week.week_number else 'Continuing from week ' ~ action.week_number }}</strong><p>{{ action.body|replace('\n',' · ') }}</p></div></div>
+              {% else %}<p class="fw-note">No actions planned.</p>{% endfor %}
             </section>
             <section class="fw-curriculum-box">
-              <div class="fw-section-head">
-                <div>
-                  <strong>Week {{ selected_week.week_number }} content</strong>
-                  <span>Review the teaching content that members will see when Content is enabled.</span>
-                </div>
-                <span class="fw-count">{{ (curriculum.group|length + curriculum.coaching|length) }} section{{ '' if (curriculum.group|length + curriculum.coaching|length) == 1 else 's' }}</span>
-              </div>
-              {% for item in curriculum.group %}
-                <div class="fw-curriculum-content">
-                  <strong>{{ item.title }}</strong>
-                  {% for line in item.body.split('\n') %}<p>{{ line }}</p>{% endfor %}
-                </div>
-              {% endfor %}
-              {% for item in curriculum.coaching %}
-                <div class="fw-curriculum-content">
-                  <strong>{{ item.title }}</strong>
-                  {% for line in item.body.split('\n') %}<p>{{ line }}</p>{% endfor %}
-                </div>
-              {% endfor %}
-              {% if not curriculum.group and not curriculum.coaching %}
-                <div class="fw-empty">No curriculum content has been loaded for this week.</div>
-              {% endif %}
-            </section>
-            <label class="fw-toggle">
+              <h3>4. Sessions</h3>
+              <label class="fw-toggle">
               <span><strong>Group session</strong><span>Make the scheduled group coaching session visible.</span></span>
               <input type="checkbox" name="group_session_enabled" {% if selected_week.group_session_enabled %}checked{% endif %}>
             </label>
-            <label class="fw-toggle">
+              <label class="fw-toggle">
               <span><strong>Strength session</strong><span>Make the week's strength session visible.</span></span>
               <input type="checkbox" name="strength_session_enabled" {% if selected_week.strength_session_enabled %}checked{% endif %}>
             </label>
-            <label class="fw-toggle">
-              <span><strong>Community</strong><span>Open the cohort community space for this week.</span></span>
-              <input type="checkbox" name="community_enabled" {% if selected_week.community_enabled %}checked{% endif %}>
-            </label>
-            <label class="fw-toggle">
-              <span><strong>Reflection</strong><span>Show the weekly reflection/check-in.</span></span>
-              <input type="checkbox" name="reflection_enabled" {% if selected_week.reflection_enabled %}checked{% endif %}>
-            </label>
-            <div class="fw-schedule">
+                          <div class="fw-schedule">
               <section class="fw-schedule-box">
                 <h3>Group coaching session</h3>
                 <div class="fw-field"><label>Session name</label><input name="group_session_title" value="{{ selected_week.group_session_title or '' }}" placeholder="Weekly group coaching"></div>
@@ -163,6 +136,20 @@
                 <div class="fw-field"><label>Meeting/video link</label><input name="strength_session_url" value="{{ selected_week.strength_session_url or '' }}" placeholder="https://..."></div>
               </section>
             </div>
+
+            </section>
+            <section class="fw-curriculum-box">
+              <h3>5. Weekly Reflection</h3>
+              <label class="fw-toggle">
+              <span><strong>Reflection</strong><span>Show the weekly reflection/check-in.</span></span>
+              <input type="checkbox" name="reflection_enabled" {% if selected_week.reflection_enabled %}checked{% endif %}>
+            </label>
+              <p class="fw-note">Members reflect privately; review their submissions under Current week.</p>
+            </section>
+            <label class="fw-toggle">
+              <span><strong>Community</strong><span>Open the cohort community space for this week.</span></span>
+              <input type="checkbox" name="community_enabled" {% if selected_week.community_enabled %}checked{% endif %}>
+            </label>
             <label class="fw-toggle">
               <span><strong>Publish week</strong><span>Members can see the enabled items once this is published.</span></span>
               <input type="checkbox" name="published" {% if selected_week.published %}checked{% endif %}>

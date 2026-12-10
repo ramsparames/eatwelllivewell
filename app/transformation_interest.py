@@ -21,15 +21,16 @@ router = APIRouter()
 
 class TransformationInterestSubmission(BaseModel):
     name: str = Field(min_length=1, max_length=120)
+    email: str = Field(min_length=5, max_length=200)
     phone: str = Field(min_length=7, max_length=30)
     country: str = Field(min_length=1, max_length=100)
     age_range: str = Field(min_length=1, max_length=30)
-    occupation: str = Field(min_length=1, max_length=120)
+    occupation: str = Field(default="", max_length=120)
     goals: list[str] = Field(min_length=1, max_length=2)
-    frustration: str = Field(min_length=1, max_length=500)
-    readiness: str = Field(min_length=1, max_length=200)
-    timeline: str = Field(min_length=1, max_length=100)
-    why_now: str = Field(min_length=3, max_length=1200)
+    frustration: str = Field(default="", max_length=500)
+    readiness: str = Field(default="", max_length=200)
+    timeline: str = Field(default="", max_length=100)
+    why_now: str = Field(default="", max_length=1200)
     source: str = Field(default="direct", max_length=120)
     snapshot_id: int | None = None
     website: str = ""
@@ -43,6 +44,7 @@ def receive_transformation_interest(request: Request, submission: Transformation
     interest_id = save_transformation_interest(
         snapshot_id=submission.snapshot_id,
         name=submission.name.strip(),
+        email=submission.email.strip().lower(),
         phone=submission.phone.strip(),
         country=submission.country.strip(),
         age_range=submission.age_range.strip(),
