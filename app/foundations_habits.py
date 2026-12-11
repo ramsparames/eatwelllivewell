@@ -12,7 +12,7 @@ def active_week(weeks, today):
 
 def action_specs(cohort_id, week):
     rules = {"Action 2": ("once", 1), "Action 4": ("weekly", 2), "Action 5": ("once", 1), "Action 6": ("weekly", 1), "Action 7": ("once", 1)}
-    return [dict(row, frequency=rules.get(row["title"], ("daily", 1))[0], target=rules.get(row["title"], ("daily", 1))[1]) for row in get_foundations_curriculum(cohort_id, week)["active_actions"] if row["title"] != "Action 8"]
+    return [dict(row, frequency=row.get("frequency") or rules.get(row["title"], ("daily", 1))[0], target=row.get("target_count") or rules.get(row["title"], ("daily", 1))[1]) for row in get_foundations_curriculum(cohort_id, week)["active_actions"] if row["title"] != "Action 8" and (row.get("retired_from_week") is None or row["retired_from_week"] > week)]
 
 def logs(cohort_id, client_id=None):
     with get_connection() as conn, conn.cursor() as cur:
@@ -60,3 +60,17 @@ def summarize(specs, week, records, today):
     result["done"]=sum(x["today_done"] for x in result["daily"])
     result["total"]=len(result["daily"])
     return result
+
+def add_curriculum_action(cohort_id, week, body, frequency, target):
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("SELECT id FROM foundations_cohorts WHERE id=%s FOR UPDATE",(cohort_id,))
+        cur.execute("SELECT COALESCE(MAX(id),0)+1 AS next_id FROM foundations_curriculum WHERE cohort_id=%s",(cohort_id,))
+        title = "Custom action " + str(cur.fetchone()["next_id"])
+        cur.execute("""INSERT INTO foundations_curriculum (cohort_id,week_number,section,title,body,sort_order,frequency,target_count)
+        VALUES (%s,%s,'action',%s,%s,1000,%s,%s)""",(cohort_id,week,title,body,frequency,target))
+
+def retire_curriculum_action(cohort_id, week, action_id):
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("""UPDATE foundations_curriculum SET retired_from_week=%s
+        WHERE cohort_id=%s AND id=%s AND section='action' AND week_number<=%s
+        AND (retired_from_week IS NULL OR retired_from_week>%s)""",(week,cohort_id,action_id,week,week))

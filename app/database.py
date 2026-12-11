@@ -701,6 +701,21 @@ def create_database() -> None:
 
             cursor.execute(
                 """
+                ALTER TABLE foundations_curriculum ADD COLUMN IF NOT EXISTS frequency TEXT
+                """
+            )
+            cursor.execute(
+                """
+                ALTER TABLE foundations_curriculum ADD COLUMN IF NOT EXISTS target_count INTEGER
+                """
+            )
+            cursor.execute(
+                """
+                ALTER TABLE foundations_curriculum ADD COLUMN IF NOT EXISTS retired_from_week INTEGER
+                """
+            )
+            cursor.execute(
+                """
                 INSERT INTO foundations_curriculum
                     (cohort_id, week_number, section, title, body, sort_order)
                 SELECT

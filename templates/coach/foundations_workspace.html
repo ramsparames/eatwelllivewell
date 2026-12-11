@@ -95,9 +95,9 @@
 
         {% if tab == 'manage' %}
           <p class="fw-note">Prepare teaching, member resources and sessions. Everything becomes available together when the week opens.</p>
-          <nav class="planner-tabs" aria-label="Curriculum sections">{% for name in ["Teaching","Resources","Actions","Sessions","Reflection"] %}<button type="button" data-pane="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>{% endfor %}</nav><form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage">
+          <nav class="planner-tabs" aria-label="Curriculum sections">{% for name in ["Teaching","Resources","Actions","Sessions"] %}<button type="button" data-pane="{{ name }}" aria-pressed="{{ 'true' if name == section else 'false' }}">{{ name }}</button>{% endfor %}</nav><form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage">
             <input type="hidden" name="week" value="{{ selected_week.week_number }}">
-            <section class="planner-pane" id="pane-Teaching" >
+            <section class="planner-pane" id="pane-Teaching" {% if section != 'Teaching' %}hidden{% endif %}>
               <div class="fw-accordion-body">
               <p class="fw-note">Coach only — never published to the member portal.</p>
               {% for key, heading in [('group','Group teaching'),('coaching','Coaching discussion'),('strength','Strength curriculum'),('milestone','Milestone')] %}
@@ -108,21 +108,18 @@
               {% endfor %}
               </div>
             </section>
-            <section class="planner-pane" id="pane-Resources" hidden>
+            <section class="planner-pane" id="pane-Resources" {% if section != 'Resources' %}hidden{% endif %}>
               <div class="fw-accordion-body">
               
               <div class="fw-field"><label for="member_content">Member-facing learning material</label><textarea id="member_content" name="member_content" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:10px" placeholder="Write the key takeaways and resources for members.">{{ selected_week.member_content or '' }}</textarea></div>
               </div>
             </section>
-            <section class="planner-pane" id="pane-Actions" hidden>
-              <div class="fw-accordion-body">
-              
-              {% for action in curriculum.active_actions %}
-                <div class="fw-curriculum-action"><span class="fw-action-number">{{ loop.index }}</span><div><strong>{{ action.title }} · {{ 'New this week' if action.week_number == selected_week.week_number else 'Continuing from week ' ~ action.week_number }}</strong><p>{{ action.body|replace('\n',' · ') }}</p></div></div>
-              {% else %}<p class="fw-note">No actions planned.</p>{% endfor %}
-              </div>
-            </section>
-            <section class="planner-pane" id="pane-Sessions" hidden>
+            <section class="planner-pane" id="pane-Actions" {% if section != 'Actions' %}hidden{% endif %}>
+<h3>Member actions</h3><p class="fw-note">New actions carry forward. Removing an action from an upcoming week stops it from that week onward without deleting previous records.</p>
+{% for action in specs %}<div class="fw-curriculum-action"><div style="flex:1"><strong>{{ action.body }}</strong><p>{{ 'New this week' if action.week_number==selected_week.week_number else 'Continuing from week ' ~ action.week_number }} · {{ 'Daily' if action.frequency=='daily' else 'One-time' if action.frequency=='once' else action.target ~ ' per week' }}</p></div>{% if not selected_week.published %}<button type="submit" form="remove-action-{{ action.id }}" class="fw-back">Remove</button>{% endif %}</div>{% else %}<p>No actions planned.</p>{% endfor %}
+{% if not selected_week.published %}<div class="fw-curriculum-box"><h3>Add action</h3><div class="fw-field"><label for="new-action">Action instruction</label><textarea id="new-action" name="body" form="add-action" rows="3" required style="width:100%;box-sizing:border-box" placeholder="What should members practise?"></textarea></div><div class="fw-field"><label for="frequency">Frequency</label><select id="frequency" name="frequency" form="add-action"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="once">One-time</option></select></div><div class="fw-field" id="target-field" hidden><label for="target">Times per week</label><input id="target" type="number" min="1" max="7" value="1" name="target" form="add-action"></div><button class="fw-save" type="submit" form="add-action">Add action</button></div>{% else %}<p class="fw-note">This week is open. To change the action list, select an upcoming week.</p>{% endif %}
+</section>
+<section class="planner-pane" id="pane-Sessions" {% if section != 'Sessions' %}hidden{% endif %}>
               <div class="fw-accordion-body">
               
               
@@ -144,42 +141,14 @@
             </div>
               </div>
             </section>
-            <section class="planner-pane" id="pane-Reflection" hidden>
-              <div class="fw-accordion-body">
-              
-              <p class="fw-note">Members reflect privately. Review their submissions in Workspace.</p>
-              </div>
-            </section>
-            
-            
             <div class="fw-actions">
               <button class="fw-save" type="submit">Save curriculum</button>
-              <span class="fw-note">Changes are saved for all five tabs.</span>
+              <span class="fw-note">Save resources and session details here. Action changes save separately.</span>
             </div>
           </form>
-
+{% if not selected_week.published %}<form id="add-action" method="post" action="/dashboard/foundations/curriculum/action/add"><input type="hidden" name="week" value="{{ selected_week.week_number }}"></form>{% for action in specs %}<form id="remove-action-{{ action.id }}" method="post" action="/dashboard/foundations/curriculum/action/remove" onsubmit="return confirm('Remove this action from this week onward?')"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><input type="hidden" name="action_id" value="{{ action.id }}"></form>{% endfor %}{% endif %}
+<script>const frequency=document.getElementById('frequency');if(frequency)frequency.addEventListener('change',()=>{document.getElementById('target-field').hidden=frequency.value!=='weekly'});</script>
         <script>document.querySelectorAll('.planner-tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.planner-tabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));document.getElementById('pane-'+x.dataset.pane).hidden=x!==b;});});});</script>
-{% else %}
-<section class="fw-card fw-reflections-card">
-            <div class="fw-section-label">Member reflections</div>
-            <h2>Week {{ selected_week.week_number }} reflections</h2>
-            <p class="fw-note">Read what members shared and respond when useful.</p>
-            {% for reflection in reflections %}
-              <div class="fw-reflection">
-                <div class="fw-reflection-head"><strong>{{ reflection.member_name }}</strong><span>{{ reflection.updated_at.strftime("%d %b %Y · %H:%M") }} IST</span></div>
-                <p>{{ reflection.reflection }}</p>
-                <form method="post" action="/dashboard/foundations/workspace/reflection-comment">
-                  <input type="hidden" name="reflection_id" value="{{ reflection.id }}">
-                  <input type="hidden" name="week" value="{{ selected_week.week_number }}">
-                  <textarea name="coach_comment" rows="2" placeholder="Add a private response...">{{ reflection.coach_comment or '' }}</textarea>
-                  <button type="submit">Save response</button>
-                </form>
-              </div>
-            {% else %}
-              <p class="fw-note">No reflections submitted yet.</p>
-            {% endfor %}
-          </section>
-        
 {% endif %}
 {% else %}<div class="fw-empty">No Foundations weeks are available yet.</div>{% endif %}
 </main></div></div>{% endblock %}

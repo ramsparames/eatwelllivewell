@@ -60,6 +60,7 @@
     <h3>{{ focused.name }} · Habit detail</h3>
     {% for kind in ['daily','weekly','once'] %}<h4>{{ kind|title }}</h4>
     {% for item in focused.activity[kind] %}<p><strong>{{ item.body }}</strong> · {% if kind=='daily' %}{{ item.history }} completed days{% else %}{{ item.count }}/{{ item.target }}{% endif %}</p>{% else %}<p>No actions in this category.</p>{% endfor %}{% endfor %}
+    <div style="border-top:1px solid var(--coach-border);padding-top:14px;margin-top:18px"><h3>Weekly reflection · {{ focused.name }}</h3>{% if focused.reflection %}<p style="white-space:pre-wrap">{{ focused.reflection.reflection }}</p><form method="post" action="/dashboard/foundations/workspace/reflection-comment"><input type="hidden" name="week" value="{{ selected.week_number }}"><input type="hidden" name="reflection_id" value="{{ focused.reflection.id }}"><label for="coach-comment">Private response</label><textarea id="coach-comment" name="coach_comment" rows="3" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--coach-border);border-radius:8px">{{ focused.reflection.coach_comment or '' }}</textarea><button class="fc-open" style="border:0" type="submit">Save response</button></form>{% else %}<p>No reflection submitted for this week.</p>{% endif %}</div>
     {% endif %}
     {% else %}<p>No week is active on today's date. Open the first week to prepare member access.</p>{% endif %}
   </section>

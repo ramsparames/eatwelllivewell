@@ -1,12 +1,12 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Request, Form
+from fastapi import APIRouter, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
-from app.foundations_habits import today_ist, active_week, action_specs, logs, summarize, open_next_week
+from app.foundations_habits import today_ist, active_week, action_specs, logs, summarize, open_next_week, add_curriculum_action, retire_curriculum_action
 from app.client.client_portal_service import ensure_portal_access
 from app.database import (
     get_foundations_cohort,
@@ -61,6 +61,9 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
     for member in members:
         member["activity"] = summarize(specs, selected, [x for x in records if x["client_id"] == member["client_id"]], today) if selected else None
     focused = next((m for m in members if m["client_id"] == member_id), None) if member_id else None
+    reflections = get_foundations_reflections_for_week(cohort["id"],selected["week_number"]) if selected else []
+    for member in members:
+        member["reflection"] = next((x for x in reflections if member["client_id"] and x["client_id"] == member["client_id"]),None)
     return templates.TemplateResponse(
         "coach/foundations_cohort.html",
         {
@@ -79,7 +82,7 @@ def _get_cohort():
 
 
 @router.get("/dashboard/foundations/workspace", response_class=HTMLResponse)
-def foundations_workspace(request: Request, tab: str = "current", week: int | None = None):
+def foundations_workspace(request: Request, tab: str = "manage", week: int | None = None, section: str = "Teaching"):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
     if templates is None:
@@ -96,7 +99,6 @@ def foundations_workspace(request: Request, tab: str = "current", week: int | No
         week = current["week_number"] if current else (weeks[-1]["week_number"] if weeks and today > weeks[-1]["end_date"] else 1)
     week = max(1, min(16, week))
     selected = get_foundations_week(cohort["id"], week)
-    reflections = get_foundations_reflections_for_week(cohort["id"], week)
     curriculum = get_foundations_curriculum(cohort["id"], week)
 
     return templates.TemplateResponse(
@@ -107,8 +109,9 @@ def foundations_workspace(request: Request, tab: str = "current", week: int | No
             "cohort": cohort,
             "weeks": weeks,
             "selected_week": selected,
-            "tab": tab if tab in {"current", "history", "manage"} else "current",
-            "reflections": reflections,
+            "tab": "manage",
+            "section": section if section in {"Teaching","Resources","Actions","Sessions"} else "Teaching",
+            "specs": action_specs(cohort["id"],week),
             "curriculum": curriculum,
             "next_week": next((w for w in weeks if w["week_number"] == max([x["week_number"] for x in weeks if x["published"]] or [0])+1), None),
         },
@@ -168,8 +171,12 @@ def foundations_manage_week(
 def foundations_reflection_comment(request: Request, reflection_id: int = Form(...), week: int = Form(...), coach_comment: str = Form(...)):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
+    cohort = _get_cohort()
+    reflection = next((x for x in get_foundations_reflections_for_week(cohort["id"],week) if x["id"] == reflection_id),None) if cohort else None
+    if not reflection:
+        raise HTTPException(404)
     set_foundations_reflection_comment(reflection_id, coach_comment)
-    return RedirectResponse(f"/dashboard/foundations/workspace?tab=current&week={week}", status_code=303)
+    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={reflection['client_id']}", status_code=303)
 
 @router.post("/dashboard/foundations/open-next")
 def foundations_open_next(request: Request):
@@ -179,3 +186,29 @@ def foundations_open_next(request: Request):
     if cohort:
         open_next_week(cohort["id"])
     return RedirectResponse("/dashboard/foundations", status_code=303)
+
+@router.post("/dashboard/foundations/curriculum/action/add")
+def curriculum_add_action(request: Request, week: int=Form(...), body: str=Form(...), frequency: str=Form(...), target: int=Form(1)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    cohort=_get_cohort()
+    selected=get_foundations_week(cohort["id"],week) if cohort else None
+    if not selected or not body.strip() or len(body)>2000 or frequency not in {"daily","weekly","once"} or not 1<=target<=7:
+        raise HTTPException(400)
+    if selected["published"]:
+        raise HTTPException(409,detail="Add actions in an upcoming unopened week to preserve existing tracking")
+    add_curriculum_action(cohort["id"],week,body.strip(),frequency,target if frequency=="weekly" else 1)
+    return RedirectResponse(f"/dashboard/foundations/workspace?tab=manage&week={week}&section=Actions",303)
+
+@router.post("/dashboard/foundations/curriculum/action/remove")
+def curriculum_remove_action(request: Request,week: int=Form(...),action_id: int=Form(...)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    cohort=_get_cohort()
+    selected=get_foundations_week(cohort["id"],week) if cohort else None
+    if not selected or selected["published"]:
+        raise HTTPException(409,detail="Remove actions from an upcoming unopened week to preserve existing tracking")
+    if not any(x["id"]==action_id for x in action_specs(cohort["id"],week)):
+        raise HTTPException(404)
+    retire_curriculum_action(cohort["id"],week,action_id)
+    return RedirectResponse(f"/dashboard/foundations/workspace?tab=manage&week={week}&section=Actions",303)
