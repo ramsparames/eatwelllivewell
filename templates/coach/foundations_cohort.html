@@ -24,7 +24,7 @@
 .fc-empty{padding:24px;border:1px dashed var(--coach-border);border-radius:12px;background:#fcfafc;color:var(--coach-muted);font-size:13px}
 .fc-portal{color:var(--coach-purple);font-weight:850;text-decoration:none;font-size:12px}.fc-status{display:inline-block;padding:5px 9px;border-radius:999px;background:#f2e8f7;color:var(--coach-purple);font-weight:800;font-size:11px}.fc-open{display:inline-flex;margin-top:18px;padding:11px 16px;border-radius:10px;background:var(--coach-purple);color:#fff;text-decoration:none;font-weight:850;font-size:13px}
 @media(max-width:700px){.fc-grid{grid-template-columns:1fr}.fc-table{min-width:620px}.fc-panel{overflow:auto}}
-.fc-hero{padding:16px 22px;position:relative}.fc-hero .fc-open{margin-top:10px}.fc-hero h1{font-size:26px}.fc-panel h3{font-size:16px}.fc-table th,.fc-table td{font-size:13px}.fc-panel{padding:18px}.fc-panel .fc-open{margin-top:8px}@media(min-width:800px){.fc-hero .fc-open{position:absolute;right:22px;top:28px}}</style>
+.fc-hero{padding:16px 22px;position:relative}.fc-hero .fc-open{margin-top:10px}.fc-hero h1{font-size:26px}.fc-panel h3{font-size:16px}.fc-table th,.fc-table td{font-size:13px}.fc-panel{padding:18px}.fc-panel .fc-open{margin-top:8px}@media(min-width:800px){.fc-hero .fc-open{position:absolute;right:22px;top:28px}}.fc-hero .fc-meta{margin-top:12px}.ws-current{background:var(--coach-purple);color:white}.fc-meta a{text-decoration:none}</style>
 
 <div class="fc">
   <section class="fc-hero">
@@ -33,7 +33,7 @@
       <h1>Workspace</h1>
       <p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }} enrolled</p>
 
-      <a class="fc-open" href="/dashboard/foundations/workspace?tab=manage">Curriculum →</a>
+      <nav class="fc-meta"><a class="fc-pill ws-current" href="/dashboard/foundations">Workspace</a><a class="fc-pill" href="/dashboard/foundations/planning">Weekly Planning</a><a class="fc-pill" href="/dashboard/foundations/curriculum">Curriculum</a></nav>
     {% else %}
       <h1>January 2027 Cohort</h1>
       <p class="fc-sub">The cohort has not been created yet.</p>
@@ -45,7 +45,7 @@
 
   <section class="fc-panel">
     <h2>Member activity</h2>
-    {% if next_week %}<form method="post" action="/dashboard/foundations/open-next" onsubmit="return confirm('Open Week {{ next_week.week_number }} for the cohort?')"><button class="fc-open" style="border:0;cursor:pointer" type="submit">Open Week {{ next_week.week_number }}</button></form>{% endif %}
+    {% if next_week %}<a class="fc-open" href="/dashboard/foundations/planning?week={{ next_week.week_number }}">Prepare Week {{ next_week.week_number }} →</a>{% endif %}
     <p>{{ today.strftime('%A, %d %B %Y') }} · IST · Daily actions only in the activity grid.</p>
     <nav class="fc-meta">{% for w in weeks if w.published %}<a class="fc-pill" href="?week={{ w.week_number }}">Week {{ w.week_number }}</a>{% endfor %}</nav>
     {% if selected %}

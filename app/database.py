@@ -716,6 +716,34 @@ def create_database() -> None:
             )
             cursor.execute(
                 """
+                CREATE TABLE IF NOT EXISTS foundations_programme_resources (
+                    week_number INTEGER PRIMARY KEY CHECK (week_number BETWEEN 1 AND 16),
+                    member_content TEXT NOT NULL DEFAULT '',
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_programme_teaching (
+                    week_number INTEGER NOT NULL CHECK (week_number BETWEEN 1 AND 16),
+                    section TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    body TEXT NOT NULL DEFAULT '',
+                    PRIMARY KEY (week_number, section, title)
+                )
+                """
+            )
+            cursor.execute(
+                """
+                INSERT INTO foundations_programme_resources (week_number,member_content)
+                SELECT week_number,member_content FROM foundations_weeks
+                WHERE cohort_id=(SELECT id FROM foundations_cohorts WHERE name='NourisHer Foundations — January 2027')
+                ON CONFLICT (week_number) DO NOTHING
+                """
+            )
+            cursor.execute(
+                """
                 INSERT INTO foundations_curriculum
                     (cohort_id, week_number, section, title, body, sort_order)
                 SELECT

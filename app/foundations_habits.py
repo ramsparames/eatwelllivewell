@@ -25,13 +25,13 @@ def save_log(cohort_id, client_id, action_id, day, completed):
         VALUES (%s,%s,%s,%s,%s) ON CONFLICT (client_id,cohort_id,curriculum_id,action_date)
         DO UPDATE SET completed=EXCLUDED.completed,updated_at=NOW()""", (client_id,cohort_id,action_id,day,completed))
 
-def open_next_week(cohort_id):
+def open_next_week(cohort_id, expected_week):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute("SELECT id FROM foundations_cohorts WHERE id=%s FOR UPDATE", (cohort_id,))
         cur.execute("""UPDATE foundations_weeks SET published=TRUE, content_enabled=TRUE,
         actions_enabled=TRUE, group_session_enabled=TRUE, strength_session_enabled=TRUE,
-        community_enabled=TRUE, reflection_enabled=TRUE, updated_at=NOW()
-        WHERE cohort_id=%s AND week_number=(SELECT COALESCE(MAX(week_number),0)+1 FROM foundations_weeks WHERE cohort_id=%s AND published)""", (cohort_id,cohort_id))
+        community_enabled=TRUE, reflection_enabled=TRUE, member_content=COALESCE((SELECT member_content FROM foundations_programme_resources WHERE week_number=%s),member_content), updated_at=NOW()
+        WHERE cohort_id=%s AND week_number=%s AND week_number=(SELECT COALESCE(MAX(week_number),0)+1 FROM foundations_weeks WHERE cohort_id=%s AND published)""", (expected_week,cohort_id,expected_week,cohort_id))
 
 def dashboard(cohort_id, week, records, today):
     if not week:
@@ -74,3 +74,40 @@ def retire_curriculum_action(cohort_id, week, action_id):
         cur.execute("""UPDATE foundations_curriculum SET retired_from_week=%s
         WHERE cohort_id=%s AND id=%s AND section='action' AND week_number<=%s
         AND (retired_from_week IS NULL OR retired_from_week>%s)""",(week,cohort_id,action_id,week,week))
+
+def programme_content(cohort_id, week):
+    curriculum=get_foundations_curriculum(cohort_id,week)
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("SELECT member_content FROM foundations_programme_resources WHERE week_number=%s",(week,))
+        resource=cur.fetchone()
+        cur.execute("SELECT section,title,body FROM foundations_programme_teaching WHERE week_number=%s",(week,))
+        overrides={(x["section"],x["title"]):x["body"] for x in cur.fetchall()}
+    for key in ("group","coaching","strength","milestone"):
+        for item in curriculum[key]:
+            item["body"]=overrides.get((key,item["title"]),item["body"])
+    return curriculum, resource["member_content"] if resource else ""
+
+def save_programme_content(cohort_id,week,member_content,teaching):
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("""INSERT INTO foundations_programme_resources (week_number,member_content)
+        VALUES (%s,%s) ON CONFLICT (week_number) DO UPDATE SET member_content=EXCLUDED.member_content,updated_at=NOW()""",(week,member_content))
+        for item in teaching:
+            cur.execute("""INSERT INTO foundations_programme_teaching (week_number,section,title,body)
+            VALUES (%s,%s,%s,%s) ON CONFLICT (week_number,section,title) DO UPDATE SET body=EXCLUDED.body""",(week,item["section"],item["title"],item["body"]))
+
+def edit_planned_action(cohort_id,week,action_id,body,frequency,target):
+    # For a continuing habit, keep the earlier version and introduce its replacement.
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("SELECT id FROM foundations_cohorts WHERE id=%s FOR UPDATE",(cohort_id,))
+        cur.execute("""SELECT * FROM foundations_curriculum WHERE cohort_id=%s AND id=%s AND section='action'
+        AND week_number<=%s AND (retired_from_week IS NULL OR retired_from_week>%s)""",(cohort_id,action_id,week,week))
+        old=cur.fetchone()
+        if not old:
+            return False
+        if old["week_number"]==week:
+            cur.execute("UPDATE foundations_curriculum SET body=%s,frequency=%s,target_count=%s WHERE id=%s",(body,frequency,target,action_id))
+        else:
+            cur.execute("UPDATE foundations_curriculum SET retired_from_week=%s WHERE id=%s",(week,action_id))
+            cur.execute("""INSERT INTO foundations_curriculum (cohort_id,week_number,section,title,body,sort_order,frequency,target_count)
+            VALUES (%s,%s,'action',%s,%s,%s,%s,%s)""",(cohort_id,week,"Revision of "+str(action_id),body,old["sort_order"],frequency,target))
+        return True

@@ -61,94 +61,28 @@
 .planner-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--coach-border);padding-bottom:12px;margin-bottom:18px}.planner-tabs button{font:inherit;font-size:13px;font-weight:750;padding:10px 13px;border:1px solid var(--coach-border);border-radius:9px;background:#fff;cursor:pointer}.planner-tabs button[aria-pressed=true]{background:var(--coach-purple);color:white}.planner-pane[hidden]{display:none}.planner-pane{min-height:200px}.planner-pane .fw-accordion-body{padding:6px 0}.fw-hero{padding:17px 22px}</style>
 
 <div class="fw">
-  <section class="fw-hero">
-    <p class="fw-eyebrow">NourisHer Foundations</p>
-    <h1>Curriculum</h1>
-    <p class="fw-sub">Prepare the programme, one week at a time.</p>
-    <nav class="fw-nav">
-      
-      <a class="{{ 'active' if tab == 'manage' else '' }}" href="/dashboard/foundations/workspace?tab=manage">Curriculum</a>
-      <a href="/dashboard/foundations">Workspace</a>
-    </nav>
-  </section>
-
-  <div class="fw-layout">
-    <aside class="fw-weeks">
-      <h2>Weeks</h2>
-      {% for item in weeks %}
-        <a class="fw-week {{ 'selected' if item.week_number == selected_week.week_number else '' }}"
-           href="/dashboard/foundations/workspace?tab=manage&week={{ item.week_number }}">
-          <div>
-            <strong>Week {{ item.week_number }} · {{ item.title }}</strong>
-            <small>{{ item.start_date.strftime("%d %b") }} – {{ item.end_date.strftime("%d %b %Y") }}</small>
-          </div>
-          <span class="fw-status {{ 'live' if item.published else '' }}">{{ 'Open' if item.published else 'Upcoming' }}</span>
-        </a>
-      {% endfor %}
-    </aside>
-
-    <main class="fw-panel">
-      {% if selected_week %}
-        <div class="fw-kicker">Week {{ selected_week.week_number }}</div>
-        <h2>{{ selected_week.title }}</h2>
-        <p class="fw-date">{{ selected_week.start_date.strftime("%A, %d %B %Y") }} – {{ selected_week.end_date.strftime("%A, %d %B %Y") }}</p>
-
-        {% if tab == 'manage' %}
-          <p class="fw-note">Prepare teaching, member resources and sessions. Everything becomes available together when the week opens.</p>
-          <nav class="planner-tabs" aria-label="Curriculum sections">{% for name in ["Teaching","Resources","Actions","Sessions"] %}<button type="button" data-pane="{{ name }}" aria-pressed="{{ 'true' if name == section else 'false' }}">{{ name }}</button>{% endfor %}</nav><form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage">
-            <input type="hidden" name="week" value="{{ selected_week.week_number }}">
-            <section class="planner-pane" id="pane-Teaching" {% if section != 'Teaching' %}hidden{% endif %}>
-              <div class="fw-accordion-body">
-              <p class="fw-note">Coach only — never published to the member portal.</p>
-              {% for key, heading in [('group','Group teaching'),('coaching','Coaching discussion'),('strength','Strength curriculum'),('milestone','Milestone')] %}
-                <h4>{{ heading }}</h4>
-                {% for item in curriculum[key] %}
-                  <div class="fw-curriculum-content"><strong>{{ item.title }}</strong>{% for line in item.body.split('\n') %}<p>{{ line }}</p>{% endfor %}</div>
-                {% else %}<p class="fw-note">Nothing planned for this section.</p>{% endfor %}
-              {% endfor %}
-              </div>
-            </section>
-            <section class="planner-pane" id="pane-Resources" {% if section != 'Resources' %}hidden{% endif %}>
-              <div class="fw-accordion-body">
-              
-              <div class="fw-field"><label for="member_content">Member-facing learning material</label><textarea id="member_content" name="member_content" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:10px" placeholder="Write the key takeaways and resources for members.">{{ selected_week.member_content or '' }}</textarea></div>
-              </div>
-            </section>
-            <section class="planner-pane" id="pane-Actions" {% if section != 'Actions' %}hidden{% endif %}>
-<h3>Member actions</h3><p class="fw-note">New actions carry forward. Removing an action from an upcoming week stops it from that week onward without deleting previous records.</p>
-{% for action in specs %}<div class="fw-curriculum-action"><div style="flex:1"><strong>{{ action.body }}</strong><p>{{ 'New this week' if action.week_number==selected_week.week_number else 'Continuing from week ' ~ action.week_number }} · {{ 'Daily' if action.frequency=='daily' else 'One-time' if action.frequency=='once' else action.target ~ ' per week' }}</p></div>{% if not selected_week.published %}<button type="submit" form="remove-action-{{ action.id }}" class="fw-back">Remove</button>{% endif %}</div>{% else %}<p>No actions planned.</p>{% endfor %}
-{% if not selected_week.published %}<div class="fw-curriculum-box"><h3>Add action</h3><div class="fw-field"><label for="new-action">Action instruction</label><textarea id="new-action" name="body" form="add-action" rows="3" required style="width:100%;box-sizing:border-box" placeholder="What should members practise?"></textarea></div><div class="fw-field"><label for="frequency">Frequency</label><select id="frequency" name="frequency" form="add-action"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="once">One-time</option></select></div><div class="fw-field" id="target-field" hidden><label for="target">Times per week</label><input id="target" type="number" min="1" max="7" value="1" name="target" form="add-action"></div><button class="fw-save" type="submit" form="add-action">Add action</button></div>{% else %}<p class="fw-note">This week is open. To change the action list, select an upcoming week.</p>{% endif %}
-</section>
-<section class="planner-pane" id="pane-Sessions" {% if section != 'Sessions' %}hidden{% endif %}>
-              <div class="fw-accordion-body">
-              
-              
-                          <div class="fw-schedule">
-              <section class="fw-schedule-box">
-                <h3>Group coaching session</h3>
-                <div class="fw-field"><label>Session name</label><input name="group_session_title" value="{{ selected_week.group_session_title or '' }}" placeholder="Weekly group coaching"></div>
-                <div class="fw-field"><label>Date</label><input type="date" name="group_session_date" value="{{ selected_week.group_session_date.strftime('%Y-%m-%d') if selected_week.group_session_date else '' }}"></div>
-                <div class="fw-field"><label>Time · IST</label><input type="time" name="group_session_time" value="{{ selected_week.group_session_time.strftime('%H:%M') if selected_week.group_session_time else '' }}"></div>
-                <div class="fw-field"><label>Meeting link</label><input name="group_session_url" value="{{ selected_week.group_session_url or '' }}" placeholder="https://zoom.us/..."></div>
-              </section>
-              <section class="fw-schedule-box">
-                <h3>Strength session</h3>
-                <div class="fw-field"><label>Session name</label><input name="strength_session_title" value="{{ selected_week.strength_session_title or '' }}" placeholder="Weekly strength session"></div>
-                <div class="fw-field"><label>Date</label><input type="date" name="strength_session_date" value="{{ selected_week.strength_session_date.strftime('%Y-%m-%d') if selected_week.strength_session_date else '' }}"></div>
-                <div class="fw-field"><label>Time · IST</label><input type="time" name="strength_session_time" value="{{ selected_week.strength_session_time.strftime('%H:%M') if selected_week.strength_session_time else '' }}"></div>
-                <div class="fw-field"><label>Meeting/video link</label><input name="strength_session_url" value="{{ selected_week.strength_session_url or '' }}" placeholder="https://..."></div>
-              </section>
-            </div>
-              </div>
-            </section>
-            <div class="fw-actions">
-              <button class="fw-save" type="submit">Save curriculum</button>
-              <span class="fw-note">Save resources and session details here. Action changes save separately.</span>
-            </div>
-          </form>
-{% if not selected_week.published %}<form id="add-action" method="post" action="/dashboard/foundations/curriculum/action/add"><input type="hidden" name="week" value="{{ selected_week.week_number }}"></form>{% for action in specs %}<form id="remove-action-{{ action.id }}" method="post" action="/dashboard/foundations/curriculum/action/remove" onsubmit="return confirm('Remove this action from this week onward?')"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><input type="hidden" name="action_id" value="{{ action.id }}"></form>{% endfor %}{% endif %}
-<script>const frequency=document.getElementById('frequency');if(frequency)frequency.addEventListener('change',()=>{document.getElementById('target-field').hidden=frequency.value!=='weekly'});</script>
-        <script>document.querySelectorAll('.planner-tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.planner-tabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));document.getElementById('pane-'+x.dataset.pane).hidden=x!==b;});});});</script>
-{% endif %}
-{% else %}<div class="fw-empty">No Foundations weeks are available yet.</div>{% endif %}
-</main></div></div>{% endblock %}
+<section class="fw-hero"><p class="fw-eyebrow">NourisHer Foundations</p><h1>{{ 'Weekly Planning' if planning else 'Curriculum' }}</h1><p class="fw-sub">{{ 'Prepare actions and sessions, then open the week.' if planning else 'Reusable teaching plans and member learning resources.' }}</p><nav class="fw-nav"><a href="/dashboard/foundations">Workspace</a><a class="{{ 'active' if planning else '' }}" href="/dashboard/foundations/planning?week={{ selected_week.week_number }}">Weekly Planning</a><a class="{{ 'active' if not planning else '' }}" href="/dashboard/foundations/curriculum?week={{ selected_week.week_number }}">Curriculum</a></nav></section>
+<div class="fw-layout"><aside class="fw-weeks"><h2>Programme weeks</h2>{% for item in weeks %}<a class="fw-week {{ 'selected' if selected_week and item.week_number==selected_week.week_number else '' }}" href="/dashboard/foundations/{{ 'planning' if planning else 'curriculum' }}?week={{ item.week_number }}"><div><strong>Week {{ item.week_number }}</strong><small>{{ item.title }}</small>{% if planning %}<small>{{ item.start_date.strftime('%d %b') }} – {{ item.end_date.strftime('%d %b') }}</small>{% endif %}</div>{% if planning %}<span class="fw-status">{{ 'Open' if item.published else 'Upcoming' }}</span>{% endif %}</a>{% endfor %}</aside>
+<main class="fw-panel">{% if selected_week %}
+<div class="fw-kicker">Week {{ selected_week.week_number }} · {{ selected_week.phase }}</div><h2>{{ selected_week.title }}</h2>
+{% if planning %}
+<p class="fw-date">{{ selected_week.start_date.strftime('%d %b') }} – {{ selected_week.end_date.strftime('%d %b %Y') }} · {{ 'Open' if selected_week.published else 'Upcoming' }}</p>
+<h3>Member actions</h3><p class="fw-note">Continuing habits carry forward automatically. Changes to upcoming weeks preserve earlier tracking.</p>
+{% for label,new in [('Continuing actions',false),('New this week',true)] %}<h4>{{ label }}</h4>{% for action in specs if (action.week_number==selected_week.week_number)==new %}
+<div class="plan-card"><div><strong>{{ action.body }}</strong><p class="fw-note">{{ 'Daily' if action.frequency=='daily' else 'One-time' if action.frequency=='once' else action.target ~ ' per week' }}</p></div>
+{% if not selected_week.published %}<details class="plan-edit"><summary>Edit action</summary><form class="fw-form" method="post" action="/dashboard/foundations/planning/action/edit"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><input type="hidden" name="action_id" value="{{ action.id }}"><textarea name="body" required rows="3">{{ action.body }}</textarea><label>Frequency<select name="frequency">{% for v,l in [('daily','Daily'),('weekly','Weekly'),('once','One-time')] %}<option value="{{ v }}" {{ 'selected' if action.frequency==v else '' }}>{{ l }}</option>{% endfor %}</select></label><label>Times per week (weekly only)<input name="target" type="number" min="1" max="7" value="{{ action.target }}"></label><button class="fw-save">Save action</button></form></details><form method="post" action="/dashboard/foundations/curriculum/action/remove" onsubmit="return confirm('Remove this action from this week onward?')"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><input type="hidden" name="action_id" value="{{ action.id }}"><button class="fw-back">Remove</button></form>{% endif %}</div>
+{% else %}<p class="fw-note">None.</p>{% endfor %}{% endfor %}
+{% if not selected_week.published %}<details class="plan-card"><summary>+ Add action</summary><form class="fw-form" method="post" action="/dashboard/foundations/curriculum/action/add"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><label>Action instruction<textarea name="body" required rows="3"></textarea></label><label>Frequency<select name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="once">One-time</option></select></label><label>Times per week (weekly only)<input name="target" type="number" min="1" max="7" value="1"></label><button class="fw-save">Add action</button></form></details>{% endif %}
+<h3>Sessions</h3><form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><div class="fw-schedule">{% for prefix,label in [('group','Group coaching'),('strength','Strength training')] %}<section class="fw-schedule-box"><h3>{{ label }}</h3>{% for key,caption,type in [('title','Session name','text'),('date','Date','date'),('time','Time · IST','time'),('url','Meeting link','url')] %}{% set field=prefix ~ '_session_' ~ key %}{% set value=selected_week[field] %}<div class="fw-field"><label for="{{ field }}">{{ caption }}</label><input id="{{ field }}" name="{{ field }}" type="{{ type }}" value="{{ value.strftime('%Y-%m-%d') if value and key=='date' else value.strftime('%H:%M') if value and key=='time' else value or '' }}"></div>{% endfor %}</section>{% endfor %}</div><button class="fw-save">Save sessions</button></form>
+<h3>Learning material</h3><div class="plan-card"><strong>{{ selected_week.title }}</strong><p class="fw-note">{{ 'Member resource prepared' if resource else 'Member resource not yet added' }} · {{ 'Opened week retains its resource snapshot' if selected_week.published else 'Linked from reusable Curriculum' }}</p><a class="fw-back" href="/dashboard/foundations/curriculum?week={{ selected_week.week_number }}&section=Resources">View curriculum resources</a></div>
+{% if next_week and next_week.week_number==selected_week.week_number %}<form method="post" action="/dashboard/foundations/open-next" onsubmit="return confirm('Open this week for all enrolled members?')"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><button class="fw-save" style="width:100%">Open Week {{ selected_week.week_number }} for members</button></form><p class="fw-note">Actions, sessions and learning material become available together.</p>{% elif selected_week.published %}<p class="fw-note">This week is already open.</p>{% else %}<p class="fw-note">Open preceding weeks first.</p>{% endif %}
+{% else %}
+<nav class="planner-tabs" aria-label="Curriculum sections">{% for name in ['Teaching','Resources'] %}<button type="button" data-pane="{{ name }}" aria-pressed="{{ 'true' if name==section else 'false' }}">{{ name }}</button>{% endfor %}</nav>
+<form class="fw-form" method="post" action="/dashboard/foundations/curriculum/save"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
+<section id="pane-Teaching" class="planner-pane" {% if section!='Teaching' %}hidden{% endif %}><p class="fw-note">Private to Sushma. Edit the reusable teaching plan.</p>{% for key,heading in [('group','Group teaching'),('coaching','Coaching discussion'),('strength','Strength curriculum'),('milestone','Milestone')] %}{% if curriculum[key] %}<h3>{{ heading }}</h3>{% for item in curriculum[key] %}<div class="plan-card"><label for="teaching-{{ item.id }}"><strong>{{ item.title }}</strong></label><textarea id="teaching-{{ item.id }}" name="teaching_{{ item.id }}" rows="6">{{ item.body }}</textarea></div>{% endfor %}{% endif %}{% endfor %}</section>
+<section id="pane-Resources" class="planner-pane" {% if section!='Resources' %}hidden{% endif %}><h3>Member learning material</h3><p class="fw-note">Saved as reusable programme content. Copied into the cohort when the corresponding week opens.</p><textarea name="member_content" rows="12" placeholder="Key takeaways, practical tips and resource links">{{ resource }}</textarea></section>
+<button class="fw-save">Save curriculum</button></form>
+<script>document.querySelectorAll('.planner-tabs button').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.planner-tabs button').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));document.getElementById('pane-'+x.dataset.pane).hidden=x!==b;})));</script>
+{% endif %}{% else %}<p>No weeks available.</p>{% endif %}</main></div></div>
+<style>.plan-card{border:1px solid var(--coach-border);border-radius:12px;padding:14px;margin:10px 0;display:grid;gap:8px}.plan-card summary{cursor:pointer;font-weight:700;color:var(--coach-purple)}.fw-form textarea,.fw-form select,.fw-form input{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--coach-border);border-radius:8px;font:inherit}.fw-form label{display:block;font-weight:650;font-size:13px}.fw-form textarea{resize:vertical}.fw-panel h3{margin:22px 0 10px;font-size:18px}.fw-panel h4{margin:14px 0 6px;color:var(--coach-muted);font-size:13px}.plan-card form{margin:0}.fw-panel .fw-back{width:fit-content;cursor:pointer}.fw-hero{padding:16px 22px}.fw-form .fw-save{justify-self:start}</style>
+{% endblock %}
