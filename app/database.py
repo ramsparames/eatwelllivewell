@@ -612,6 +612,45 @@ def create_database() -> None:
             )
             cursor.execute(
                 """
+                CREATE TABLE IF NOT EXISTS foundations_member_settings (
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    curriculum_id BIGINT NOT NULL,
+                    effective_week INTEGER NOT NULL,
+                    instruction TEXT NOT NULL DEFAULT '',
+                    target INTEGER CHECK (target BETWEEN 1 AND 7),
+                    PRIMARY KEY (client_id,cohort_id,curriculum_id,effective_week)
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_coaching_notes (
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    note TEXT NOT NULL DEFAULT '',
+                    PRIMARY KEY (client_id,cohort_id)
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_migrations (name TEXT PRIMARY KEY)
+                """
+            )
+            cursor.execute(
+                """
+                WITH applied AS (
+                    INSERT INTO foundations_migrations(name) VALUES ('initial_unopen_weeks_1_2_v1')
+                    ON CONFLICT DO NOTHING RETURNING name
+                )
+                UPDATE foundations_weeks SET published=FALSE
+                WHERE week_number IN (1,2) AND cohort_id=(SELECT id FROM foundations_cohorts WHERE name='NourisHer Foundations — January 2027')
+                  AND EXISTS (SELECT 1 FROM applied)
+                """
+            )
+            cursor.execute(
+                """
                 CREATE TABLE IF NOT EXISTS foundations_community_posts (
                     id BIGSERIAL PRIMARY KEY,
                     client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,

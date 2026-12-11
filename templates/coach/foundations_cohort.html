@@ -24,7 +24,7 @@
 .fc-empty{padding:24px;border:1px dashed var(--coach-border);border-radius:12px;background:#fcfafc;color:var(--coach-muted);font-size:13px}
 .fc-portal{color:var(--coach-purple);font-weight:850;text-decoration:none;font-size:12px}.fc-status{display:inline-block;padding:5px 9px;border-radius:999px;background:#f2e8f7;color:var(--coach-purple);font-weight:800;font-size:11px}.fc-open{display:inline-flex;margin-top:18px;padding:11px 16px;border-radius:10px;background:var(--coach-purple);color:#fff;text-decoration:none;font-weight:850;font-size:13px}
 @media(max-width:700px){.fc-grid{grid-template-columns:1fr}.fc-table{min-width:620px}.fc-panel{overflow:auto}}
-.fc-hero{padding:16px 22px;position:relative}.fc-hero .fc-open{margin-top:10px}.fc-hero h1{font-size:26px}.fc-panel h3{font-size:16px}.fc-table th,.fc-table td{font-size:13px}.fc-panel{padding:18px}.fc-panel .fc-open{margin-top:8px}@media(min-width:800px){.fc-hero .fc-open{position:absolute;right:22px;top:28px}}.fc-hero .fc-meta{margin-top:12px}.ws-current{background:var(--coach-purple);color:white}.fc-meta a{text-decoration:none}</style>
+.fc-hero{padding:16px 22px;position:relative}.fc-hero .fc-open{margin-top:10px}.fc-hero h1{font-size:26px}.fc-panel h3{font-size:16px}.fc-table th,.fc-table td{font-size:13px}.fc-panel{padding:18px}.fc-panel .fc-open{margin-top:8px}@media(min-width:800px){.fc-hero .fc-open{position:absolute;right:22px;top:28px}}.fc-hero .fc-meta{margin-top:12px}.ws-current{background:var(--coach-purple);color:white}.fc-meta a{text-decoration:none}.ws-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.ws-metrics div{border:1px solid var(--coach-border);border-radius:10px;padding:12px}.ws-metrics strong{display:block;font-size:23px;color:var(--coach-purple)}.ws-metrics small{color:var(--coach-muted)}.ws-habit{padding:12px 0;border-bottom:1px solid var(--coach-border)}.ws-days{display:flex;gap:6px;margin:10px 0}.ws-day{padding:6px 9px;border-radius:5px;background:#f2f2f2}.ws-day.done{background:#e1f0e4;color:#356441}.ws-day.not-done{background:#fff0d4}.ws-form{display:grid;gap:8px;margin-top:10px}.ws-form input,.ws-form textarea{width:100%;box-sizing:border-box;display:block;padding:10px;border:1px solid var(--coach-border);border-radius:8px;font:inherit}.ws-form button{justify-self:start;border:0;background:var(--coach-purple);color:#fff;border-radius:8px;padding:10px 14px;cursor:pointer}</style>
 
 <div class="fc">
   <section class="fc-hero">
@@ -44,7 +44,7 @@
   
 
   <section class="fc-panel">
-    <h2>Member activity</h2>
+    <h2>Member activity</h2><div class="ws-metrics"><div><strong>{{ members|selectattr('updated_today')|list|length }}</strong><small>Updated today</small></div><div><strong>{{ members|selectattr('needs_check')|list|length }}</strong><small>No logs for 3 days</small></div><div><strong>{{ members|selectattr('needs_reply')|list|length }}</strong><small>Questions to reply</small></div></div>
     {% if next_week %}<a class="fc-open" href="/dashboard/foundations/planning?week={{ next_week.week_number }}">Prepare Week {{ next_week.week_number }} →</a>{% endif %}
     <p>{{ today.strftime('%A, %d %B %Y') }} · IST · Daily actions only in the activity grid.</p>
     <nav class="fc-meta">{% for w in weeks if w.published %}<a class="fc-pill" href="?week={{ w.week_number }}">Week {{ w.week_number }}</a>{% endfor %}</nav>
@@ -58,12 +58,14 @@
     </tbody></table></div>
     {% if focused and focused.activity %}
     <h3>{{ focused.name }} · Habit detail</h3>
-    {% for kind in ['daily','weekly','once'] %}<h4>{{ kind|title }}</h4>
-    {% for item in focused.activity[kind] %}<p><strong>{{ item.body }}</strong> · {% if kind=='daily' %}{{ item.history }} completed days{% else %}{{ item.count }}/{{ item.target }}{% endif %}</p>{% else %}<p>No actions in this category.</p>{% endfor %}{% endfor %}
+    {% for kind,label in [('daily','Daily habits'),('weekly','Weekly commitments'),('once','One-time steps')] %}<h4>{{ label }}</h4>
+    {% for item in focused.activity[kind] %}<div class="ws-habit"><strong>{{ item.body }}</strong><p>{{ item.week_count ~ ' days this week · ' ~ item.history ~ ' total days' if kind=='daily' else item.count ~ '/' ~ item.target ~ ' completed' }}</p>{% if kind=='daily' %}<div class="ws-days">{% for state in item.day_states %}<span title="{{ state }}" class="ws-day {{ state|replace(' ','-') }}">{{ '✓' if state=='done' else '×' if state=='not done' else '–' }}</span>{% endfor %}</div>{% endif %}
+    {% if selected.end_date>=today %}<details><summary>Personalise action</summary><form class="ws-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/setting"><input type="hidden" name="week" value="{{ selected.week_number }}"><input type="hidden" name="action_id" value="{{ item.id }}"><label>Personal instruction<input name="instruction" value="{{ item.body }}"></label>{% if kind=='weekly' %}<label>Weekly target<input type="number" name="target" min="1" max="7" value="{{ item.target }}"></label>{% endif %}<button>Save action</button></form></details>{% endif %}</div>{% else %}<p>No actions.</p>{% endfor %}{% endfor %}
     <div style="border-top:1px solid var(--coach-border);padding-top:14px;margin-top:18px"><h3>Weekly reflection · {{ focused.name }}</h3>{% if focused.reflection %}<p style="white-space:pre-wrap">{{ focused.reflection.reflection }}</p><form method="post" action="/dashboard/foundations/workspace/reflection-comment"><input type="hidden" name="week" value="{{ selected.week_number }}"><input type="hidden" name="reflection_id" value="{{ focused.reflection.id }}"><label for="coach-comment">Private response</label><textarea id="coach-comment" name="coach_comment" rows="3" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--coach-border);border-radius:8px">{{ focused.reflection.coach_comment or '' }}</textarea><button class="fc-open" style="border:0" type="submit">Save response</button></form>{% else %}<p>No reflection submitted for this week.</p>{% endif %}</div>
     {% endif %}
     {% else %}<p>No week is active on today's date. Open the first week to prepare member access.</p>{% endif %}
   </section>
+  {% if focused %}<section class="fc-panel"><h2>{{ focused.name }} · Coaching</h2><h3>Private notes</h3><form class="ws-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/note"><input type="hidden" name="week" value="{{ selected.week_number if selected else 1 }}"><textarea name="note" rows="4">{{ focused.note }}</textarea><button>Save note</button></form><h3>Private conversation</h3>{% for msg in focused.messages %}<div class="ws-habit"><strong>{{ 'Member' if msg.sender_type=='member' else 'Sushma' }}</strong><p style="white-space:pre-wrap">{{ msg.body }}</p></div>{% else %}<p>No messages yet.</p>{% endfor %}<form class="ws-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/reply"><input type="hidden" name="week" value="{{ selected.week_number if selected else 1 }}"><textarea name="body" required placeholder="Reply privately"></textarea><button>Send reply</button></form></section>{% endif %}
   <section class="fc-panel">
     <h2>Enrolled members</h2>
     <p>Applicants appear here when their CRM status is changed to <strong>Enrolled in Foundations</strong>.</p>
@@ -76,7 +78,7 @@
         <tbody>
         {% for member in members %}
           <tr>
-            <td><strong>{{ member.name or "—" }}</strong></td>
+            <td>{% if member.client_id %}<a class="fc-portal" href="?{% if selected %}week={{ selected.week_number }}&{% endif %}member_id={{ member.client_id }}">{{ member.name }}</a>{% else %}{{ member.name }}{% endif %}{% if member.needs_reply %}<small> · Question</small>{% endif %}{% if member.needs_check %}<small> · Check in</small>{% endif %}{% if member.reflection and not member.reflection.coach_comment %}<small> · Reflection</small>{% endif %}</td>
             <td>{{ member.email or "—" }}</td>
             <td>{{ member.phone or "—" }}</td>
             <td>{{ member.enrolled_at.strftime("%d %b %Y") if member.enrolled_at else "—" }}</td>

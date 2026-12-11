@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
-from app.foundations_habits import today_ist, active_week, action_specs, logs, summarize, open_next_week, add_curriculum_action, retire_curriculum_action, programme_content, save_programme_content, edit_planned_action
+from app.foundations_habits import today_ist, active_week, action_specs, logs, summarize, open_next_week, add_curriculum_action, retire_curriculum_action, programme_content, save_programme_content, edit_planned_action, save_setting, member_note, save_note
 from app.client.client_portal_service import ensure_portal_access
 from app.database import (
     get_foundations_cohort,
@@ -17,6 +17,7 @@ from app.database import (
     get_foundations_reflections_for_week,
     set_foundations_reflection_comment,
     get_foundations_curriculum,
+    get_foundations_private_messages, add_foundations_private_message,
 )
 
 router = APIRouter()
@@ -57,13 +58,22 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
     current = active_week(weeks, today)
     selected = next((w for w in weeks if w["week_number"] == week and w["published"]), None) if week else current
     records = logs(cohort["id"]) if cohort else []
-    specs = action_specs(cohort["id"], selected["week_number"]) if selected else []
+    members = [m for m in members if m["enrollment_status"] == "enrolled"]
     for member in members:
-        member["activity"] = summarize(specs, selected, [x for x in records if x["client_id"] == member["client_id"]], today) if selected else None
+        cid=member["client_id"]
+        member["activity"] = summarize(action_specs(cohort["id"],selected["week_number"],cid),selected,[x for x in records if x["client_id"]==cid],today) if selected and cid else None
+        member["messages"] = get_foundations_private_messages(cid,cohort["id"]) if cid else []
+        member["needs_reply"] = bool(member["messages"] and member["messages"][-1]["sender_type"]=="member")
+        day=next((x for x in member["activity"]["days"] if x["date"]==today),None) if member["activity"] else None
+        member["updated_today"]=bool(day and day["updates"])
+        past=[x for x in member["activity"]["days"] if x["date"]<today and x["due"]] if member["activity"] else []
+        member["needs_check"]=len(past)>=3 and not any(x["updates"] for x in past[-3:])
     focused = next((m for m in members if m["client_id"] == member_id), None) if member_id else None
     reflections = get_foundations_reflections_for_week(cohort["id"],selected["week_number"]) if selected else []
     for member in members:
         member["reflection"] = next((x for x in reflections if member["client_id"] and x["client_id"] == member["client_id"]),None)
+    if focused:
+        focused["note"]=member_note(cohort["id"],focused["client_id"])
     return templates.TemplateResponse(
         "coach/foundations_cohort.html",
         {
@@ -253,3 +263,34 @@ def planning_edit_action(request: Request, week: int=Form(...), action_id: int=F
     if not edit_planned_action(cohort["id"],week,action_id,body.strip(),frequency,target if frequency=="weekly" else 1):
         raise HTTPException(404)
     return RedirectResponse(f"/dashboard/foundations/planning?week={week}&section=Actions",303)
+
+def checked_member(request,client_id):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    cohort=_get_cohort()
+    if not cohort or not any(m["client_id"]==client_id and m["enrollment_status"]=="enrolled" for m in get_foundations_cohort_members(cohort["id"])):
+        raise HTTPException(404)
+    return cohort
+
+@router.post("/dashboard/foundations/member/{client_id}/setting")
+def foundations_setting(request: Request,client_id: int,week: int=Form(...),action_id: int=Form(...),instruction: str=Form(""),target: int=Form(1)):
+    cohort=checked_member(request,client_id)
+    selected=get_foundations_week(cohort["id"],week)
+    spec=next((s for s in action_specs(cohort["id"],week) if s["id"]==action_id),None)
+    if not selected or selected["end_date"]<today_ist() or not spec or not 1<=target<=7:
+        raise HTTPException(400)
+    save_setting(cohort["id"],client_id,action_id,week,instruction.strip(),target if spec["frequency"]=="weekly" else None)
+    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={client_id}",303)
+
+@router.post("/dashboard/foundations/member/{client_id}/note")
+def foundations_note(request: Request,client_id: int,week: int=Form(1),note: str=Form("")):
+    cohort=checked_member(request,client_id)
+    save_note(cohort["id"],client_id,note)
+    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={client_id}",303)
+
+@router.post("/dashboard/foundations/member/{client_id}/reply")
+def foundations_reply(request: Request,client_id: int,week: int=Form(1),body: str=Form(...)):
+    cohort=checked_member(request,client_id)
+    if body.strip():
+        add_foundations_private_message(client_id,cohort["id"],"coach",body)
+    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={client_id}",303)

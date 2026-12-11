@@ -79,8 +79,9 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
 {% if tab == 'history' %}
   <section class="fm-card">
     <div class="fm-week">Your Foundations journey</div>
-    <h2>History</h2>
+    <h2>My Progress</h2>
     <p class="fm-muted">Choose a week to open the same weekly view you used during that week.</p>
+    {% for w,summary,ref in progress %}<div class="content-block"><h3>Week {{ w.week_number }} · {{ w.title }}</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">{% for day in summary.days %}<div style="text-align:center;padding:6px;background:{{ '#e8f3e9' if day.due and day.done==day.due and not day.future else '#f2f4f2' }};border-radius:6px"><small>{{ day.date.strftime('%a') }}</small><br>{{ '–' if day.future else day.done ~ '/' ~ day.due }}</div>{% endfor %}</div>{% for habit in summary.daily %}<p>{{ habit.body }} · {{ habit.week_count }} days</p>{% endfor %}{% for habit in summary.weekly %}<p>{{ habit.body }} · {{ habit.count }}/{{ habit.target }}</p>{% endfor %}{% if ref %}<p><strong>Your reflection</strong><br>{{ ref.reflection }}</p>{% if ref.coach_comment %}<p><strong>Sushma's response</strong><br>{{ ref.coach_comment }}</p>{% endif %}{% endif %}<a href="?tab=week&week={{ w.week_number }}">View week →</a></div>{% else %}<p>Your progress will appear once the programme begins.</p>{% endfor %}
     <div class="fm-weeks">
       {% for w in weeks if w.published %}
         <a class="fm-weeklink" href="?tab=week&week={{ w.week_number }}">
@@ -134,7 +135,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
       <div><div class="fm-week">Week {{ selected_week.week_number }} · {{ selected_week.phase }}</div><h2>{{ selected_week.title }}</h2><p class="fm-date">{{ selected_week.start_date.strftime("%A, %d %B %Y") }} – {{ selected_week.end_date.strftime("%A, %d %B %Y") }}</p></div>
       {% if tab == 'week' %}<a class="back-link" href="?tab=this-week">← This week</a>{% endif %}
     </div>
-    {% if not selected_week.published %}<div class="notice">This week hasn't been published yet.</div>{% endif %}
+    {% if not selected_week.published %}<div class="notice">Week 1 opens when Sushma is ready. Your actions will appear here.</div>{% endif %}
   </section>
 
   {% if selected_week.published %}
@@ -149,7 +150,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
           {% set done = item.today_done if kind=='daily' else item.count >= item.target %}
           <form method="post" class="action-row" action="/foundations/member/{{ request.path_params.access_token }}/action">
           <input type="hidden" name="curriculum_id" value="{{ item.id }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
-          <button type="submit" class="action-check {{ 'done' if done else '' }}" name="completed" value="{{ 'false' if item.today_done else 'true' }}" {% if not selected_week.start_date <= today <= selected_week.end_date or (done and not item.today_done and kind!='daily') %}disabled{% endif %}>
+          <button type="submit" class="action-check {{ 'done' if done else '' }}" name="completed" value="{{ 'false' if item.today_done else 'true' }}" {% if not selected_week.start_date <= today <= selected_week.end_date or tab=='week' or (done and not item.today_done and kind!='daily') %}disabled{% endif %}>
             <span class="check">{{ '✓' if done else '' }}</span><span class="action-copy"><strong>{{ item.body }}</strong><span class="action-meta">{{ item.count ~ '/' ~ item.target ~ ' completed' if kind=='weekly' else 'Completed' if done else 'Pending' }}</span><span class="action-status">{{ 'Tap to undo today' if item.today_done else 'Tap to record today' if not done else 'Already completed' }}</span></span>
           </button></form>
         {% endfor %}</div>{% endif %}

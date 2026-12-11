@@ -54,9 +54,10 @@ def foundations_member_portal(request: Request, access_token: str):
         except (TypeError, ValueError):
             pass
     curriculum = get_foundations_curriculum(member["cohort_id"], int(selected_week["week_number"])) if selected_week else {"group": [], "strength": [], "coaching": [], "action": [], "milestone": [], "active_actions": []}
-    activity = dashboard(member["cohort_id"], selected_week, logs(member["cohort_id"], member["client_id"]), today) if selected_week and selected_week["published"] else None
+    activity = dashboard(member["cohort_id"], selected_week, logs(member["cohort_id"], member["client_id"]), today, member["client_id"]) if selected_week and selected_week["published"] else None
     action_state = get_foundations_action_state(member["client_id"], member["cohort_id"], int(selected_week["week_number"])) if selected_week else {}
     reflection = get_foundations_reflection(member["client_id"], member["cohort_id"], int(selected_week["week_number"])) if selected_week else None
+    progress = [(w,dashboard(member["cohort_id"],w,logs(member["cohort_id"],member["client_id"]),today,member["client_id"]),get_foundations_reflection(member["client_id"],member["cohort_id"],w["week_number"])) for w in published_weeks if w["start_date"]<=today]
     tab = request.query_params.get("tab", "this-week")
     community_posts = get_foundations_community_posts(member["cohort_id"]) if tab == "community" else []
     private_messages = get_foundations_private_messages(member["client_id"], member["cohort_id"]) if tab == "private" else []
@@ -71,7 +72,7 @@ def foundations_member_portal(request: Request, access_token: str):
             "selected_week": selected_week,
             "curriculum": curriculum,
             "action_state": action_state,
-            "activity": activity, "today": today,
+            "activity": activity, "today": today, "progress": progress,
             "reflection": reflection,
             "community_posts": community_posts,
             "private_messages": private_messages,
@@ -88,10 +89,14 @@ def foundations_member_action(request: Request, access_token: str, curriculum_id
     today = today_ist()
     if not selected or not selected["published"] or not selected["start_date"] <= today <= selected["end_date"]:
         raise HTTPException(status_code=403, detail="This week's actions are not open for today's date")
-    allowed = action_specs(member["cohort_id"], week)
+    allowed = action_specs(member["cohort_id"], week, member["client_id"])
     spec = next((item for item in allowed if item["id"] == curriculum_id), None)
     if not spec:
         raise HTTPException(status_code=404, detail="Action not found for this week")
+    state=dashboard(member["cohort_id"],selected,logs(member["cohort_id"],member["client_id"]),today,member["client_id"])
+    item=next(x for x in state[spec["frequency"]] if x["id"]==curriculum_id)
+    if completed and spec["frequency"]!="daily" and item["count"]>=item["target"] and not item["today_done"]:
+        raise HTTPException(400,detail="Target already completed")
     save_log(member["cohort_id"], member["client_id"], curriculum_id, today, completed)
     return RedirectResponse(f"/foundations/member/{access_token}?tab=this-week", status_code=303)
 

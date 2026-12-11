@@ -10,9 +10,22 @@ def active_week(weeks, today):
     opened = [w for w in weeks if w["published"] and w["start_date"] <= today]
     return next((w for w in opened if w["start_date"] <= today <= w["end_date"]), opened[-1] if opened else None)
 
-def action_specs(cohort_id, week):
+def action_specs(cohort_id, week, client_id=None):
     rules = {"Action 2": ("once", 1), "Action 4": ("weekly", 2), "Action 5": ("once", 1), "Action 6": ("weekly", 1), "Action 7": ("once", 1)}
-    return [dict(row, frequency=row.get("frequency") or rules.get(row["title"], ("daily", 1))[0], target=row.get("target_count") or rules.get(row["title"], ("daily", 1))[1]) for row in get_foundations_curriculum(cohort_id, week)["active_actions"] if row["title"] != "Action 8" and (row.get("retired_from_week") is None or row["retired_from_week"] > week)]
+    specs = [dict(row, frequency=row.get("frequency") or rules.get(row["title"], ("daily", 1))[0], target=row.get("target_count") or rules.get(row["title"], ("daily", 1))[1]) for row in get_foundations_curriculum(cohort_id, week)["active_actions"] if row["title"] != "Action 8" and (row.get("retired_from_week") is None or row["retired_from_week"] > week)]
+    if client_id is not None:
+        with get_connection() as conn, conn.cursor() as cur:
+            cur.execute("""SELECT DISTINCT ON (curriculum_id) * FROM foundations_member_settings
+            WHERE cohort_id=%s AND client_id=%s AND effective_week<=%s
+            ORDER BY curriculum_id,effective_week DESC""",(cohort_id,client_id,week))
+            settings={x["curriculum_id"]:x for x in cur.fetchall()}
+        for spec in specs:
+            setting=settings.get(spec["id"])
+            if setting:
+                spec["body"]=setting["instruction"] or spec["body"]
+                if spec["frequency"]=="weekly" and setting["target"]:
+                    spec["target"]=setting["target"]
+    return specs
 
 def logs(cohort_id, client_id=None):
     with get_connection() as conn, conn.cursor() as cur:
@@ -33,10 +46,10 @@ def open_next_week(cohort_id, expected_week):
         community_enabled=TRUE, reflection_enabled=TRUE, member_content=COALESCE((SELECT member_content FROM foundations_programme_resources WHERE week_number=%s),member_content), updated_at=NOW()
         WHERE cohort_id=%s AND week_number=%s AND week_number=(SELECT COALESCE(MAX(week_number),0)+1 FROM foundations_weeks WHERE cohort_id=%s AND published)""", (expected_week,cohort_id,expected_week,cohort_id))
 
-def dashboard(cohort_id, week, records, today):
+def dashboard(cohort_id, week, records, today, client_id=None):
     if not week:
         return {"daily": [], "weekly": [], "once": [], "days": [], "done": 0, "total": 0}
-    specs=action_specs(cohort_id,week["week_number"])
+    specs=action_specs(cohort_id,week["week_number"],client_id)
     return summarize(specs,week,records,today)
 
 def summarize(specs, week, records, today):
@@ -49,7 +62,7 @@ def summarize(specs, week, records, today):
         dates=sorted(day for ident,day in completed if ident==aid and day<=today)
         within=[day for day in dates if start<=day<=end]
         count=len(within) if spec["frequency"]=="weekly" else int(bool(dates)) if spec["frequency"]=="once" else int(today in dates)
-        item=dict(spec,count=count,today_done=today in dates,last_done=dates[-1] if dates else None,history=len(dates))
+        item=dict(spec,count=count,today_done=today in dates,last_done=dates[-1] if dates else None,history=len(dates),week_count=len(within),day_states=[("done" if (aid,start+timedelta(days=i)) in completed else "not done" if (aid,start+timedelta(days=i)) in reported else "no log") if start+timedelta(days=i)<=today else "future" for i in range((end-start).days+1)])
         result[spec["frequency"]].append(item)
     for i in range((end-start).days+1):
         day=start+timedelta(days=i)
@@ -111,3 +124,20 @@ def edit_planned_action(cohort_id,week,action_id,body,frequency,target):
             cur.execute("""INSERT INTO foundations_curriculum (cohort_id,week_number,section,title,body,sort_order,frequency,target_count)
             VALUES (%s,%s,'action',%s,%s,%s,%s,%s)""",(cohort_id,week,"Revision of "+str(action_id),body,old["sort_order"],frequency,target))
         return True
+
+def save_setting(cohort_id,client_id,action_id,week,instruction,target):
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("""INSERT INTO foundations_member_settings (cohort_id,client_id,curriculum_id,effective_week,instruction,target)
+        VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (client_id,cohort_id,curriculum_id,effective_week)
+        DO UPDATE SET instruction=EXCLUDED.instruction,target=EXCLUDED.target""",(cohort_id,client_id,action_id,week,instruction,target))
+
+def member_note(cohort_id,client_id):
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("SELECT note FROM foundations_coaching_notes WHERE cohort_id=%s AND client_id=%s",(cohort_id,client_id))
+        row=cur.fetchone()
+        return row["note"] if row else ""
+
+def save_note(cohort_id,client_id,note):
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("""INSERT INTO foundations_coaching_notes (cohort_id,client_id,note) VALUES (%s,%s,%s)
+        ON CONFLICT (client_id,cohort_id) DO UPDATE SET note=EXCLUDED.note""",(cohort_id,client_id,note))
