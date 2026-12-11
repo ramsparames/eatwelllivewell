@@ -24,19 +24,15 @@
 .fc-empty{padding:24px;border:1px dashed var(--coach-border);border-radius:12px;background:#fcfafc;color:var(--coach-muted);font-size:13px}
 .fc-portal{color:var(--coach-purple);font-weight:850;text-decoration:none;font-size:12px}.fc-status{display:inline-block;padding:5px 9px;border-radius:999px;background:#f2e8f7;color:var(--coach-purple);font-weight:800;font-size:11px}.fc-open{display:inline-flex;margin-top:18px;padding:11px 16px;border-radius:10px;background:var(--coach-purple);color:#fff;text-decoration:none;font-weight:850;font-size:13px}
 @media(max-width:700px){.fc-grid{grid-template-columns:1fr}.fc-table{min-width:620px}.fc-panel{overflow:auto}}
-</style>
+.fc-hero{padding:16px 22px;position:relative}.fc-hero .fc-open{margin-top:10px}.fc-hero h1{font-size:26px}.fc-panel h3{font-size:16px}.fc-table th,.fc-table td{font-size:13px}.fc-panel{padding:18px}.fc-panel .fc-open{margin-top:8px}@media(min-width:800px){.fc-hero .fc-open{position:absolute;right:22px;top:28px}}</style>
 
 <div class="fc">
   <section class="fc-hero">
     <p class="fc-eyebrow">NourisHer Foundations</p>
     {% if cohort %}
-      <h1>{{ cohort.name }}</h1>
-      <p class="fc-sub">Coach dashboard · See member activity and prepare the next week.</p>
-      <div class="fc-meta">
-        <span class="fc-pill">Starts 18 January 2027</span>
-        <span class="fc-pill">{{ cohort.status|title }}</span>
-        {% if cohort.capacity %}<span class="fc-pill">Capacity {{ cohort.capacity }}</span>{% endif %}
-      </div>
+      <h1>Workspace</h1>
+      <p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }} enrolled</p>
+
       <a class="fc-open" href="/dashboard/foundations/workspace?tab=manage">Curriculum →</a>
     {% else %}
       <h1>January 2027 Cohort</h1>
@@ -45,32 +41,16 @@
   </section>
 
   {% if cohort %}
-  <section class="fc-grid">
-    <article class="fc-card">
-      <span class="fc-label">Start date</span>
-      <span class="fc-value">{{ cohort.start_date.strftime("%d %b %Y") }}</span>
-      <span class="fc-note">Monday, 18 January 2027</span>
-    </article>
-    <article class="fc-card">
-      <span class="fc-label">Enrolled</span>
-      <span class="fc-value">{{ cohort.enrolled_count }}</span>
-      <span class="fc-note">Members currently enrolled</span>
-    </article>
-    <article class="fc-card">
-      <span class="fc-label">Programme</span>
-      <span class="fc-value">16 weeks</span>
-      <span class="fc-note">Foundations group programme</span>
-    </article>
-  </section>
+  
 
   <section class="fc-panel">
-    <h2>Daily member activity</h2>
+    <h2>Member activity</h2>
     {% if next_week %}<form method="post" action="/dashboard/foundations/open-next" onsubmit="return confirm('Open Week {{ next_week.week_number }} for the cohort?')"><button class="fc-open" style="border:0;cursor:pointer" type="submit">Open Week {{ next_week.week_number }}</button></form>{% endif %}
     <p>{{ today.strftime('%A, %d %B %Y') }} · IST · Daily actions only in the activity grid.</p>
     <nav class="fc-meta">{% for w in weeks if w.published %}<a class="fc-pill" href="?week={{ w.week_number }}">Week {{ w.week_number }}</a>{% endfor %}</nav>
     {% if selected %}
     <h3>Week {{ selected.week_number }} · {{ selected.title }}</h3>
-    <div style="overflow:auto"><table class="fc-table"><thead><tr><th>Member</th>{% for i in range(7) %}<th>Day {{ i+1 }}</th>{% endfor %}</tr></thead><tbody>
+    <div style="overflow:auto"><table class="fc-table"><thead><tr><th>Member</th>{% for i in range(7) %}<th>{{ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i] }}</th>{% endfor %}</tr></thead><tbody>
     {% for m in members if m.client_id and m.enrollment_status == 'enrolled' %}
     <tr><td><a class="fc-portal" href="?week={{ selected.week_number }}&member_id={{ m.client_id }}">{{ m.name }}</a></td>
     {% for day in m.activity.days %}<td title="{{ day.date }}" style="background:{{ '#edf6ee' if day.due and day.done==day.due and not day.future else '#fff4da' if day.done else '#f5f5f5' }}">{{ '—' if day.future or not day.due else (day.done|string + '/' + day.due|string) if day.updates else 'No log' }}</td>{% endfor %}</tr>

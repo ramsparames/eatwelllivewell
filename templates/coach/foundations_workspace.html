@@ -58,18 +58,17 @@
 .fw-accordion-body textarea{border:1px solid var(--coach-border);border-radius:9px;resize:vertical}
 .fw-form>.fw-actions{position:sticky;bottom:0;z-index:2;background:#fff;padding:12px 0;border-top:1px solid var(--coach-border)}
 @media(max-width:600px){.fw-accordion summary{gap:8px;padding:13px 10px;flex-wrap:wrap}.fw-accordion-title{font-size:14px}.fw-accordion-status{font-size:10px}.fw-accordion-body{padding:12px}}
-</style>
+.planner-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--coach-border);padding-bottom:12px;margin-bottom:18px}.planner-tabs button{font:inherit;font-size:13px;font-weight:750;padding:10px 13px;border:1px solid var(--coach-border);border-radius:9px;background:#fff;cursor:pointer}.planner-tabs button[aria-pressed=true]{background:var(--coach-purple);color:white}.planner-pane[hidden]{display:none}.planner-pane{min-height:200px}.planner-pane .fw-accordion-body{padding:6px 0}.fw-hero{padding:17px 22px}</style>
 
 <div class="fw">
   <section class="fw-hero">
     <p class="fw-eyebrow">NourisHer Foundations</p>
-    <h1>Weekly programme workspace</h1>
-    <p class="fw-sub">Prepare each week once, publish what members need, and keep the member experience simple.</p>
+    <h1>Curriculum</h1>
+    <p class="fw-sub">Prepare the programme, one week at a time.</p>
     <nav class="fw-nav">
-      <a class="{{ 'active' if tab == 'current' else '' }}" href="/dashboard/foundations/workspace?tab=current">Current week</a>
-      <a class="{{ 'active' if tab == 'history' else '' }}" href="/dashboard/foundations/workspace?tab=history&week=1">History</a>
+      
       <a class="{{ 'active' if tab == 'manage' else '' }}" href="/dashboard/foundations/workspace?tab=manage">Curriculum</a>
-      <a href="/dashboard/foundations">Coach dashboard</a>
+      <a href="/dashboard/foundations">Workspace</a>
     </nav>
   </section>
 
@@ -78,12 +77,12 @@
       <h2>Weeks</h2>
       {% for item in weeks %}
         <a class="fw-week {{ 'selected' if item.week_number == selected_week.week_number else '' }}"
-           href="/dashboard/foundations/workspace?tab={{ tab }}&week={{ item.week_number }}">
+           href="/dashboard/foundations/workspace?tab=manage&week={{ item.week_number }}">
           <div>
             <strong>Week {{ item.week_number }} · {{ item.title }}</strong>
             <small>{{ item.start_date.strftime("%d %b") }} – {{ item.end_date.strftime("%d %b %Y") }}</small>
           </div>
-          <span class="fw-status {{ 'live' if item.published else '' }}">{{ 'Published' if item.published else 'Draft' }}</span>
+          <span class="fw-status {{ 'live' if item.published else '' }}">{{ 'Open' if item.published else 'Upcoming' }}</span>
         </a>
       {% endfor %}
     </aside>
@@ -95,11 +94,10 @@
         <p class="fw-date">{{ selected_week.start_date.strftime("%A, %d %B %Y") }} – {{ selected_week.end_date.strftime("%A, %d %B %Y") }}</p>
 
         {% if tab == 'manage' %}
-          <p class="fw-note">Prepare the week at the end of the previous week. Save learning material and session details here. Open each week once from the dashboard.</p>
-          <form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage">
+          <p class="fw-note">Prepare teaching, member resources and sessions. Everything becomes available together when the week opens.</p>
+          <nav class="planner-tabs" aria-label="Curriculum sections">{% for name in ["Teaching","Resources","Actions","Sessions","Reflection"] %}<button type="button" data-pane="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>{% endfor %}</nav><form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage">
             <input type="hidden" name="week" value="{{ selected_week.week_number }}">
-            <details class="fw-accordion" open>
-              <summary><span class="fw-accordion-index">01</span><span class="fw-accordion-title">Curriculum / Coach Teaching</span><span class="fw-accordion-status">Coach only</span></summary>
+            <section class="planner-pane" id="pane-Teaching" >
               <div class="fw-accordion-body">
               <p class="fw-note">Coach only — never published to the member portal.</p>
               {% for key, heading in [('group','Group teaching'),('coaching','Coaching discussion'),('strength','Strength curriculum'),('milestone','Milestone')] %}
@@ -109,25 +107,22 @@
                 {% else %}<p class="fw-note">Nothing planned for this section.</p>{% endfor %}
               {% endfor %}
               </div>
-            </details>
-            <details class="fw-accordion" >
-              <summary><span class="fw-accordion-index">02</span><span class="fw-accordion-title">Member Content</span><span class="fw-accordion-status">{{ 'Open' if selected_week.published else 'Upcoming' }}</span></summary>
+            </section>
+            <section class="planner-pane" id="pane-Resources" hidden>
               <div class="fw-accordion-body">
               
               <div class="fw-field"><label for="member_content">Member-facing learning material</label><textarea id="member_content" name="member_content" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:10px" placeholder="Write the key takeaways and resources for members.">{{ selected_week.member_content or '' }}</textarea></div>
               </div>
-            </details>
-            <details class="fw-accordion" >
-              <summary><span class="fw-accordion-index">03</span><span class="fw-accordion-title">Member Actions</span><span class="fw-accordion-status">{{ curriculum.active_actions|length }} actions · {{ 'Open' if selected_week.published else 'Upcoming' }}</span></summary>
+            </section>
+            <section class="planner-pane" id="pane-Actions" hidden>
               <div class="fw-accordion-body">
               
               {% for action in curriculum.active_actions %}
                 <div class="fw-curriculum-action"><span class="fw-action-number">{{ loop.index }}</span><div><strong>{{ action.title }} · {{ 'New this week' if action.week_number == selected_week.week_number else 'Continuing from week ' ~ action.week_number }}</strong><p>{{ action.body|replace('\n',' · ') }}</p></div></div>
               {% else %}<p class="fw-note">No actions planned.</p>{% endfor %}
               </div>
-            </details>
-            <details class="fw-accordion" >
-              <summary><span class="fw-accordion-index">04</span><span class="fw-accordion-title">Sessions</span><span class="fw-accordion-status">Schedule</span></summary>
+            </section>
+            <section class="planner-pane" id="pane-Sessions" hidden>
               <div class="fw-accordion-body">
               
               
@@ -148,66 +143,24 @@
               </section>
             </div>
               </div>
-            </details>
-            <details class="fw-accordion" >
-              <summary><span class="fw-accordion-index">05</span><span class="fw-accordion-title">Weekly Reflection</span><span class="fw-accordion-status">{{ 'Open' if selected_week.published else 'Upcoming' }}</span></summary>
+            </section>
+            <section class="planner-pane" id="pane-Reflection" hidden>
               <div class="fw-accordion-body">
               
-              <p class="fw-note">Members reflect privately; review their submissions under Current week.</p>
+              <p class="fw-note">Members reflect privately. Review their submissions in Workspace.</p>
               </div>
-            </details>
+            </section>
             
             
             <div class="fw-actions">
               <button class="fw-save" type="submit">Save curriculum</button>
-              <span class="fw-note">You can change this later.</span>
+              <span class="fw-note">Changes are saved for all five tabs.</span>
             </div>
           </form>
 
-        {% elif tab == 'history' %}
-          <p class="fw-note">Select any week to review it in the same workspace. The week dates and publishing state are retained.</p>
-          <div class="fw-summary">
-            <div class="fw-stat"><strong>{{ 'Published' if selected_week.published else 'Draft' }}</strong><span>Status</span></div>
-            <div class="fw-stat"><strong>{{ selected_week.start_date.strftime("%d %b") }}</strong><span>Starts</span></div>
-            <div class="fw-stat"><strong>{{ selected_week.end_date.strftime("%d %b") }}</strong><span>Ends</span></div>
-          </div>
-          <div class="fw-features">
-            <div class="fw-feature"><strong>Content</strong><span>{{ 'Open' if selected_week.published else 'Upcoming' }}</span></div>
-            <div class="fw-feature"><strong>Actions</strong><span>{{ 'Open' if selected_week.published else 'Upcoming' }}</span></div>
-            <div class="fw-feature"><strong>Group session</strong><span>{{ 'Enabled' if selected_week.group_session_enabled else 'Not enabled' }}</span></div>
-            <div class="fw-feature"><strong>Strength session</strong><span>{{ 'Enabled' if selected_week.strength_session_enabled else 'Not enabled' }}</span></div>
-            <div class="fw-feature"><strong>Community</strong><span>{{ 'Enabled' if selected_week.community_enabled else 'Not enabled' }}</span></div>
-            <div class="fw-feature"><strong>Reflection</strong><span>{{ 'Open' if selected_week.published else 'Upcoming' }}</span></div>
-          </div>
-          <div class="fw-actions">
-            <a class="fw-back" href="/dashboard/foundations/workspace?tab=current&week={{ selected_week.week_number }}">View this week</a>
-            <a class="fw-back" href="/dashboard/foundations/workspace?tab=manage&week={{ selected_week.week_number }}">Manage this week</a>
-          </div>
-
-        {% else %}
-          <p class="fw-note">This is the coach view of the selected week. Content will be added to the sections below as we build the curriculum.</p>
-          <div class="fw-summary">
-            <div class="fw-stat"><strong>{{ 'Live' if selected_week.published else 'Preparing' }}</strong><span>Week status</span></div>
-            <div class="fw-stat"><strong>Week {{ selected_week.week_number }}</strong><span>Programme week</span></div>
-            <div class="fw-stat"><strong>{{ selected_week.start_date.strftime("%d %b") }}</strong><span>Week starts</span></div>
-          </div>
-          <div class="fw-features">
-            <div class="fw-feature"><strong>Actions</strong><span>{{ 'Available to members' if selected_week.actions_enabled and selected_week.published else 'Not currently visible' }}</span></div>
-            <div class="fw-feature"><strong>Content</strong><span>{{ 'Available to members' if selected_week.content_enabled and selected_week.published else 'Not currently visible' }}</span></div>
-            <div class="fw-feature"><strong>Group session</strong><span>{{ 'Scheduled/visible' if selected_week.group_session_enabled and selected_week.published else 'Not currently visible' }}</span></div>
-            <div class="fw-feature"><strong>Strength session</strong><span>{{ 'Scheduled/visible' if selected_week.strength_session_enabled and selected_week.published else 'Not currently visible' }}</span></div>
-            <div class="fw-feature"><strong>Community</strong><span>{{ 'Open' if selected_week.community_enabled and selected_week.published else 'Not currently visible' }}</span></div>
-            <div class="fw-feature"><strong>Reflection</strong><span>{{ 'Open' if selected_week.reflection_enabled and selected_week.published else 'Not currently visible' }}</span></div>
-          </div>
-          <div class="fw-actions">
-            <a class="fw-back" href="/dashboard/foundations/workspace?tab=manage&week={{ selected_week.week_number }}">Manage this week</a>
-            {% if selected_week.week_number > 1 %}
-              <a class="fw-back" href="/dashboard/foundations/workspace?tab=current&week={{ selected_week.week_number - 1 }}">Previous week</a>
-            {% endif %}
-          </div>
-        {% endif %}
-        {% if tab == 'current' and selected_week %}
-          <section class="fw-card fw-reflections-card">
+        <script>document.querySelectorAll('.planner-tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.planner-tabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));document.getElementById('pane-'+x.dataset.pane).hidden=x!==b;});});});</script>
+{% else %}
+<section class="fw-card fw-reflections-card">
             <div class="fw-section-label">Member reflections</div>
             <h2>Week {{ selected_week.week_number }} reflections</h2>
             <p class="fw-note">Read what members shared and respond when useful.</p>
@@ -226,11 +179,7 @@
               <p class="fw-note">No reflections submitted yet.</p>
             {% endfor %}
           </section>
-        {% endif %}
-      {% else %}
-        <div class="fw-empty">No Foundations weeks are available yet.</div>
-      {% endif %}
-    </main>
-  </div>
-</div>
-{% endblock %}
+        
+{% endif %}
+{% else %}<div class="fw-empty">No Foundations weeks are available yet.</div>{% endif %}
+</main></div></div>{% endblock %}

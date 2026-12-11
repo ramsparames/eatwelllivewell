@@ -69,9 +69,10 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
     </div>
     <nav class="fm-tabs">
       <a class="{{ 'active' if tab == 'this-week' or tab == 'week' else '' }}" href="?tab=this-week">Today</a>
+      <a class="{{ 'active' if tab == 'learn' else '' }}" href="?tab=learn">Learn</a>
       <a class="{{ 'active' if tab == 'community' else '' }}" href="?tab=community">Community</a>
-      <a class="{{ 'active' if tab == 'private' else '' }}" href="?tab=private">Private Q&amp;A</a>
-      <a class="{{ 'active' if tab == 'history' else '' }}" href="?tab=history">Progress & history</a>
+      <a class="{{ 'active' if tab == 'private' else '' }}" href="?tab=private">Ask Sushma</a>
+      <a class="{{ 'active' if tab == 'history' else '' }}" href="?tab=history">My Progress</a>
     </nav>
   </header>
 
@@ -90,6 +91,8 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
     </div>
   </section>
 
+{% elif tab == 'learn' %}
+<section class="fm-card"><div class="fm-week">Learn</div><h2>Your programme library</h2><div class="fm-weeks">{% for w in weeks if w.published %}<a class="fm-weeklink" href="?tab=learn&week={{ w.week_number }}">Week {{ w.week_number }} · {{ w.title }}</a>{% endfor %}</div>{% if selected_week and selected_week.published %}<h3 style="margin-top:22px">{{ selected_week.title }}</h3><div style="white-space:pre-wrap;overflow-wrap:anywhere">{{ selected_week.member_content or 'Learning material is coming soon.' }}</div>{% endif %}</section>
 {% elif tab == 'community' %}
   <section class="fm-card">
     <div class="section-top"><div><div class="fm-week">Community</div><h2>Share with your cohort</h2></div><a class="back-link" href="?tab=this-week">Back to this week</a></div>
@@ -135,15 +138,6 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
   </section>
 
   {% if selected_week.published %}
-    {% if selected_week.member_content %}
-      <section class="fm-card">
-        <div class="fm-week">Learn</div><h2>Learn this week</h2>
-        {% if selected_week.member_content %}
-          <div class="content-block" style="white-space:pre-wrap;overflow-wrap:anywhere">{{ selected_week.member_content }}</div>
-        {% else %}<p class="empty">Learning material will be added soon.</p>{% endif %}
-      </section>
-    {% endif %}
-
     {% if activity %}
     <section class="fm-card">
       <div class="fm-week">Today · {{ today.strftime('%A, %d %B') }}</div>
@@ -167,6 +161,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
     </section>
     {% endif %}
 
+    {% if tab == 'this-week' %}<section class="fm-card"><div class="fm-week">Learn</div><h2>{{ selected_week.title }}</h2><a class="back-link" href="?tab=learn&week={{ selected_week.week_number }}">View this week's learning →</a></section>{% endif %}
     {% if selected_week.group_session_title or selected_week.group_session_date or selected_week.group_session_url or selected_week.strength_session_title or selected_week.strength_session_date or selected_week.strength_session_url %}
       <section class="fm-card">
         <div class="fm-week">Sessions</div><h2>Join us this week</h2>
