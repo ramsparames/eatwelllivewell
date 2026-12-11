@@ -599,6 +599,19 @@ def create_database() -> None:
             )
             cursor.execute(
                 """
+                CREATE TABLE IF NOT EXISTS foundations_habit_logs (
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    curriculum_id BIGINT NOT NULL,
+                    action_date DATE NOT NULL,
+                    completed BOOLEAN NOT NULL DEFAULT TRUE,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    PRIMARY KEY (client_id, cohort_id, curriculum_id, action_date)
+                )
+                """
+            )
+            cursor.execute(
+                """
                 CREATE TABLE IF NOT EXISTS foundations_community_posts (
                     id BIGSERIAL PRIMARY KEY,
                     client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
@@ -700,6 +713,7 @@ def create_database() -> None:
                     (1,'coaching','Baseline + goals','Understand:\nCurrent eating\nMovement\nStrength\nSleep\nStress\nGoals\nLifestyle\nBarriers',30),
                     (1,'action','Action 1','Build a protein-rich breakfast',40),
                     (1,'action','Action 2','Establish an individual movement baseline',50),
+                    (1,'action','Movement practice','Complete your personal daily movement goal',55),
 
                     (2,'group','Why protein + movement matter','Why protein matters after 40\nIndian protein sources\nVegetarian and non-vegetarian options\nWhy muscle matters\nWhy movement isn''t just about weight loss',10),
                     (2,'strength','Strength Foundations','Continue Strength Foundations.',20),

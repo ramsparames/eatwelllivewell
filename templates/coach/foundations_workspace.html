@@ -68,8 +68,8 @@
     <nav class="fw-nav">
       <a class="{{ 'active' if tab == 'current' else '' }}" href="/dashboard/foundations/workspace?tab=current">Current week</a>
       <a class="{{ 'active' if tab == 'history' else '' }}" href="/dashboard/foundations/workspace?tab=history&week=1">History</a>
-      <a class="{{ 'active' if tab == 'manage' else '' }}" href="/dashboard/foundations/workspace?tab=manage">Manage week</a>
-      <a href="/dashboard/foundations">Cohort overview</a>
+      <a class="{{ 'active' if tab == 'manage' else '' }}" href="/dashboard/foundations/workspace?tab=manage">Curriculum</a>
+      <a href="/dashboard/foundations">Coach dashboard</a>
     </nav>
   </section>
 
@@ -95,7 +95,7 @@
         <p class="fw-date">{{ selected_week.start_date.strftime("%A, %d %B %Y") }} – {{ selected_week.end_date.strftime("%A, %d %B %Y") }}</p>
 
         {% if tab == 'manage' %}
-          <p class="fw-note">Prepare the week at the end of the previous week. Members only see items that you enable and publish.</p>
+          <p class="fw-note">Prepare the week at the end of the previous week. Save learning material and session details here. Open each week once from the dashboard.</p>
           <form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage">
             <input type="hidden" name="week" value="{{ selected_week.week_number }}">
             <details class="fw-accordion" open>
@@ -111,38 +111,26 @@
               </div>
             </details>
             <details class="fw-accordion" >
-              <summary><span class="fw-accordion-index">02</span><span class="fw-accordion-title">Member Content</span><span class="fw-accordion-status">{{ 'Enabled' if selected_week.content_enabled else 'Not enabled' }}</span></summary>
+              <summary><span class="fw-accordion-index">02</span><span class="fw-accordion-title">Member Content</span><span class="fw-accordion-status">{{ 'Open' if selected_week.published else 'Upcoming' }}</span></summary>
               <div class="fw-accordion-body">
-              <label class="fw-toggle">
-              <span><strong>Show member content</strong><span>Make this week's learning/content available.</span></span>
-              <input type="checkbox" name="content_enabled" {% if selected_week.content_enabled %}checked{% endif %}>
-            </label>
+              
               <div class="fw-field"><label for="member_content">Member-facing learning material</label><textarea id="member_content" name="member_content" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:10px" placeholder="Write the key takeaways and resources for members.">{{ selected_week.member_content or '' }}</textarea></div>
               </div>
             </details>
             <details class="fw-accordion" >
-              <summary><span class="fw-accordion-index">03</span><span class="fw-accordion-title">Member Actions</span><span class="fw-accordion-status">{{ curriculum.active_actions|length }} actions · {{ 'Enabled' if selected_week.actions_enabled else 'Not enabled' }}</span></summary>
+              <summary><span class="fw-accordion-index">03</span><span class="fw-accordion-title">Member Actions</span><span class="fw-accordion-status">{{ curriculum.active_actions|length }} actions · {{ 'Open' if selected_week.published else 'Upcoming' }}</span></summary>
               <div class="fw-accordion-body">
-              <label class="fw-toggle">
-              <span><strong>Actions</strong><span>Show the week's actions for members to complete.</span></span>
-              <input type="checkbox" name="actions_enabled" {% if selected_week.actions_enabled %}checked{% endif %}>
-            </label>
+              
               {% for action in curriculum.active_actions %}
                 <div class="fw-curriculum-action"><span class="fw-action-number">{{ loop.index }}</span><div><strong>{{ action.title }} · {{ 'New this week' if action.week_number == selected_week.week_number else 'Continuing from week ' ~ action.week_number }}</strong><p>{{ action.body|replace('\n',' · ') }}</p></div></div>
               {% else %}<p class="fw-note">No actions planned.</p>{% endfor %}
               </div>
             </details>
             <details class="fw-accordion" >
-              <summary><span class="fw-accordion-index">04</span><span class="fw-accordion-title">Sessions</span><span class="fw-accordion-status">{{ (1 if selected_week.group_session_enabled else 0) + (1 if selected_week.strength_session_enabled else 0) }} enabled</span></summary>
+              <summary><span class="fw-accordion-index">04</span><span class="fw-accordion-title">Sessions</span><span class="fw-accordion-status">Schedule</span></summary>
               <div class="fw-accordion-body">
-              <label class="fw-toggle">
-              <span><strong>Group session</strong><span>Make the scheduled group coaching session visible.</span></span>
-              <input type="checkbox" name="group_session_enabled" {% if selected_week.group_session_enabled %}checked{% endif %}>
-            </label>
-              <label class="fw-toggle">
-              <span><strong>Strength session</strong><span>Make the week's strength session visible.</span></span>
-              <input type="checkbox" name="strength_session_enabled" {% if selected_week.strength_session_enabled %}checked{% endif %}>
-            </label>
+              
+              
                           <div class="fw-schedule">
               <section class="fw-schedule-box">
                 <h3>Group coaching session</h3>
@@ -162,25 +150,16 @@
               </div>
             </details>
             <details class="fw-accordion" >
-              <summary><span class="fw-accordion-index">05</span><span class="fw-accordion-title">Weekly Reflection</span><span class="fw-accordion-status">{{ 'Enabled' if selected_week.reflection_enabled else 'Not enabled' }}</span></summary>
+              <summary><span class="fw-accordion-index">05</span><span class="fw-accordion-title">Weekly Reflection</span><span class="fw-accordion-status">{{ 'Open' if selected_week.published else 'Upcoming' }}</span></summary>
               <div class="fw-accordion-body">
-              <label class="fw-toggle">
-              <span><strong>Reflection</strong><span>Show the weekly reflection/check-in.</span></span>
-              <input type="checkbox" name="reflection_enabled" {% if selected_week.reflection_enabled %}checked{% endif %}>
-            </label>
+              
               <p class="fw-note">Members reflect privately; review their submissions under Current week.</p>
               </div>
             </details>
-            <label class="fw-toggle">
-              <span><strong>Community</strong><span>Open the cohort community space for this week.</span></span>
-              <input type="checkbox" name="community_enabled" {% if selected_week.community_enabled %}checked{% endif %}>
-            </label>
-            <label class="fw-toggle">
-              <span><strong>Publish week</strong><span>Members can see the enabled items once this is published.</span></span>
-              <input type="checkbox" name="published" {% if selected_week.published %}checked{% endif %}>
-            </label>
+            
+            
             <div class="fw-actions">
-              <button class="fw-save" type="submit">Save week</button>
+              <button class="fw-save" type="submit">Save curriculum</button>
               <span class="fw-note">You can change this later.</span>
             </div>
           </form>
@@ -193,12 +172,12 @@
             <div class="fw-stat"><strong>{{ selected_week.end_date.strftime("%d %b") }}</strong><span>Ends</span></div>
           </div>
           <div class="fw-features">
-            <div class="fw-feature"><strong>Content</strong><span>{{ 'Enabled' if selected_week.content_enabled else 'Not enabled' }}</span></div>
-            <div class="fw-feature"><strong>Actions</strong><span>{{ 'Enabled' if selected_week.actions_enabled else 'Not enabled' }}</span></div>
+            <div class="fw-feature"><strong>Content</strong><span>{{ 'Open' if selected_week.published else 'Upcoming' }}</span></div>
+            <div class="fw-feature"><strong>Actions</strong><span>{{ 'Open' if selected_week.published else 'Upcoming' }}</span></div>
             <div class="fw-feature"><strong>Group session</strong><span>{{ 'Enabled' if selected_week.group_session_enabled else 'Not enabled' }}</span></div>
             <div class="fw-feature"><strong>Strength session</strong><span>{{ 'Enabled' if selected_week.strength_session_enabled else 'Not enabled' }}</span></div>
             <div class="fw-feature"><strong>Community</strong><span>{{ 'Enabled' if selected_week.community_enabled else 'Not enabled' }}</span></div>
-            <div class="fw-feature"><strong>Reflection</strong><span>{{ 'Enabled' if selected_week.reflection_enabled else 'Not enabled' }}</span></div>
+            <div class="fw-feature"><strong>Reflection</strong><span>{{ 'Open' if selected_week.published else 'Upcoming' }}</span></div>
           </div>
           <div class="fw-actions">
             <a class="fw-back" href="/dashboard/foundations/workspace?tab=current&week={{ selected_week.week_number }}">View this week</a>

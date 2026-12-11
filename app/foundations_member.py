@@ -5,6 +5,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.foundations_habits import today_ist, active_week, action_specs, logs, save_log, dashboard
 from app.database import (
     add_foundations_community_post,
     add_foundations_private_message,
@@ -39,12 +40,10 @@ def foundations_member_portal(request: Request, access_token: str):
 
     weeks = get_foundations_weeks(member["cohort_id"])
     published_weeks = [w for w in weeks if w["published"]]
-    today = datetime.now(ZoneInfo('Asia/Kolkata')).date()
-    current = next((w for w in published_weeks if w["start_date"] <= today <= w["end_date"]), None)
+    today = today_ist()
+    current = active_week(weeks, today)
     if current is None:
-        current = next((w for w in published_weeks if w["start_date"] >= today), None)
-    if current is None:
-        current = published_weeks[-1] if published_weeks else (weeks[0] if weeks else None)
+        current = published_weeks[0] if published_weeks else (weeks[0] if weeks else None)
     requested_week = request.query_params.get("week")
     selected_week = current
     if requested_week:
@@ -55,6 +54,7 @@ def foundations_member_portal(request: Request, access_token: str):
         except (TypeError, ValueError):
             pass
     curriculum = get_foundations_curriculum(member["cohort_id"], int(selected_week["week_number"])) if selected_week else {"group": [], "strength": [], "coaching": [], "action": [], "milestone": [], "active_actions": []}
+    activity = dashboard(member["cohort_id"], selected_week, logs(member["cohort_id"], member["client_id"]), today) if selected_week and selected_week["published"] else None
     action_state = get_foundations_action_state(member["client_id"], member["cohort_id"], int(selected_week["week_number"])) if selected_week else {}
     reflection = get_foundations_reflection(member["client_id"], member["cohort_id"], int(selected_week["week_number"])) if selected_week else None
     tab = request.query_params.get("tab", "this-week")
@@ -71,6 +71,7 @@ def foundations_member_portal(request: Request, access_token: str):
             "selected_week": selected_week,
             "curriculum": curriculum,
             "action_state": action_state,
+            "activity": activity, "today": today,
             "reflection": reflection,
             "community_posts": community_posts,
             "private_messages": private_messages,
@@ -84,13 +85,15 @@ def foundations_member_portal(request: Request, access_token: str):
 def foundations_member_action(request: Request, access_token: str, curriculum_id: int = Form(...), week: int = Form(...), completed: bool = Form(False)):
     member = _member_or_404(access_token)
     selected = get_foundations_week(member["cohort_id"], week)
-    if not selected or not selected["published"] or not selected["actions_enabled"]:
-        raise HTTPException(status_code=403, detail="Actions are not available for this week")
-    allowed = get_foundations_curriculum(member["cohort_id"], week)["active_actions"]
-    if not any(item["id"] == curriculum_id for item in allowed):
+    today = today_ist()
+    if not selected or not selected["published"] or not selected["start_date"] <= today <= selected["end_date"]:
+        raise HTTPException(status_code=403, detail="This week's actions are not open for today's date")
+    allowed = action_specs(member["cohort_id"], week)
+    spec = next((item for item in allowed if item["id"] == curriculum_id), None)
+    if not spec:
         raise HTTPException(status_code=404, detail="Action not found for this week")
-    set_foundations_action_completion(member["client_id"], member["cohort_id"], week, curriculum_id, completed)
-    return RedirectResponse(f"/foundations/member/{access_token}?tab=week&week={week}", status_code=303)
+    save_log(member["cohort_id"], member["client_id"], curriculum_id, today, completed)
+    return RedirectResponse(f"/foundations/member/{access_token}?tab=this-week", status_code=303)
 
 
 @router.post("/foundations/member/{access_token}/community")
@@ -113,7 +116,7 @@ def foundations_member_private(request: Request, access_token: str, body: str = 
 def foundations_member_reflection(request: Request, access_token: str, week: int = Form(...), reflection: str = Form(...)):
     member = _member_or_404(access_token)
     selected = get_foundations_week(member["cohort_id"], week)
-    if not selected or not selected["published"] or not selected["reflection_enabled"]:
+    if not selected or not selected["published"] or today_ist() < selected["start_date"]:
         raise HTTPException(status_code=403, detail="Reflection is not available for this week")
     save_foundations_reflection(member["client_id"], member["cohort_id"], week, reflection)
     return RedirectResponse(f"/foundations/member/{access_token}?tab=week&week={week}", status_code=303)

@@ -31,13 +31,13 @@
     <p class="fc-eyebrow">NourisHer Foundations</p>
     {% if cohort %}
       <h1>{{ cohort.name }}</h1>
-      <p class="fc-sub">Your first Foundations cohort. This is the home for enrolment and, later, the weekly programme and community.</p>
+      <p class="fc-sub">Coach dashboard · See member activity and prepare the next week.</p>
       <div class="fc-meta">
         <span class="fc-pill">Starts 18 January 2027</span>
         <span class="fc-pill">{{ cohort.status|title }}</span>
         {% if cohort.capacity %}<span class="fc-pill">Capacity {{ cohort.capacity }}</span>{% endif %}
       </div>
-      <a class="fc-open" href="/dashboard/foundations/workspace?tab=current&week=1">Open Foundations workspace →</a>
+      <a class="fc-open" href="/dashboard/foundations/workspace?tab=manage">Curriculum →</a>
     {% else %}
       <h1>January 2027 Cohort</h1>
       <p class="fc-sub">The cohort has not been created yet.</p>
@@ -63,6 +63,26 @@
     </article>
   </section>
 
+  <section class="fc-panel">
+    <h2>Daily member activity</h2>
+    {% if next_week %}<form method="post" action="/dashboard/foundations/open-next" onsubmit="return confirm('Open Week {{ next_week.week_number }} for the cohort?')"><button class="fc-open" style="border:0;cursor:pointer" type="submit">Open Week {{ next_week.week_number }}</button></form>{% endif %}
+    <p>{{ today.strftime('%A, %d %B %Y') }} · IST · Daily actions only in the activity grid.</p>
+    <nav class="fc-meta">{% for w in weeks if w.published %}<a class="fc-pill" href="?week={{ w.week_number }}">Week {{ w.week_number }}</a>{% endfor %}</nav>
+    {% if selected %}
+    <h3>Week {{ selected.week_number }} · {{ selected.title }}</h3>
+    <div style="overflow:auto"><table class="fc-table"><thead><tr><th>Member</th>{% for i in range(7) %}<th>Day {{ i+1 }}</th>{% endfor %}</tr></thead><tbody>
+    {% for m in members if m.client_id and m.enrollment_status == 'enrolled' %}
+    <tr><td><a class="fc-portal" href="?week={{ selected.week_number }}&member_id={{ m.client_id }}">{{ m.name }}</a></td>
+    {% for day in m.activity.days %}<td title="{{ day.date }}" style="background:{{ '#edf6ee' if day.due and day.done==day.due and not day.future else '#fff4da' if day.done else '#f5f5f5' }}">{{ '—' if day.future or not day.due else (day.done|string + '/' + day.due|string) if day.updates else 'No log' }}</td>{% endfor %}</tr>
+    {% else %}<tr><td colspan="8">No linked enrolled members yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if focused and focused.activity %}
+    <h3>{{ focused.name }} · Habit detail</h3>
+    {% for kind in ['daily','weekly','once'] %}<h4>{{ kind|title }}</h4>
+    {% for item in focused.activity[kind] %}<p><strong>{{ item.body }}</strong> · {% if kind=='daily' %}{{ item.history }} completed days{% else %}{{ item.count }}/{{ item.target }}{% endif %}</p>{% else %}<p>No actions in this category.</p>{% endfor %}{% endfor %}
+    {% endif %}
+    {% else %}<p>No week is active on today's date. Open the first week to prepare member access.</p>{% endif %}
+  </section>
   <section class="fc-panel">
     <h2>Enrolled members</h2>
     <p>Applicants appear here when their CRM status is changed to <strong>Enrolled in Foundations</strong>.</p>

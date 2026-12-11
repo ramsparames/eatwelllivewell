@@ -68,10 +68,10 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
       <p class="fm-sub">Your Foundations member space · Session times are {{ tz_label }}.</p>
     </div>
     <nav class="fm-tabs">
-      <a class="{{ 'active' if tab == 'this-week' or tab == 'week' else '' }}" href="?tab=this-week">This week</a>
+      <a class="{{ 'active' if tab == 'this-week' or tab == 'week' else '' }}" href="?tab=this-week">Today</a>
       <a class="{{ 'active' if tab == 'community' else '' }}" href="?tab=community">Community</a>
       <a class="{{ 'active' if tab == 'private' else '' }}" href="?tab=private">Private Q&amp;A</a>
-      <a class="{{ 'active' if tab == 'history' else '' }}" href="?tab=history">History</a>
+      <a class="{{ 'active' if tab == 'history' else '' }}" href="?tab=history">Progress & history</a>
     </nav>
   </header>
 
@@ -81,7 +81,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
     <h2>History</h2>
     <p class="fm-muted">Choose a week to open the same weekly view you used during that week.</p>
     <div class="fm-weeks">
-      {% for w in weeks %}
+      {% for w in weeks if w.published %}
         <a class="fm-weeklink" href="?tab=week&week={{ w.week_number }}">
           <span><strong>Week {{ w.week_number }} · {{ w.title }}</strong><br><small>{{ w.start_date.strftime("%d %b") }} – {{ w.end_date.strftime("%d %b %Y") }}</small></span>
           <span class="status">{{ 'Published' if w.published else 'Not published' }}</span>
@@ -135,7 +135,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
   </section>
 
   {% if selected_week.published %}
-    {% if selected_week.content_enabled %}
+    {% if selected_week.member_content %}
       <section class="fm-card">
         <div class="fm-week">Learn</div><h2>Learn this week</h2>
         {% if selected_week.member_content %}
@@ -144,34 +144,40 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
       </section>
     {% endif %}
 
-    {% if selected_week.actions_enabled %}
-      <section class="fm-card">
-        <div class="section-top"><div><div class="fm-week">Actions</div><h2>Practise this week</h2></div><span class="hint">Mark each action complete when you've done it.</span></div>
-        <div class="actions">
-          {% for item in curriculum.active_actions %}
-            <form class="action-row" method="post" action="/foundations/member/{{ request.path_params.access_token }}/action">
-              <input type="hidden" name="curriculum_id" value="{{ item.id }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
-              <button class="action-check {{ 'done' if action_state.get(item.id) else '' }}" type="submit" name="completed" value="{{ 'false' if action_state.get(item.id) else 'true' }}" aria-label="Mark action {{ item.title }} {{ 'incomplete' if action_state.get(item.id) else 'complete' }}">
-                <span class="check">{{ '✓' if action_state.get(item.id) else '' }}</span>
-                <span class="action-copy"><span class="action-meta">{{ item.title }} · {{ "New this week" if item.week_number == selected_week.week_number else "Continuing action" }}</span><strong>{{ item.body or item.title }}</strong><span class="action-status">{{ "Completed · Tap to undo" if action_state.get(item.id) else "Tap to mark complete" }}</span></span>
-              </button>
-            </form>
-          {% else %}<p class="empty">No actions have been published for this week yet.</p>{% endfor %}
-        </div>
-      </section>
+    {% if activity %}
+    <section class="fm-card">
+      <div class="fm-week">Today · {{ today.strftime('%A, %d %B') }}</div>
+      <h2>Your daily actions · {{ activity.done }}/{{ activity.total }}</h2>
+      <p class="fm-muted">{% if selected_week.start_date <= today <= selected_week.end_date %}{{ activity.total - activity.done }} remaining today. Every small step counts.{% else %}This week's checklist is outside its scheduled dates. You can review it here.{% endif %}</p>
+      {% for kind, title in [('daily','Daily habits'),('weekly','This week’s commitments'),('once','One-time steps')] %}
+        {% if activity[kind] %}<h3 style="margin-top:22px">{{ title }}</h3><div class="actions">
+        {% for item in activity[kind] %}
+          {% set done = item.today_done if kind=='daily' else item.count >= item.target %}
+          <form method="post" class="action-row" action="/foundations/member/{{ request.path_params.access_token }}/action">
+          <input type="hidden" name="curriculum_id" value="{{ item.id }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
+          <button type="submit" class="action-check {{ 'done' if done else '' }}" name="completed" value="{{ 'false' if item.today_done else 'true' }}" {% if not selected_week.start_date <= today <= selected_week.end_date or (done and not item.today_done and kind!='daily') %}disabled{% endif %}>
+            <span class="check">{{ '✓' if done else '' }}</span><span class="action-copy"><strong>{{ item.body }}</strong><span class="action-meta">{{ item.count ~ '/' ~ item.target ~ ' completed' if kind=='weekly' else 'Completed' if done else 'Pending' }}</span><span class="action-status">{{ 'Tap to undo today' if item.today_done else 'Tap to record today' if not done else 'Already completed' }}</span></span>
+          </button></form>
+        {% endfor %}</div>{% endif %}
+      {% endfor %}
+      <h3 style="margin-top:24px">Your daily progress this week</h3>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">
+      {% for day in activity.days %}<div style="text-align:center;padding:8px 2px;border-radius:8px;background:{{ '#e8f3e9' if day.due and day.done==day.due and not day.future else '#f3f5f3' }}"><small>{{ day.date.strftime('%a') }}</small><br><strong>{{ '–' if day.future else day.done|string + '/' + day.due|string }}</strong></div>{% endfor %}
+      </div>
+    </section>
     {% endif %}
 
-    {% if selected_week.group_session_enabled or selected_week.strength_session_enabled %}
+    {% if selected_week.group_session_title or selected_week.group_session_date or selected_week.group_session_url or selected_week.strength_session_title or selected_week.strength_session_date or selected_week.strength_session_url %}
       <section class="fm-card">
         <div class="fm-week">Sessions</div><h2>Join us this week</h2>
         <div class="session-grid">
-          {% if selected_week.group_session_enabled %}<div class="session"><strong>{{ selected_week.group_session_title or 'Group coaching session' }}</strong><span>{{ selected_week.group_session_date.strftime("%A, %d %b %Y") if selected_week.group_session_date else 'Date to be confirmed' }}</span><span>{{ selected_week.group_session_time.strftime("%I:%M %p") if selected_week.group_session_time else 'Time to be confirmed' }} IST</span>{% if selected_week.group_session_url %}<a href="{{ selected_week.group_session_url }}" target="_blank" rel="noopener">Join session →</a>{% endif %}</div>{% endif %}
-          {% if selected_week.strength_session_enabled %}<div class="session"><strong>{{ selected_week.strength_session_title or 'Strength session' }}</strong><span>{{ selected_week.strength_session_date.strftime("%A, %d %b %Y") if selected_week.strength_session_date else 'Date to be confirmed' }}</span><span>{{ selected_week.strength_session_time.strftime("%I:%M %p") if selected_week.strength_session_time else 'Time to be confirmed' }} IST</span>{% if selected_week.strength_session_url %}<a href="{{ selected_week.strength_session_url }}" target="_blank" rel="noopener">Join session →</a>{% endif %}</div>{% endif %}
+          {% if selected_week.group_session_title or selected_week.group_session_date or selected_week.group_session_url %}<div class="session"><strong>{{ selected_week.group_session_title or 'Group coaching session' }}</strong><span>{{ selected_week.group_session_date.strftime("%A, %d %b %Y") if selected_week.group_session_date else 'Date to be confirmed' }}</span><span>{{ selected_week.group_session_time.strftime("%I:%M %p") if selected_week.group_session_time else 'Time to be confirmed' }} IST</span>{% if selected_week.group_session_url %}<a href="{{ selected_week.group_session_url }}" target="_blank" rel="noopener">Join session →</a>{% endif %}</div>{% endif %}
+          {% if selected_week.strength_session_title or selected_week.strength_session_date or selected_week.strength_session_url %}<div class="session"><strong>{{ selected_week.strength_session_title or 'Strength session' }}</strong><span>{{ selected_week.strength_session_date.strftime("%A, %d %b %Y") if selected_week.strength_session_date else 'Date to be confirmed' }}</span><span>{{ selected_week.strength_session_time.strftime("%I:%M %p") if selected_week.strength_session_time else 'Time to be confirmed' }} IST</span>{% if selected_week.strength_session_url %}<a href="{{ selected_week.strength_session_url }}" target="_blank" rel="noopener">Join session →</a>{% endif %}</div>{% endif %}
         </div>
       </section>
     {% endif %}
 
-    {% if selected_week.reflection_enabled %}
+    {% if today >= selected_week.start_date %}
       <section class="fm-card">
         <div class="fm-week">Reflection</div><h2>How did your week go?</h2>
         <p class="fm-muted">This is private. Sushma can read your reflection and respond to it.</p>
