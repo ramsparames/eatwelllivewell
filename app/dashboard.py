@@ -56,6 +56,35 @@ def set_templates(template_engine: Jinja2Templates) -> None:
     templates = template_engine
 
 
+def _lead_submission_sort_key(lead):
+    value = lead.get("submitted_at") or lead.get("application_submitted_at") or lead.get("assessment_submitted_at")
+    if isinstance(value, datetime):
+        return (value if value.tzinfo else value.replace(tzinfo=timezone.utc)).timestamp()
+    if isinstance(value, date):
+        return datetime.combine(value, datetime.min.time(), tzinfo=timezone.utc).timestamp()
+    return float("-inf")
+
+
+def _enquiry_source_label(source):
+    raw = (source or "").strip().lower()
+    region = "India"
+    channel = raw
+    if raw.startswith(("international:", "international-v2:")):
+        region = "International"
+        channel = raw.split(":", 1)[1]
+    elif raw.startswith("india:"):
+        channel = raw.split(":", 1)[1]
+    labels = {
+        "meta": "Meta Ads", "facebook": "Facebook", "fb": "Facebook",
+        "instagram": "Instagram", "ig": "Instagram", "google": "Google",
+        "google_ads": "Google Ads", "whatsapp": "WhatsApp",
+        "assessment": "Via assessment", "direct": "Direct enquiry",
+        "referral": "Referral", "linkedin": "LinkedIn",
+        "": "Source not recorded",
+    }
+    return region + " · " + labels.get(channel, channel.replace("_", " ").replace("-", " ").title())
+
+
 @router.get("/dashboard/leads", response_class=HTMLResponse)
 def dashboard(
     request: Request,
@@ -336,7 +365,7 @@ def dashboard(
                 "application_status": interest.get("application_status"),
                 "has_application": has_application,
                 "application_source": ("enquiry" if has_application else (interest.get("source") or "direct")),
-                "source": interest.get("source") or "direct",
+                "source": interest.get("source"),
                 "follow_up_date": None,
                 "application_follow_up_date": None,
                 "submitted_at": (
@@ -365,6 +394,10 @@ def dashboard(
     ]
 
     display_leads = current_assessment_leads + interest_lead_rows
+    for lead in display_leads:
+        if lead.get("lead_type") == "interest" or lead.get("source") and lead.get("interest_id"):
+            lead["source_label"] = _enquiry_source_label(lead.get("source"))
+    display_leads.sort(key=_lead_submission_sort_key, reverse=True)
 
     # Unified pipeline: summary counts must match the leads shown below.
     total_leads = len(display_leads)
@@ -404,6 +437,9 @@ def dashboard(
                 lead.get("strength"),
                 lead.get("status"),
                 lead.get("application_status"),
+                lead.get("source"),
+                lead.get("source_label"),
+                lead.get("application_source"),
             ]
 
             searchable_text = " ".join(
@@ -549,6 +585,7 @@ def transformation_interest_profile(
             "request": request,
             "interest": interest,
             "appointment": appointment,
+            "source_label": _enquiry_source_label(interest.get("source")),
         },
     )
 

@@ -237,14 +237,14 @@
     <div class="all-leads-toolbar">
       <div class="all-leads-title">
         <h2>All leads</h2>
-        <p>Search the full pipeline or filter by where someone is in the journey.</p>
+        <p>Most recent submissions first. Search or filter by stage or source.</p>
       </div>
 
       <form class="lead-search" method="get" action="/dashboard/leads">
         <input type="search"
                name="q"
                value="{{ search_query or '' if search_query is defined else '' }}"
-               placeholder="Search name, phone, email or status">
+               placeholder="Search name, phone, email, status or source">
         <button type="submit">Search</button>
         {% if search_query is defined and search_query %}
           <a href="/dashboard/leads">Clear</a>
@@ -303,17 +303,13 @@
               <small class="lead-badge">
                 {% if row_type == "interest" %}
                   Transformation enquiry
-{% if (lead.source or '').startswith(('international:', 'international-v2:')) %}
-<span class="lead-source">International · {{ 'Meta Ads' if lead.source.split(':',1)[1]|lower == 'meta' else lead.source.split(':',1)[1]|replace('_',' ')|title }}</span>
-{% elif lead.source == "assessment" %}
-<span class="lead-source">Via assessment</span>
-{% else %}
-<span class="lead-source">Direct enquiry</span>
-{% endif %}
+<span class="lead-source">{{ lead.source_label }}</span>
                 {% elif lead.has_application %}
                   Transformation application
-                  {% if lead.application_source %}
-                    · Source: {{ lead.application_source|title }}
+                  {% if lead.source_label %}
+                    <span class="lead-source">{{ lead.source_label }}</span>
+                  {% elif lead.application_source %}
+                    <span class="lead-source">{{ {"event":"Via event","enquiry":"Via enquiry","assessment":"Via assessment","direct":"Direct application"}.get(lead.application_source, lead.application_source|title) }}</span>
                   {% endif %}
                 {% else %}
                   Assessment
