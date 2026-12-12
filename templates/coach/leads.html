@@ -333,7 +333,9 @@
               <small class="lead-badge">
                 {% if row_type == "interest" %}
                   Transformation enquiry
-{% if lead.source == "assessment" %}
+{% if (lead.source or '').startswith(('international:', 'international-v2:')) %}
+<span class="lead-source">International · {{ 'Meta Ads' if lead.source.split(':',1)[1]|lower == 'meta' else lead.source.split(':',1)[1]|replace('_',' ')|title }}</span>
+{% elif lead.source == "assessment" %}
 <span class="lead-source">Via assessment</span>
 {% else %}
 <span class="lead-source">Direct enquiry</span>

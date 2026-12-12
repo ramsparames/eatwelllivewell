@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from app.auth import coach_is_logged_in
 from app.database import (
     get_transformation_interests,
+    get_clarity_appointment_for_interest,
     get_pending_paid_transformation_interests,
     get_pending_international_interests,
     get_transformation_interest_payment,
@@ -536,11 +537,18 @@ def transformation_interest_profile(
             detail="Transformation enquiry not found",
         )
 
+    appointment = get_clarity_appointment_for_interest(interest_id, CLARITY_CALENDAR_ID)
+    if appointment:
+        appointment = dict(appointment)
+        appointment["manual_recovery"] = str(appointment.get("external_appointment_id") or "").startswith("manual-recovery:")
+        appointment["local_start_time"] = appointment["start_time"].astimezone(ZoneInfo("Asia/Kolkata"))
+        appointment["upcoming"] = appointment["start_time"] >= datetime.now(timezone.utc)
     return templates.TemplateResponse(
         "transformation_interest.html",
         {
             "request": request,
             "interest": interest,
+            "appointment": appointment,
         },
     )
 

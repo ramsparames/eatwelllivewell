@@ -22,7 +22,21 @@
     <h1>{{ interest.name }}</h1>
     <p>This person has completed the short Transformation interest form. This is the qualification step before the full application.</p>
 
+    <article class="interest-review-card" style="margin:18px 0;border-left:4px solid #2b7964">
+      <span>Clarity Call</span>
+      {% if appointment and not appointment.manual_recovery %}
+        <p><strong>{{ 'Upcoming appointment' if appointment.upcoming else 'Most recent appointment' }}</strong></p>
+        <p>{{ appointment.local_start_time.strftime('%A, %d %B %Y · %I:%M %p') }} IST</p>
+        {% if appointment.appointment_status %}<p>Status: {{ appointment.appointment_status|replace('_',' ')|title }}</p>{% endif %}
+        {% if appointment.meeting_location %}<p>Meeting: {{ appointment.meeting_location }}</p>{% endif %}
+      {% elif appointment %}
+        <p>Booking manually confirmed. Actual appointment time is not available in the local record. Please check Synamate.</p>
+      {% else %}
+        <p>No matching active Clarity Call is available in the local calendar records.</p>
+      {% endif %}
+    </article>
     <div class="interest-review-grid">
+      <article class="interest-review-card"><span>Email</span><p>{{ interest.email or "Not provided" }}</p></article>
       <article class="interest-review-card"><span>WhatsApp</span><p>{{ interest.phone }}</p></article>
       <article class="interest-review-card"><span>Age group</span><p>{{ interest.age_range or "Not provided" }}</p></article>
       <article class="interest-review-card"><span>Occupation</span><p>{{ interest.occupation }}</p></article>

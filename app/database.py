@@ -2904,3 +2904,36 @@ def get_pending_international_interests() -> list[dict[str, Any]]:
                 ORDER BY submitted_at DESC
             """)
             return cursor.fetchall()
+
+def get_clarity_appointment_for_interest(interest_id: int, calendar_id: str):
+    """Use the enquiry's contact and booking window; prefer the next real call."""
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT c.*
+                FROM clarity_call_appointments c
+                JOIN transformation_interest_leads i ON i.id = %s
+                WHERE c.calendar_id = %s
+                  AND c.created_at >= i.submitted_at
+                  AND COALESCE(LOWER(c.appointment_status),'') NOT IN ('cancelled','canceled','invalid')
+                  AND (
+                    (NULLIF(TRIM(i.email),'') IS NOT NULL AND LOWER(TRIM(c.email)) = LOWER(TRIM(i.email)))
+                    OR (
+                        NULLIF(regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g'),'') IS NOT NULL
+                        AND (
+                            regexp_replace(COALESCE(c.phone,''),'[^0-9]','','g') = regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g')
+                            OR (length(regexp_replace(COALESCE(c.phone,''),'[^0-9]','','g')) >= 10
+                                AND length(regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g')) >= 10
+                                AND right(regexp_replace(COALESCE(c.phone,''),'[^0-9]','','g'),10)
+                                    = right(regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g'),10))
+                        )
+                    )
+                  )
+                ORDER BY
+                    CASE WHEN c.external_appointment_id LIKE 'manual-recovery:%%' THEN 1 ELSE 0 END,
+                    CASE WHEN c.start_time >= NOW() THEN 0 ELSE 1 END,
+                    CASE WHEN c.start_time >= NOW() THEN c.start_time END ASC,
+                    c.start_time DESC
+                LIMIT 1
+            """, (interest_id, calendar_id))
+            return cursor.fetchone()
