@@ -232,36 +232,6 @@
   {% endif %}
 
   {% if recovery_result == "no_booking" %}<div class="recovery-alert warning">No matching booking could be verified. Check the phone number, calendar and Synamate connection.</div>{% endif %}
-  {% if pending_international_interests %}
-  <section class="leads-panel recovery-panel" id="pending-international">
-    <div class="panel-heading"><div><h2>Pending international enquiries</h2><p>Free consultation enquiries waiting for a verified Clarity Call booking.</p></div><span class="panel-count">{{ pending_international_interests|length }}</span></div>
-    <div class="recovery-list">{% for interest in pending_international_interests %}<div class="recovery-row"><div><strong><a href="/dashboard/leads/interest/{{ interest.id }}">{{ interest.name }}</a></strong><span>{{ interest.email }} · {{ interest.phone }} · {{ interest.submitted_at.strftime('%d %b %Y') }}</span></div><form method="post" action="/dashboard/leads/interest/{{ interest.id }}/reconcile-international"><button class="lead-button secondary" type="submit">Check Synamate booking</button></form></div>{% endfor %}</div>
-  </section>{% endif %}
-  {% if pending_paid_interests %}
-  <section class="leads-panel recovery-panel" id="booking-recovery">
-    <div class="panel-heading">
-      <div>
-        <h2>Recovery needed</h2>
-        <p>Paid Transformation interests still waiting for a local Clarity Call confirmation.</p>
-      </div>
-      <span class="panel-count">{{ pending_paid_interests|length }}</span>
-    </div>
-    <div class="recovery-list">
-      {% for interest in pending_paid_interests %}
-      <div class="recovery-row">
-        <div>
-          <strong>{{ interest.name }}</strong>
-          <span>{{ interest.phone }} · Payment received{% if interest.paid_at %} · {{ interest.paid_at.strftime('%d %b %Y') }}{% endif %}</span>
-        </div>
-        <form class="recovery-form" method="post" action="/dashboard/leads/interest/{{ interest.id }}/recover-booking" onsubmit="return confirm('Only confirm this if you can see this person's Clarity Call booked in Synamate. This will qualify the paid interest and add it to Leads.');">
-          <button class="lead-button secondary" type="submit">Confirm booked in Synamate</button>
-        </form>
-      </div>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-
   <!-- Master pipeline -->
   <section class="leads-panel all-leads-panel" id="all-leads">
     <div class="all-leads-toolbar">
