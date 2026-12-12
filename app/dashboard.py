@@ -8,6 +8,7 @@ from app.auth import coach_is_logged_in
 from app.database import (
     get_transformation_interests,
     get_pending_paid_transformation_interests,
+    get_pending_international_interests,
     get_transformation_interest_payment,
     upsert_clarity_call_appointment,
     get_all_leads,
@@ -37,6 +38,7 @@ from app.transformation_interest import (
     make_interest_application_token,
     qualify_transformation_interest_if_ready,
     CLARITY_CALENDAR_ID,
+    reconcile_paid_interest_from_synamate,
 )
 from app.admin_recovery import (
     can_manually_recover,
@@ -69,7 +71,10 @@ def dashboard(
         raise RuntimeError("Templates are not configured")
 
     all_leads = get_all_leads()
+    for pending in get_pending_international_interests():
+        qualify_transformation_interest_if_ready(interest_id=pending['id'])
     transformation_interests = get_transformation_interests()
+    pending_international_interests = get_pending_international_interests()
     pending_paid_interests = get_pending_paid_transformation_interests()
     today = date.today()
 
@@ -314,7 +319,7 @@ def dashboard(
                     or interest.get("name")
                     or "Lead"
                 ),
-                "email": interest.get("application_email"),
+                "email": interest.get("application_email") or interest.get("email"),
                 "phone": (
                     interest.get("application_phone")
                     or interest.get("phone")
@@ -453,6 +458,7 @@ def dashboard(
             "priority_applicants": priority_applicants,
             "transformation_interests": transformation_interests,
             "pending_paid_interests": pending_paid_interests,
+            "pending_international_interests": pending_international_interests,
             "recovery_result": recovery,
             "new_lead_items": new_lead_items,
             "application_leads": application_leads,
@@ -1280,3 +1286,17 @@ def transformation_interest_application_link(
     <script>function copyLink(){{navigator.clipboard.writeText(document.getElementById('application-link').innerText).then(function(){{document.getElementById('done').textContent='Application form link copied.'}}).catch(function(){{document.getElementById('done').textContent='Copy failed. Select the link and copy it manually.'}})}}</script>
     </body></html>
     """)
+
+@router.post("/dashboard/leads/interest/{interest_id}/reconcile-international")
+def reconcile_international_booking(request: Request,interest_id: int):
+    if not coach_is_logged_in(request):
+        return RedirectResponse("/coach/login",status_code=303)
+    interest=get_transformation_interest_by_id(interest_id)
+    if not interest or not str(interest.get("source") or "").startswith(("international:", "international-v2:")):
+        raise HTTPException(404)
+    if interest.get("status")!="pending":
+        return RedirectResponse("/dashboard/leads?recovery=already_qualified",303)
+    qualified=qualify_transformation_interest_if_ready(interest_id=interest_id)
+    if not qualified and reconcile_paid_interest_from_synamate(interest):
+        qualified=qualify_transformation_interest_if_ready(interest_id=interest_id)
+    return RedirectResponse("/dashboard/leads?recovery="+("recovered" if qualified else "no_booking"),303)

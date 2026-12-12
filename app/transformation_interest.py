@@ -57,7 +57,7 @@ def receive_transformation_interest(request: Request, submission: Transformation
         source=submission.source.strip() or "direct",
     )
 
-    return {"status": "saved", "interest_id": interest_id, "name": submission.name.strip()}
+    return {"status": "saved", "interest_id": interest_id, "name": submission.name.strip(), "booking_token": make_interest_application_token(interest_id)}
 
 
 CLARITY_CALENDAR_ID = "IBwI80BhwMVqhD9qvMXF"
@@ -68,27 +68,28 @@ def qualify_transformation_interest_if_ready(
     interest_id: int | None = None,
     phone: str | None = None,
 ) -> dict | None:
-    qualified = promote_transformation_interest_if_qualified(
+    qualified_rows = promote_transformation_interest_if_qualified(
         interest_id=interest_id,
         phone=phone,
         clarity_calendar_id=CLARITY_CALENDAR_ID,
     )
-    if not qualified:
+    if not qualified_rows:
         return None
 
-    send_transformation_interest_notification(
-        interest_id=qualified["id"],
-        name=qualified.get("name") or "",
-        phone=qualified.get("phone") or "",
-        occupation=qualified.get("occupation") or "",
-        goals=qualified.get("goals") or [],
-        frustration=qualified.get("frustration") or "",
-        readiness=qualified.get("readiness") or "",
-        timeline=qualified.get("timeline") or "",
-        why_now=qualified.get("why_now") or "",
-        source=qualified.get("source") or "direct",
-    )
-    return qualified
+    for qualified in qualified_rows:
+        send_transformation_interest_notification(
+            interest_id=qualified["id"],
+            name=qualified.get("name") or "",
+            phone=qualified.get("phone") or "",
+            occupation=qualified.get("occupation") or "",
+            goals=qualified.get("goals") or [],
+            frustration=qualified.get("frustration") or "",
+            readiness=qualified.get("readiness") or "",
+            timeline=qualified.get("timeline") or "",
+            why_now=qualified.get("why_now") or "",
+            source=qualified.get("source") or "direct",
+        )
+    return qualified_rows[0]
 
 
 _APPLICATION_TOKEN_MAX_AGE = 60 * 60 * 24 * 90
@@ -430,7 +431,7 @@ def transformation_interest_booking_status(interest_id: int):
         raise HTTPException(status_code=404, detail="Transformation enquiry not found.")
 
     payment = get_transformation_interest_payment(interest_id)
-    is_international = str(interest.get("source") or "").lower().startswith("international")
+    is_international = str(interest.get("source") or "").startswith(("international:", "international-v2:"))
     if not is_international and (not payment or payment.get("status") != "paid"):
         return {"booked": False, "qualified": False, "interest_id": interest_id}
 
@@ -452,3 +453,11 @@ def transformation_interest_booking_status(interest_id: int):
         "status": refreshed.get("status"),
         "interest_id": interest_id,
     }
+
+@router.get("/transformation-interest/international-booking-access")
+def international_booking_access(token: str):
+    interest_id=read_interest_application_token(token)
+    interest=get_transformation_interest_by_id(interest_id)
+    if not interest or not str(interest.get("source") or "").startswith(("international:", "international-v2:")):
+        raise HTTPException(404,detail="International enquiry not found")
+    return {"interest_id":interest_id}

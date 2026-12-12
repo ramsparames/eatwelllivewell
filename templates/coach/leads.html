@@ -222,7 +222,7 @@
   </section>
 
   {% if recovery_result == "recovered" %}
-    <div class="recovery-alert success">Booking recovered. The paid Transformation interest has been qualified and moved into Leads.</div>
+    <div class="recovery-alert success">Booking recovered. The Transformation interest has been qualified and moved into Leads.</div>
   {% elif recovery_result == "payment_missing" %}
     <div class="recovery-alert warning">Recovery was blocked because the Transformation interest is not marked paid.</div>
   {% elif recovery_result == "already_qualified" %}
@@ -231,6 +231,12 @@
     <div class="recovery-alert warning">The recovery record was created, but qualification did not complete. Check the booking/payment record before trying again.</div>
   {% endif %}
 
+  {% if recovery_result == "no_booking" %}<div class="recovery-alert warning">No matching booking could be verified. Check the phone number, calendar and Synamate connection.</div>{% endif %}
+  {% if pending_international_interests %}
+  <section class="leads-panel recovery-panel" id="pending-international">
+    <div class="panel-heading"><div><h2>Pending international enquiries</h2><p>Free consultation enquiries waiting for a verified Clarity Call booking.</p></div><span class="panel-count">{{ pending_international_interests|length }}</span></div>
+    <div class="recovery-list">{% for interest in pending_international_interests %}<div class="recovery-row"><div><strong><a href="/dashboard/leads/interest/{{ interest.id }}">{{ interest.name }}</a></strong><span>{{ interest.email }} · {{ interest.phone }} · {{ interest.submitted_at.strftime('%d %b %Y') }}</span></div><form method="post" action="/dashboard/leads/interest/{{ interest.id }}/reconcile-international"><button class="lead-button secondary" type="submit">Check Synamate booking</button></form></div>{% endfor %}</div>
+  </section>{% endif %}
   {% if pending_paid_interests %}
   <section class="leads-panel recovery-panel" id="booking-recovery">
     <div class="panel-heading">

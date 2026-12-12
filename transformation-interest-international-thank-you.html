@@ -76,7 +76,7 @@
         <a
           id="book-clarity-call"
           class="clarity-button"
-          href="#"
+          href="#" hidden aria-disabled="true"
           target="_blank"
           rel="noopener"
         >Book my Clarity Call →</a>
@@ -111,7 +111,29 @@
         bookingUrl.searchParams.set("name", name);
         bookingUrl.searchParams.set("full_name", name);
       }
-      bookingButton.href = bookingUrl.toString();
+      bookingButton.style.display = "none";
+      async function unlockBooking() {
+        try {
+          const token = params.get("booking_token");
+          if (!token || !interestId) throw new Error("Missing enquiry");
+          const response = await fetch("/transformation-interest/international-booking-access?token="+encodeURIComponent(token),{cache:"no-store"});
+          if (!response.ok) throw new Error("Invalid enquiry");
+          const data = await response.json();
+          if (String(data.interest_id) !== interestId) throw new Error("Invalid enquiry");
+          bookingButton.href = bookingUrl.toString();
+          bookingButton.hidden = false;
+          bookingButton.removeAttribute("aria-disabled");
+          bookingButton.style.display = "";
+          checkBooking();
+          setInterval(checkBooking, 10000);
+        } catch (_) {
+          statusEl.textContent = "Please return to the enquiry form to request a consultation.";
+          const link = document.createElement("a");
+          link.href="/transformation-interest-international";
+          link.textContent=" Return to enquiry form";
+          statusEl.appendChild(link);
+        }
+      }
 
       async function checkBooking() {
         if (!interestId) return;
@@ -133,8 +155,7 @@
         }
       }
 
-      checkBooking();
-      setInterval(checkBooking, 3000);
+      unlockBooking();
     })();
   </script>
 </body>

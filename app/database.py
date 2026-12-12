@@ -2813,7 +2813,7 @@ def promote_transformation_interest_if_qualified(
     interest_id: int | None,
     phone: str | None,
     clarity_calendar_id: str,
-) -> dict[str, Any] | None:
+) -> list[dict[str, Any]]:
     """Promote a transformation enquiry only after its required qualification.
 
     India:
@@ -2832,9 +2832,14 @@ def promote_transformation_interest_if_qualified(
                 SET status = 'new',
                     updated_at = NOW()
                 WHERE i.status = 'pending'
-                  AND i.id = %s::bigint
+                  AND (
+                      (%s::bigint IS NOT NULL AND i.id = %s::bigint)
+                      OR (%s::bigint IS NULL AND %s::text <> ''
+                          AND regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g') = %s::text)
+                  )
                   AND (
                       i.source LIKE 'international:%%'
+                      OR i.source LIKE 'international-v2:%%'
                       OR EXISTS (
                           SELECT 1
                           FROM transformation_interest_payments AS p
@@ -2848,7 +2853,7 @@ def promote_transformation_interest_if_qualified(
                       WHERE c.calendar_id = %s::text
                         AND c.created_at >= i.submitted_at
                         AND lower(COALESCE(c.appointment_status, ''))
-                            NOT IN ('cancelled', 'canceled')
+                            NOT IN ('cancelled', 'canceled', 'invalid')
                         AND (
                             regexp_replace(COALESCE(c.phone, ''), '[^0-9]', '', 'g')
                             =
@@ -2880,10 +2885,22 @@ def promote_transformation_interest_if_qualified(
                     i.why_now,
                     i.source
                 """,
-                (interest_id, clarity_calendar_id),
+                (interest_id, interest_id, interest_id, ''.join(ch for ch in (phone or '') if ch.isdigit()), ''.join(ch for ch in (phone or '') if ch.isdigit()), clarity_calendar_id),
             )
-            row = cursor.fetchone()
+            rows = cursor.fetchall()
 
         connection.commit()
 
-    return row
+    return rows
+
+def get_pending_international_interests() -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id,name,email,phone,source,status,submitted_at
+                FROM transformation_interest_leads
+                WHERE status='pending'
+                AND (source LIKE 'international:%%' OR source LIKE 'international-v2:%%')
+                ORDER BY submitted_at DESC
+            """)
+            return cursor.fetchall()
