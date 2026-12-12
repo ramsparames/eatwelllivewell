@@ -345,6 +345,516 @@ def create_database() -> None:
             )
             cursor.execute(
                 """
+                CREATE TABLE IF NOT EXISTS foundations_cohorts (
+                    id BIGSERIAL PRIMARY KEY,
+                    name TEXT NOT NULL UNIQUE,
+                    program TEXT NOT NULL DEFAULT 'foundations',
+                    start_date DATE NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'upcoming',
+                    capacity INTEGER,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_weeks (
+                    id BIGSERIAL PRIMARY KEY,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    phase TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT '',
+                    start_date DATE NOT NULL,
+                    end_date DATE NOT NULL,
+                    content_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    actions_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    group_session_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    strength_session_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    community_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    reflection_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                    group_session_title TEXT,
+                    group_session_date DATE,
+                    group_session_time TIME,
+                    group_session_url TEXT,
+                    strength_session_title TEXT,
+                    strength_session_date DATE,
+                    strength_session_time TIME,
+                    strength_session_url TEXT,
+                    timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
+                    published BOOLEAN NOT NULL DEFAULT FALSE,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (cohort_id, week_number)
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_enrollments (
+                    id BIGSERIAL PRIMARY KEY,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    application_id BIGINT NOT NULL REFERENCES transformation_applications(id) ON DELETE CASCADE,
+                    status TEXT NOT NULL DEFAULT 'enrolled',
+                    enrolled_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (cohort_id, application_id)
+                )
+                """
+            )
+            for statement in (
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS phase TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS description TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS title TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS start_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS end_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS content_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS actions_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS community_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS reflection_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS published BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_title TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_time TIME",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS group_session_url TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_title TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_time TIME",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_url TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata'",
+            ):
+                cursor.execute(statement)
+
+            cursor.execute(
+                """
+                INSERT INTO foundations_cohorts (
+                    name, program, start_date, status, capacity
+                )
+                VALUES (
+                    'NourisHer Foundations — January 2027',
+                    'foundations',
+                    '2027-01-18',
+                    'upcoming',
+                    NULL
+                )
+                ON CONFLICT (name) DO UPDATE SET
+                    start_date = EXCLUDED.start_date,
+                    program = EXCLUDED.program
+                """
+            )
+
+            cursor.execute(
+                """
+                UPDATE foundations_weeks w
+                SET
+                    start_date = c.start_date + ((w.week_number - 1) * INTERVAL '7 days')::interval,
+                    end_date = c.start_date + ((w.week_number * 7 - 1) * INTERVAL '1 day')::interval
+                FROM foundations_cohorts c
+                WHERE w.cohort_id = c.id
+                  AND c.name = 'NourisHer Foundations — January 2027'
+                  AND (w.start_date IS NULL OR w.end_date IS NULL)
+                """
+            )
+
+            cursor.execute(
+                """
+                UPDATE foundations_weeks
+                SET description = CASE week_number
+                    WHEN 1 THEN 'Understand the NourisHer approach and make the first small changes feel easy to repeat.'
+                    WHEN 2 THEN 'Build the core habits with simple, repeatable actions.'
+                    WHEN 3 THEN 'Add the next layer without making the week overwhelming.'
+                    WHEN 4 THEN 'Make the foundations practical for everyday life.'
+                    WHEN 5 THEN 'Keep showing up and strengthen consistency.'
+                    WHEN 6 THEN 'Repeat what works before adding more.'
+                    WHEN 7 THEN 'Bring the core actions together.'
+                    WHEN 8 THEN 'Build your full set of foundational actions.'
+                    WHEN 9 THEN 'Adapt the foundations to busy weeks.'
+                    WHEN 10 THEN 'Practise your habits around eating out and social life.'
+                    WHEN 11 THEN 'Handle travel and changing routines with confidence.'
+                    WHEN 12 THEN 'Adapt when stress and poor sleep get in the way.'
+                    WHEN 13 THEN 'Keep building independence with your habits.'
+                    WHEN 14 THEN 'Build confidence in your own decisions.'
+                    WHEN 15 THEN 'Make the habits sustainable for the long term.'
+                    WHEN 16 THEN 'Own the habits and continue without constantly starting over.'
+                    ELSE COALESCE(description, '')
+                END
+                WHERE description IS NULL
+                """
+            )
+
+            cursor.execute(
+                """
+                UPDATE foundations_weeks
+                SET phase = CASE
+                    WHEN week_number BETWEEN 1 AND 4 THEN 'Build'
+                    WHEN week_number BETWEEN 5 AND 8 THEN 'Practise'
+                    WHEN week_number BETWEEN 9 AND 12 THEN 'Adapt'
+                    WHEN week_number BETWEEN 13 AND 16 THEN 'Own'
+                    ELSE 'Build'
+                END
+                WHERE phase IS NULL
+                """
+            )
+
+            cursor.execute(
+                """
+                INSERT INTO foundations_weeks (
+                    cohort_id, week_number, phase, title, description, start_date, end_date
+                )
+                SELECT
+                    c.id,
+                    v.week_number,
+                    v.phase,
+                    v.title,
+                    v.description,
+                    c.start_date + ((v.week_number - 1) * INTERVAL '7 days')::interval,
+                    c.start_date + ((v.week_number * 7 - 1) * INTERVAL '1 day')::interval
+                FROM foundations_cohorts c
+                CROSS JOIN (
+                    VALUES
+                        (1, 'Build', 'Start here', 'Understand the NourisHer approach and make the first small changes feel easy to repeat.'),
+                        (2, 'Build', 'Build the basics', 'Build the core habits with simple, repeatable actions.'),
+                        (3, 'Build', 'Add the next layer', 'Add the next layer without making the week overwhelming.'),
+                        (4, 'Build', 'Make it practical', 'Make the foundations practical for everyday life.'),
+                        (5, 'Practise', 'Keep showing up', 'Keep showing up and strengthen consistency.'),
+                        (6, 'Practise', 'Repeat before adding', 'Repeat what works before adding more.'),
+                        (7, 'Practise', 'Build the full set', 'Bring the core actions together.'),
+                        (8, 'Practise', 'Your eight actions', 'Build your full set of foundational actions.'),
+                        (9, 'Adapt', 'Busy weeks', 'Adapt the foundations to busy weeks.'),
+                        (10, 'Adapt', 'Eating out and social life', 'Practise your habits around eating out and social life.'),
+                        (11, 'Adapt', 'Travel and changing routines', 'Handle travel and changing routines with confidence.'),
+                        (12, 'Adapt', 'Stress and poor sleep', 'Adapt when stress and poor sleep get in the way.'),
+                        (13, 'Own', 'Keep building', 'Keep building independence with your habits.'),
+                        (14, 'Own', 'Build confidence', 'Build confidence in your own decisions.'),
+                        (15, 'Own', 'Make it sustainable', 'Make the habits sustainable for the long term.'),
+                        (16, 'Own', 'Own the habits', 'Own the habits and continue without constantly starting over.')
+                ) AS v(week_number, phase, title, description)
+                WHERE c.name = 'NourisHer Foundations — January 2027'
+                ON CONFLICT (cohort_id, week_number) DO NOTHING
+                """
+            )
+
+            cursor.execute(
+                """
+                UPDATE foundations_weeks
+                SET title = CASE week_number
+                    WHEN 1 THEN 'Where am I now?'
+                    WHEN 2 THEN 'Protein + movement'
+                    WHEN 3 THEN 'Build the plate'
+                    WHEN 4 THEN 'Understand your eating patterns'
+                    WHEN 5 THEN 'Stop reacting, start planning'
+                    WHEN 6 THEN 'Stop starting over'
+                    WHEN 7 THEN 'Healthy eating in real life'
+                    WHEN 8 THEN 'Midpoint reset'
+                    WHEN 9 THEN 'Busy weeks'
+                    WHEN 10 THEN 'Sleep + recovery'
+                    WHEN 11 THEN 'Stress + emotional eating'
+                    WHEN 12 THEN 'The changing body after 40'
+                    WHEN 13 THEN 'Build your NourisHer system'
+                    WHEN 14 THEN 'Reset, don''t restart'
+                    WHEN 15 THEN 'Independence'
+                    WHEN 16 THEN 'Graduation'
+                    ELSE title
+                END
+                WHERE cohort_id = (
+                    SELECT id FROM foundations_cohorts
+                    WHERE name = 'NourisHer Foundations — January 2027'
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_action_completions (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    curriculum_id BIGINT NOT NULL,
+                    completed BOOLEAN NOT NULL DEFAULT TRUE,
+                    completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (client_id, cohort_id, week_number, curriculum_id)
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                ALTER TABLE foundations_action_completions
+                DROP CONSTRAINT IF EXISTS foundations_action_completions_client_id_curriculum_id_key
+                """
+            )
+            cursor.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS foundations_action_completions_week_key
+                ON foundations_action_completions (client_id, cohort_id, week_number, curriculum_id)
+                """
+            )
+            cursor.execute(
+                """
+                ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS member_content TEXT NOT NULL DEFAULT ''
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_habit_logs (
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    curriculum_id BIGINT NOT NULL,
+                    action_date DATE NOT NULL,
+                    completed BOOLEAN NOT NULL DEFAULT TRUE,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    PRIMARY KEY (client_id, cohort_id, curriculum_id, action_date)
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_member_settings (
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    curriculum_id BIGINT NOT NULL,
+                    effective_week INTEGER NOT NULL,
+                    instruction TEXT NOT NULL DEFAULT '',
+                    target INTEGER CHECK (target BETWEEN 1 AND 7),
+                    PRIMARY KEY (client_id,cohort_id,curriculum_id,effective_week)
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_coaching_notes (
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    note TEXT NOT NULL DEFAULT '',
+                    PRIMARY KEY (client_id,cohort_id)
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_migrations (name TEXT PRIMARY KEY)
+                """
+            )
+            cursor.execute(
+                """
+                WITH applied AS (
+                    INSERT INTO foundations_migrations(name) VALUES ('initial_unopen_weeks_1_2_v1')
+                    ON CONFLICT DO NOTHING RETURNING name
+                )
+                UPDATE foundations_weeks SET published=FALSE
+                WHERE week_number IN (1,2) AND cohort_id=(SELECT id FROM foundations_cohorts WHERE name='NourisHer Foundations — January 2027')
+                  AND EXISTS (SELECT 1 FROM applied)
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_community_posts (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER,
+                    body TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_private_messages (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    sender_type TEXT NOT NULL CHECK (sender_type IN ('member','coach')),
+                    body TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+
+            for statement in (
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS client_id BIGINT",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS week_number INTEGER",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS reflection TEXT NOT NULL DEFAULT ''",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS coach_comment TEXT",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ",
+                "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+            ):
+                cursor.execute(statement)
+
+            for statement in (
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS client_id BIGINT",
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS week_number INTEGER",
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
+                "ALTER TABLE foundations_community_posts ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS client_id BIGINT",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS sender_type TEXT NOT NULL DEFAULT 'member'",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
+                "ALTER TABLE foundations_private_messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS client_id BIGINT",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS week_number INTEGER",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS curriculum_id BIGINT",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS completed BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+            ):
+                cursor.execute(statement)
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_reflections (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    reflection TEXT NOT NULL DEFAULT '',
+                    coach_comment TEXT,
+                    submitted_at TIMESTAMPTZ,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (client_id, cohort_id, week_number)
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_curriculum (
+                    id BIGSERIAL PRIMARY KEY,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    section TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    body TEXT NOT NULL DEFAULT '',
+                    sort_order INTEGER NOT NULL DEFAULT 0,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (cohort_id, week_number, section, title)
+                )
+                """
+            )
+
+            cursor.execute(
+                """
+                ALTER TABLE foundations_curriculum ADD COLUMN IF NOT EXISTS frequency TEXT
+                """
+            )
+            cursor.execute(
+                """
+                ALTER TABLE foundations_curriculum ADD COLUMN IF NOT EXISTS target_count INTEGER
+                """
+            )
+            cursor.execute(
+                """
+                ALTER TABLE foundations_curriculum ADD COLUMN IF NOT EXISTS retired_from_week INTEGER
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_programme_resources (
+                    week_number INTEGER PRIMARY KEY CHECK (week_number BETWEEN 1 AND 16),
+                    member_content TEXT NOT NULL DEFAULT '',
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_programme_teaching (
+                    week_number INTEGER NOT NULL CHECK (week_number BETWEEN 1 AND 16),
+                    section TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    body TEXT NOT NULL DEFAULT '',
+                    PRIMARY KEY (week_number, section, title)
+                )
+                """
+            )
+            cursor.execute(
+                """
+                INSERT INTO foundations_programme_resources (week_number,member_content)
+                SELECT week_number,member_content FROM foundations_weeks
+                WHERE cohort_id=(SELECT id FROM foundations_cohorts WHERE name='NourisHer Foundations — January 2027')
+                ON CONFLICT (week_number) DO NOTHING
+                """
+            )
+            cursor.execute(
+                """
+                INSERT INTO foundations_curriculum
+                    (cohort_id, week_number, section, title, body, sort_order)
+                SELECT
+                    c.id, v.week_number, v.section, v.title, v.body, v.sort_order
+                FROM foundations_cohorts c
+                CROSS JOIN (
+                    VALUES
+                    (1,'group','What changes after 40?','Why what worked in your 20s and 30s may not work now\nNourishment vs dieting\nMovement vs exercise\nStrength vs simply burning calories\nWhy consistency matters more than intensity\nIntroduction to the NourisHer method',10),
+                    (1,'strength','Strength Foundations 1','Squat\nHinge\nPush\nPull\nCore',20),
+                    (1,'coaching','Baseline + goals','Understand:\nCurrent eating\nMovement\nStrength\nSleep\nStress\nGoals\nLifestyle\nBarriers',30),
+                    (1,'action','Action 1','Build a protein-rich breakfast',40),
+                    (1,'action','Action 2','Establish an individual movement baseline',50),
+                    (1,'action','Movement practice','Complete your personal daily movement goal',55),
+
+                    (2,'group','Why protein + movement matter','Why protein matters after 40\nIndian protein sources\nVegetarian and non-vegetarian options\nWhy muscle matters\nWhy movement isn''t just about weight loss',10),
+                    (2,'strength','Strength Foundations','Continue Strength Foundations.',20),
+                    (2,'coaching','Review Actions 1 and 2','What made these easier or harder to do?',30),
+
+                    (3,'group','Build the plate','Protein\nVegetables\nCarbohydrates\nFats\nPortions\nRice and roti\nBuilding meals rather than following a diet chart',10),
+                    (3,'strength','Strength Foundations 2','Strength Foundations 2.',20),
+                    (3,'action','Action 3','Protein + vegetables at one main meal',30),
+                    (3,'action','Action 4','Two strength sessions per week',40),
+
+                    (4,'group','Understand your eating patterns','Hunger\nFullness\nMeal timing\nSnacking\nCravings\nAfternoon/evening eating\nEmotional vs physical hunger',10),
+                    (4,'coaching','Review the first four actions','What''s actually getting in your way?',20),
+                    (4,'milestone','End of BUILD','I understand what a healthy day looks like for me.',30),
+
+                    (5,'group','Stop reacting, start planning','The snack problem.\nInstead of: "Don''t snack."\nTeach: "What should I do when I''m genuinely hungry at 4pm?"',10),
+                    (5,'action','Action 5','Create a personal snack strategy',20),
+                    (5,'action','Action 6','10–15 minute weekly planning ritual',30),
+                    (5,'coaching','Identify the actual snack trigger','Hunger?\nBoredom?\nStress?\nHabit?\nLack of planning?',40),
+
+                    (6,'group','Stop starting over','All-or-nothing thinking\nPerfectionism\nGuilt\n"I''ve ruined the day"\n"I''ll start Monday"\nMinimum viable action\nProgress over perfection',10),
+                    (6,'strength','Progressive strength session','Progressive strength session.',20),
+                    (6,'coaching','Identify the all-or-nothing pattern','Identify each woman''s specific all-or-nothing pattern.',30),
+
+                    (7,'group','Healthy eating in real life','Restaurants\nWeddings\nBirthdays\nFamily meals\nTravel\nFestivals\nEating with children\nSocial occasions',10),
+                    (7,'action','Action 7','One personalised real-life eating strategy.\nExample: "I will choose my protein first when eating out."\nExample: "I will enjoy wedding food without turning the entire day into a free-for-all."',20),
+
+                    (8,'group','Midpoint reset','What''s working?\nWhat''s easier?\nWhat isn''t working?\nWhich habits are becoming automatic?\nWhat needs changing?',10),
+                    (8,'action','Action 8','Weekly reflection\nWhat worked?\nWhat didn''t?\nWhat will I do differently next week?',20),
+                    (8,'milestone','Your 8 NourisHer actions','Each woman now has her 8 NOURISHER ACTIONS. And we stop adding new habits.',30),
+
+                    (9,'group','Busy weeks','IDEAL → NORMAL → MINIMUM\nStrength: Ideal = 3 sessions\nNormal = 2 sessions\nMinimum = 10 minutes\nYour habits need to survive your life.',10),
+
+                    (10,'group','Sleep + recovery','Basic education around:\nSleep routine\nRecovery\nEnergy\nWhy poor sleep can affect food choices\nCreating a realistic wind-down routine',10),
+
+                    (11,'group','Stress + emotional eating','TRIGGER → BEHAVIOUR → RESPONSE\nPause\nBreathe\nWalk\nChange environment\nJournal\nDelay the decision\nReach out',10),
+                    (11,'coaching','Foundations focus','Awareness + one practical strategy.',20),
+
+                    (12,'group','The changing body after 40','Perimenopause\nMenopause\nMuscle\nBone health\nBody composition\nEnergy\nAppetite\nSleep\nStrength\n"Your body has changed. Your strategy may need to change too."\nNot: "Everything is because of hormones."',10),
+
+                    (13,'group','Build your NourisHer system','MY 8 HABITS\nAutomatic?\nInconsistent?\nMost important?\nMost difficult?',10),
+                    (13,'coaching','Personal non-negotiables','Turn these into her personal non-negotiables.',20),
+
+                    (14,'group','Reset, don''t restart','Travel\nWeddings\nIllness\nHolidays\nBusy work periods\nMissed workouts\nWeight fluctuations\nReturn to your habits without punishment.',10),
+
+                    (15,'group','Independence','If Sushma wasn''t checking on me next week, would I know what to do?\nBuild her meals?\nManage protein?\nPlan movement?\nStrength train?\nHandle eating out?\nRecover from a difficult week?\nNotice when she''s slipping?\nReset?',10),
+                    (15,'milestone','The programme has worked','If yes: The programme has worked.',20),
+
+                    (16,'group','Graduation — Your NourisHer Personal Playbook','My 8 non-negotiables\nMy go-to meals\nMy protein sources\nMy movement routine\nMy strength routine\nMy busy-week strategy\nMy travel strategy\nMy reset plan\nMy warning signs\nMy next 90-day plan',10),
+                    (16,'milestone','Leave with your own system','She doesn''t simply finish the programme. She leaves with her own system.',20)
+                ) AS v(week_number, section, title, body, sort_order)
+                WHERE c.name = 'NourisHer Foundations — January 2027'
+                ON CONFLICT (cohort_id, week_number, section, title) DO UPDATE SET
+                    body = EXCLUDED.body,
+                    sort_order = EXCLUDED.sort_order
+                """
+            )
+
+            cursor.execute(
+                """
                 CREATE TABLE IF NOT EXISTS client_weekly_checkins (
                     id SERIAL PRIMARY KEY,
             
@@ -808,7 +1318,8 @@ def get_lead_profile(
                         a.coach_notes AS application_coach_notes,
                         a.follow_up_date AS application_follow_up_date,
                         a.submitted_at AS application_submitted_at,
-                        a.updated_at AS application_updated_at
+                        a.updated_at AS application_updated_at,
+                        a.application_data
 
                     FROM snapshot_submissions AS s
 
@@ -847,7 +1358,8 @@ def get_lead_profile(
                         a.coach_notes,
                         a.follow_up_date,
                         a.submitted_at AS application_submitted_at,
-                        a.updated_at AS application_updated_at
+                        a.updated_at AS application_updated_at,
+                        a.application_data
 
                     FROM transformation_applications AS a
 
@@ -1163,6 +1675,434 @@ def get_application_by_id(
             )
 
             return cursor.fetchone()
+def get_foundations_cohort(cohort_name: str | None = None) -> dict[str, Any] | None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            if cohort_name:
+                cursor.execute(
+                    """
+                    SELECT
+                        c.*,
+                        COUNT(e.id) AS enrolled_count
+                    FROM foundations_cohorts AS c
+                    LEFT JOIN foundations_enrollments AS e
+                        ON e.cohort_id = c.id
+                        AND e.status = 'enrolled'
+                    WHERE c.name = %s
+                    GROUP BY c.id
+                    """,
+                    (cohort_name,),
+                )
+            else:
+                cursor.execute(
+                    """
+                    SELECT
+                        c.*,
+                        COUNT(e.id) AS enrolled_count
+                    FROM foundations_cohorts AS c
+                    LEFT JOIN foundations_enrollments AS e
+                        ON e.cohort_id = c.id
+                        AND e.status = 'enrolled'
+                    GROUP BY c.id
+                    ORDER BY c.start_date ASC
+                    LIMIT 1
+                    """
+                )
+            return cursor.fetchone()
+
+
+def get_foundations_weeks(cohort_id: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM foundations_weeks
+                WHERE cohort_id = %s
+                ORDER BY week_number ASC
+                """,
+                (cohort_id,),
+            )
+            return cursor.fetchall()
+
+
+def get_foundations_week(cohort_id: int, week_number: int) -> dict[str, Any] | None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM foundations_weeks
+                WHERE cohort_id = %s AND week_number = %s
+                """,
+                (cohort_id, week_number),
+            )
+            return cursor.fetchone()
+
+
+def update_foundations_week(
+    cohort_id: int,
+    week_number: int,
+    content_enabled: bool,
+    actions_enabled: bool,
+    group_session_enabled: bool,
+    strength_session_enabled: bool,
+    community_enabled: bool,
+    reflection_enabled: bool,
+    published: bool,
+    group_session_title: str | None = None,
+    group_session_date: str | None = None,
+    group_session_time: str | None = None,
+    group_session_url: str | None = None,
+    strength_session_title: str | None = None,
+    strength_session_date: str | None = None,
+    strength_session_time: str | None = None,
+    strength_session_url: str | None = None,
+    member_content: str = '',
+) -> bool:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE foundations_weeks
+                SET
+                    content_enabled = %s,
+                    actions_enabled = %s,
+                    group_session_enabled = %s,
+                    strength_session_enabled = %s,
+                    community_enabled = %s,
+                    reflection_enabled = %s,
+                    group_session_title = %s,
+                    group_session_date = NULLIF(%s, '')::date,
+                    group_session_time = NULLIF(%s, '')::time,
+                    group_session_url = %s,
+                    strength_session_title = %s,
+                    strength_session_date = NULLIF(%s, '')::date,
+                    strength_session_time = NULLIF(%s, '')::time,
+                    strength_session_url = %s,
+                    member_content = %s,
+                    published = %s,
+                    updated_at = NOW()
+                WHERE cohort_id = %s AND week_number = %s
+                """,
+                (
+                    content_enabled,
+                    actions_enabled,
+                    group_session_enabled,
+                    strength_session_enabled,
+                    community_enabled,
+                    reflection_enabled,
+                    group_session_title,
+                    group_session_date or "",
+                    group_session_time or "",
+                    group_session_url,
+                    strength_session_title,
+                    strength_session_date or "",
+                    strength_session_time or "",
+                    strength_session_url,
+                    member_content,
+                    published,
+                    cohort_id,
+                    week_number,
+                ),
+            )
+            return cursor.rowcount == 1
+
+
+
+
+def get_foundations_curriculum(
+    cohort_id: int,
+    week_number: int,
+) -> dict[str, list[dict[str, Any]]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM foundations_curriculum
+                WHERE cohort_id = %s
+                  AND week_number <= %s
+                ORDER BY week_number ASC, sort_order ASC, id ASC
+                """,
+                (cohort_id, week_number),
+            )
+            rows = cursor.fetchall()
+
+    current = {"group": [], "strength": [], "coaching": [], "action": [], "milestone": []}
+    active_actions = []
+    for row in rows:
+        if row["week_number"] == week_number:
+            current.setdefault(row["section"], []).append(row)
+        if row["section"] == "action":
+            active_actions.append(row)
+
+    current["active_actions"] = active_actions
+    return current
+
+
+
+def get_foundations_action_state(client_id: int, cohort_id: int, week_number: int) -> dict[int, bool]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT curriculum_id, completed
+                FROM foundations_action_completions
+                WHERE client_id = %s AND cohort_id = %s AND week_number = %s
+                """,
+                (client_id, cohort_id, week_number),
+            )
+            return {row["curriculum_id"]: row["completed"] for row in cursor.fetchall()}
+
+
+def set_foundations_action_completion(client_id: int, cohort_id: int, week_number: int, curriculum_id: int, completed: bool) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            if completed:
+                cursor.execute(
+                    """
+                    INSERT INTO foundations_action_completions
+                        (client_id, cohort_id, week_number, curriculum_id, completed)
+                    VALUES (%s,%s,%s,%s,TRUE)
+                    ON CONFLICT (client_id, cohort_id, week_number, curriculum_id) DO UPDATE
+                    SET completed = TRUE, completed_at = NOW()
+                    """,
+                    (client_id, cohort_id, week_number, curriculum_id),
+                )
+            else:
+                cursor.execute(
+                    """
+                    DELETE FROM foundations_action_completions
+                    WHERE client_id=%s AND cohort_id=%s AND week_number=%s AND curriculum_id=%s
+                    """,
+                    (client_id, cohort_id, week_number, curriculum_id),
+                )
+
+
+def get_foundations_community_posts(cohort_id: int, limit: int = 50) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT p.*, c.name AS member_name
+                FROM foundations_community_posts p
+                JOIN clients c ON c.id = p.client_id
+                WHERE p.cohort_id = %s
+                ORDER BY p.created_at DESC
+                LIMIT %s
+                """,
+                (cohort_id, limit),
+            )
+            return cursor.fetchall()
+
+
+def add_foundations_community_post(client_id: int, cohort_id: int, week_number: int, body: str) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_community_posts (client_id, cohort_id, week_number, body)
+                VALUES (%s,%s,%s,%s)
+                """,
+                (client_id, cohort_id, week_number, body.strip()),
+            )
+
+
+def get_foundations_private_messages(client_id: int, cohort_id: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT *
+                FROM foundations_private_messages
+                WHERE client_id=%s AND cohort_id=%s
+                ORDER BY created_at ASC
+                """,
+                (client_id, cohort_id),
+            )
+            return cursor.fetchall()
+
+
+def add_foundations_private_message(client_id: int, cohort_id: int, sender_type: str, body: str) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_private_messages (client_id, cohort_id, sender_type, body)
+                VALUES (%s,%s,%s,%s)
+                """,
+                (client_id, cohort_id, sender_type, body.strip()),
+            )
+
+
+
+
+def get_foundations_reflections_for_week(cohort_id: int, week_number: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT r.*, c.name AS member_name, c.email AS member_email
+                FROM foundations_reflections r
+                JOIN clients c ON c.id = r.client_id
+                WHERE r.cohort_id=%s AND r.week_number=%s
+                ORDER BY r.updated_at DESC
+                """,
+                (cohort_id, week_number),
+            )
+            return cursor.fetchall()
+
+
+def set_foundations_reflection_comment(reflection_id: int, coach_comment: str) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE foundations_reflections
+                SET coach_comment=%s, updated_at=NOW()
+                WHERE id=%s
+                """,
+                (coach_comment.strip(), reflection_id),
+            )
+
+
+def get_foundations_private_threads(cohort_id: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT client_id, MAX(created_at) AS last_message_at
+                FROM foundations_private_messages
+                WHERE cohort_id=%s
+                GROUP BY client_id
+                ORDER BY last_message_at DESC
+                """,
+                (cohort_id,),
+            )
+            return cursor.fetchall()
+
+def get_foundations_reflection(client_id: int, cohort_id: int, week_number: int) -> dict[str, Any] | None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT * FROM foundations_reflections
+                WHERE client_id=%s AND cohort_id=%s AND week_number=%s
+                """,
+                (client_id, cohort_id, week_number),
+            )
+            return cursor.fetchone()
+
+
+def save_foundations_reflection(client_id: int, cohort_id: int, week_number: int, reflection: str) -> None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO foundations_reflections
+                    (client_id, cohort_id, week_number, reflection, submitted_at, updated_at)
+                VALUES (%s,%s,%s,%s,NOW(),NOW())
+                ON CONFLICT (client_id, cohort_id, week_number) DO UPDATE
+                SET reflection=EXCLUDED.reflection, submitted_at=NOW(), updated_at=NOW()
+                """,
+                (client_id, cohort_id, week_number, reflection.strip()),
+            )
+
+def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] | None:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    c.id AS client_id,
+                    c.name,
+                    c.email,
+                    e.id AS enrollment_id,
+                    e.status AS enrollment_status,
+                    co.id AS cohort_id,
+                    co.name AS cohort_name
+                FROM client_portal_access p
+                JOIN clients c ON c.id = p.client_id
+                JOIN foundations_enrollments e ON e.application_id = (
+                    SELECT a.id
+                    FROM transformation_applications a
+                    WHERE LOWER(a.email) = LOWER(c.email)
+                    ORDER BY a.id DESC
+                    LIMIT 1
+                )
+                JOIN foundations_cohorts co ON co.id = e.cohort_id
+                WHERE p.access_token = %s
+                  AND p.enabled = TRUE
+                  AND e.status = 'enrolled'
+                  AND co.name = 'NourisHer Foundations — January 2027'
+                LIMIT 1
+                """,
+                (access_token,),
+            )
+            return cursor.fetchone()
+
+
+def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    e.id AS enrollment_id,
+                    e.status AS enrollment_status,
+                    e.enrolled_at,
+                    a.id AS application_id,
+                    a.name,
+                    a.email,
+                    a.phone,
+                    a.status AS application_status,
+                    c.id AS client_id
+                FROM foundations_enrollments AS e
+                JOIN transformation_applications AS a
+                    ON a.id = e.application_id
+                LEFT JOIN clients AS c
+                    ON LOWER(c.email) = LOWER(a.email)
+                WHERE e.cohort_id = %s
+                ORDER BY e.enrolled_at ASC, a.name ASC
+                """,
+                (cohort_id,),
+            )
+            return cursor.fetchall()
+
+
+def enroll_foundations_application(
+    application_id: int,
+    cohort_name: str = 'NourisHer Foundations — January 2027',
+) -> bool:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT id
+                FROM foundations_cohorts
+                WHERE name = %s
+                """,
+                (cohort_name,),
+            )
+            cohort = cursor.fetchone()
+            if not cohort:
+                return False
+
+            cursor.execute(
+                """
+                INSERT INTO foundations_enrollments (
+                    cohort_id, application_id, status
+                )
+                VALUES (%s, %s, 'enrolled')
+                ON CONFLICT (cohort_id, application_id)
+                DO UPDATE SET status = 'enrolled'
+                """,
+                (cohort["id"], application_id),
+            )
+            return True
+
+
 def update_lead_crm(
     lead_type: str,
     lead_id: int,
@@ -1174,6 +2114,8 @@ def update_lead_crm(
         "new",
         "contacted",
         "clarity_call_booked",
+        "foundations_accepted",
+        "foundations_payment_pending",
         "joined_foundations",
         "joined_transformation",
         "follow_up_later",
@@ -1242,6 +2184,58 @@ def update_lead_crm(
                 ),
             )
 
+            # A Foundations applicant becomes a cohort member when the coach
+            # moves them to the final enrolment status.
+            if (
+                status == "joined_foundations"
+                and application_id is not None
+            ):
+                cursor.execute(
+                    """
+                    SELECT application_data
+                    FROM transformation_applications
+                    WHERE id = %s
+                    """,
+                    (application_id,),
+                )
+                application_row = cursor.fetchone()
+                application_data = application_row.get("application_data") if application_row else {}
+                if isinstance(application_data, str):
+                    try:
+                        application_data = json.loads(application_data)
+                    except Exception:
+                        application_data = {}
+
+                is_foundations = (
+                    isinstance(application_data, dict)
+                    and (
+                        application_data.get("form_type") == "foundations_application"
+                        or str(application_data.get("program") or "").strip().lower() == "foundations"
+                    )
+                )
+
+                if is_foundations:
+                    cursor.execute(
+                        """
+                        SELECT id
+                        FROM foundations_cohorts
+                        WHERE name = 'NourisHer Foundations — January 2027'
+                        """
+                    )
+                    cohort = cursor.fetchone()
+                    if cohort:
+                        cursor.execute(
+                            """
+                            INSERT INTO foundations_enrollments (
+                                cohort_id, application_id, status
+                            )
+                            VALUES (%s, %s, 'enrolled')
+                            ON CONFLICT (cohort_id, application_id)
+                            DO UPDATE SET status = 'enrolled'
+                            """,
+                            (cohort["id"], application_id),
+                        )
+
             def create_event(
                 *,
                 event_type: str,
@@ -1272,6 +2266,8 @@ def update_lead_crm(
             if status != old_status:
                 status_event_types = {
                     "clarity_call_booked": "clarity_call_booked",
+                    "foundations_accepted": "foundations_accepted",
+                    "foundations_payment_pending": "foundations_payment_pending",
                     "joined_foundations": "joined_foundations",
                     "joined_transformation": "joined_transformation",
                     "closed": "lead_closed",
@@ -1281,6 +2277,8 @@ def update_lead_crm(
                     "new": "Lead moved to New",
                     "contacted": "Lead contacted",
                     "clarity_call_booked": "Clarity Call Booked",
+                    "foundations_accepted": "Foundations Accepted",
+                    "foundations_payment_pending": "Foundations Payment Pending",
                     "joined_foundations": "Joined Foundations",
                     "joined_transformation": "Joined Transformation",
                     "follow_up_later": "Follow-up Later",

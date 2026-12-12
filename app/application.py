@@ -11,6 +11,8 @@ from app.email import send_assessment_notification
 from app.email import (
     send_application_confirmation,
     send_application_notification,
+    send_foundations_application_confirmation,
+    send_foundations_application_notification,
 )
 from app.database import (
     save_application,
@@ -191,6 +193,97 @@ def receive_event_lead(request: Request, submission: EventLeadSubmission):
         "status": "saved",
         "lead_id": application_id,
         "name": submission.name,
+    }
+
+
+
+class FoundationsApplicationSubmission(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: EmailStr
+    phone: str = Field(min_length=7, max_length=30)
+    age_range: str = Field(min_length=1, max_length=20)
+    country: str = Field(min_length=1, max_length=100)
+    city: str = Field(min_length=1, max_length=100)
+    occupation: str = Field(min_length=1, max_length=150)
+    goals: str = Field(min_length=3, max_length=2000)
+    why_now: str = Field(min_length=3, max_length=3000)
+    readiness: str = Field(min_length=1, max_length=300)
+    consent: bool
+    form_token: str = Field(min_length=20, max_length=500)
+    website: str = Field(default="", max_length=200)
+
+
+@router.post("/foundations-application")
+def receive_foundations_application(
+    request: Request,
+    submission: FoundationsApplicationSubmission,
+):
+    if submission.website.strip():
+        raise HTTPException(status_code=400, detail="Submission rejected.")
+    if not _verify_form_token(submission.form_token, "application"):
+        raise HTTPException(status_code=400, detail="Please refresh the page and try again.")
+
+    ip = _client_ip(request)
+    if not _rate_limit(f"foundations-application-ip:{ip}", limit=6, window_seconds=3600):
+        raise HTTPException(status_code=429, detail="Too many applications. Please try again later.")
+
+    email_key = str(submission.email).strip().lower()
+    if not _rate_limit(f"foundations-application-email:{email_key}", limit=2, window_seconds=86400):
+        raise HTTPException(status_code=429, detail="This application has already been submitted.")
+
+    if not submission.consent:
+        raise HTTPException(status_code=400, detail="Consent is required.")
+
+    application_id = save_application(
+        snapshot_id=None,
+        interest_id=None,
+        name=submission.name.strip(),
+        email=email_key,
+        phone=submission.phone.strip(),
+        age_range=submission.age_range.strip(),
+        why_now=submission.why_now.strip(),
+        tried="NourisHer Foundations application",
+        success_goal=submission.goals.strip(),
+        support_needed="NourisHer Foundations group coaching",
+        consent=True,
+        application_data={
+            "form_type": "foundations_application",
+            "program": "Foundations",
+            "country": submission.country.strip(),
+            "city": submission.city.strip(),
+            "occupation": submission.occupation.strip(),
+            "goals": submission.goals.strip(),
+            "readiness": submission.readiness.strip(),
+        },
+    )
+
+    add_lead_event(
+        snapshot_id=None,
+        application_id=application_id,
+        event_type="foundations_application_submitted",
+        title="NourisHer Foundations application submitted",
+        details="Applied for the 16 week Foundations group programme.",
+    )
+
+    send_foundations_application_notification(
+        application_id=application_id,
+        name=submission.name,
+        email=email_key,
+        phone=submission.phone,
+        age_range=submission.age_range,
+        goals=submission.goals,
+        why_now=submission.why_now,
+    )
+    send_foundations_application_confirmation(
+        recipient_email=email_key,
+        name=submission.name,
+    )
+
+    return {
+        "status": "saved",
+        "application_id": application_id,
+        "name": submission.name,
+        "program": "Foundations",
     }
 
 

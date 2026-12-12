@@ -1,0 +1,88 @@
+{% extends "coach/base.html" %}
+{% block title %}Foundations Workspace | NourisHer Coach{% endblock %}
+
+{% block content %}
+<style>
+.fw{max-width:1180px;margin:0 auto;display:grid;gap:16px}
+.fw-hero{padding:24px;border:1px solid var(--coach-border);border-radius:18px;background:#fff}
+.fw-eyebrow{margin:0 0 6px;color:var(--coach-purple);font-size:12px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+.fw h1{margin:0;font-size:32px;letter-spacing:-.04em}
+.fw-sub{margin:7px 0 0;color:var(--coach-muted);font-size:14px}
+.fw-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.fw-nav a,.fw-back{display:inline-flex;align-items:center;padding:10px 14px;border:1px solid var(--coach-border);border-radius:10px;background:#fff;color:var(--coach-text);text-decoration:none;font-size:13px;font-weight:800}
+.fw-nav a.active{background:var(--coach-purple);border-color:var(--coach-purple);color:#fff}
+.fw-layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+.fw-weeks,.fw-panel{padding:18px;border:1px solid var(--coach-border);border-radius:16px;background:#fff}
+.fw-weeks h2,.fw-panel h2{margin:0;font-size:19px}
+.fw-week{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 10px;margin-top:6px;border-radius:10px;color:var(--coach-text);text-decoration:none}
+.fw-week:hover{background:#faf7fb}
+.fw-week.selected{background:#f1e4f7;color:var(--coach-purple)}
+.fw-week small{display:block;color:var(--coach-muted);font-size:11px;margin-top:3px}
+.fw-status{font-size:10px;font-weight:800;color:var(--coach-muted)}
+.fw-status.live{color:#28734f}
+.fw-kicker{color:var(--coach-muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.fw-date{margin:4px 0 18px;font-size:13px;color:var(--coach-muted)}
+.fw-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.fw-stat{padding:14px;border:1px solid var(--coach-border);border-radius:12px;background:#fcfafc}
+.fw-stat strong{display:block;font-size:20px;color:var(--coach-purple)}
+.fw-stat span{font-size:11px;color:var(--coach-muted)}
+.fw-features{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fw-feature{padding:15px;border:1px solid var(--coach-border);border-radius:12px}
+.fw-feature strong{display:block;font-size:14px}
+.fw-feature span{display:block;margin-top:4px;color:var(--coach-muted);font-size:12px}
+.fw-empty{padding:18px;border:1px dashed var(--coach-border);border-radius:12px;color:var(--coach-muted);font-size:13px}
+.fw-form{display:grid;gap:12px}
+.fw-toggle{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:14px;border:1px solid var(--coach-border);border-radius:12px}
+.fw-toggle strong{display:block;font-size:14px}
+.fw-toggle span{display:block;margin-top:3px;color:var(--coach-muted);font-size:12px}
+.fw-toggle input{width:20px;height:20px;accent-color:var(--coach-purple)}
+.fw-schedule{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}.fw-schedule-box{padding:15px;border:1px solid var(--coach-border);border-radius:12px}.fw-schedule-box h3{margin:0 0 10px;font-size:14px}.fw-field{display:grid;gap:5px;margin-top:8px}.fw-field label{font-size:11px;font-weight:800;color:var(--coach-muted);text-transform:uppercase;letter-spacing:.06em}.fw-field input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--coach-border);border-radius:8px;font:inherit}@media(max-width:800px){.fw-schedule{grid-template-columns:1fr}}.fw-actions{display:flex;gap:8px;align-items:center;margin-top:6px}
+.fw-save{border:0;border-radius:10px;background:var(--coach-purple);color:#fff;padding:11px 16px;font-weight:850;cursor:pointer}
+.fw-note{font-size:12px;color:var(--coach-muted)}
+.fw-history{display:grid;gap:7px;margin-top:12px}
+.fw-history a{padding:12px;border:1px solid var(--coach-border);border-radius:10px;text-decoration:none;color:var(--coach-text)}
+@media(max-width:800px){.fw-layout{grid-template-columns:1fr}.fw-summary,.fw-features{grid-template-columns:1fr}.fw-weeks{order:2}}
+.fw-reflections-card{margin-top:16px}.fw-reflection{border-top:1px solid #e8ebe8;padding:16px 0}.fw-reflection-head{display:flex;justify-content:space-between;gap:10px}.fw-reflection-head span{font-size:11px;color:#747c76}.fw-reflection p{line-height:1.55;font-size:13px}.fw-reflection textarea{width:100%;box-sizing:border-box;border:1px solid #dfe4df;border-radius:8px;padding:10px;font:inherit}.fw-reflection button{margin-top:7px;border:0;border-radius:8px;padding:9px 13px;background:#496d50;color:#fff;font-weight:800}.fw-curriculum-box{padding:15px;border:1px solid var(--coach-border);border-radius:12px;background:#fcfafc}.fw-section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.fw-section-head strong{display:block;font-size:14px}.fw-section-head span{display:block;margin-top:3px;color:var(--coach-muted);font-size:12px}.fw-count{font-weight:800!important;color:var(--coach-purple)!important;white-space:nowrap}.fw-curriculum-action{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--coach-border);margin-top:10px}.fw-action-number{width:24px;height:24px;border-radius:50%;background:#f1e4f7;color:var(--coach-purple);display:grid;place-items:center;font-size:11px;font-weight:850;flex:0 0 24px}.fw-curriculum-action strong{font-size:13px}.fw-curriculum-action p{margin:3px 0 0;color:var(--coach-muted);font-size:12px;line-height:1.45}.fw-curriculum-content{padding:12px 0;border-top:1px solid var(--coach-border);margin-top:10px}.fw-curriculum-content strong{font-size:13px}.fw-curriculum-content p{margin:4px 0 0;color:var(--coach-muted);font-size:12px;line-height:1.5}
+.fw-accordion{border:1px solid var(--coach-border);border-radius:13px;background:#fff;overflow:hidden}
+.fw-accordion summary{display:flex;align-items:center;gap:12px;padding:17px 15px;cursor:pointer;list-style:none;min-height:58px}
+.fw-accordion summary::-webkit-details-marker{display:none}
+.fw-accordion summary::after{content:'+';font-size:22px;font-weight:600;color:var(--coach-purple);margin-left:auto}
+.fw-accordion[open] summary::after{content:'−'}
+.fw-accordion[open] summary{background:#faf6fc;border-bottom:1px solid var(--coach-border)}
+.fw-accordion summary:focus-visible{outline:2px solid var(--coach-purple);outline-offset:-3px}
+.fw-accordion-index{color:var(--coach-purple);font-size:12px;font-weight:850}
+.fw-accordion-title{font-size:15px;font-weight:850}
+.fw-accordion-status{color:var(--coach-muted);font-size:11px;font-weight:700;margin-left:auto;text-align:right}
+.fw-accordion-body{padding:16px;display:grid;gap:10px}
+.fw-accordion-body h4{margin:8px 0 0;font-size:14px}
+.fw-accordion-body textarea{border:1px solid var(--coach-border);border-radius:9px;resize:vertical}
+.fw-form>.fw-actions{position:sticky;bottom:0;z-index:2;background:#fff;padding:12px 0;border-top:1px solid var(--coach-border)}
+@media(max-width:600px){.fw-accordion summary{gap:8px;padding:13px 10px;flex-wrap:wrap}.fw-accordion-title{font-size:14px}.fw-accordion-status{font-size:10px}.fw-accordion-body{padding:12px}}
+.planner-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--coach-border);padding-bottom:12px;margin-bottom:18px}.planner-tabs button{font:inherit;font-size:13px;font-weight:750;padding:10px 13px;border:1px solid var(--coach-border);border-radius:9px;background:#fff;cursor:pointer}.planner-tabs button[aria-pressed=true]{background:var(--coach-purple);color:white}.planner-pane[hidden]{display:none}.planner-pane{min-height:200px}.planner-pane .fw-accordion-body{padding:6px 0}.fw-hero{padding:17px 22px}</style>
+
+<div class="fw">
+<section class="fw-hero"><p class="fw-eyebrow">NourisHer Foundations</p><h1>{{ 'Weekly Planning' if planning else 'Curriculum' }}</h1><p class="fw-sub">{{ 'Prepare actions and sessions, then open the week.' if planning else 'Reusable teaching plans and member learning resources.' }}</p><nav class="fw-nav"><a href="/dashboard/foundations">Workspace</a><a class="{{ 'active' if planning else '' }}" href="/dashboard/foundations/planning?week={{ selected_week.week_number }}">Weekly Planning</a><a class="{{ 'active' if not planning else '' }}" href="/dashboard/foundations/curriculum?week={{ selected_week.week_number }}">Curriculum</a></nav></section>
+<div class="fw-layout"><aside class="fw-weeks"><h2>Programme weeks</h2>{% for item in weeks %}<a class="fw-week {{ 'selected' if selected_week and item.week_number==selected_week.week_number else '' }}" href="/dashboard/foundations/{{ 'planning' if planning else 'curriculum' }}?week={{ item.week_number }}"><div><strong>Week {{ item.week_number }}</strong><small>{{ item.title }}</small>{% if planning %}<small>{{ item.start_date.strftime('%d %b') }} – {{ item.end_date.strftime('%d %b') }}</small>{% endif %}</div>{% if planning %}<span class="fw-status">{{ 'Open' if item.published else 'Upcoming' }}</span>{% endif %}</a>{% endfor %}</aside>
+<main class="fw-panel">{% if selected_week %}
+<div class="fw-kicker">Week {{ selected_week.week_number }} · {{ selected_week.phase }}</div><h2>{{ selected_week.title }}</h2>
+{% if planning %}
+<p class="fw-date">{{ selected_week.start_date.strftime('%d %b') }} – {{ selected_week.end_date.strftime('%d %b %Y') }} · {{ 'Open' if selected_week.published else 'Upcoming' }}</p>
+<h3>Member actions</h3><p class="fw-note">Continuing habits carry forward automatically. Changes to upcoming weeks preserve earlier tracking.</p>
+{% for label,new in [('Continuing actions',false),('New this week',true)] %}<h4>{{ label }}</h4>{% for action in specs if (action.week_number==selected_week.week_number)==new %}
+<div class="plan-card"><div><strong>{{ action.body }}</strong><p class="fw-note">{{ 'Daily' if action.frequency=='daily' else 'One-time' if action.frequency=='once' else action.target ~ ' per week' }}</p></div>
+{% if not selected_week.published %}<details class="plan-edit"><summary>Edit action</summary><form class="fw-form" method="post" action="/dashboard/foundations/planning/action/edit"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><input type="hidden" name="action_id" value="{{ action.id }}"><textarea name="body" required rows="3">{{ action.body }}</textarea><label>Frequency<select name="frequency">{% for v,l in [('daily','Daily'),('weekly','Weekly'),('once','One-time')] %}<option value="{{ v }}" {{ 'selected' if action.frequency==v else '' }}>{{ l }}</option>{% endfor %}</select></label><label>Times per week (weekly only)<input name="target" type="number" min="1" max="7" value="{{ action.target }}"></label><button class="fw-save">Save action</button></form></details><form method="post" action="/dashboard/foundations/curriculum/action/remove" onsubmit="return confirm('Remove this action from this week onward?')"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><input type="hidden" name="action_id" value="{{ action.id }}"><button class="fw-back">Remove</button></form>{% endif %}</div>
+{% else %}<p class="fw-note">None.</p>{% endfor %}{% endfor %}
+{% if not selected_week.published %}<details class="plan-card"><summary>+ Add action</summary><form class="fw-form" method="post" action="/dashboard/foundations/curriculum/action/add"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><label>Action instruction<textarea name="body" required rows="3"></textarea></label><label>Frequency<select name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="once">One-time</option></select></label><label>Times per week (weekly only)<input name="target" type="number" min="1" max="7" value="1"></label><button class="fw-save">Add action</button></form></details>{% endif %}
+<h3>Sessions</h3><form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><div class="fw-schedule">{% for prefix,label in [('group','Group coaching'),('strength','Strength training')] %}<section class="fw-schedule-box"><h3>{{ label }}</h3>{% for key,caption,type in [('title','Session name','text'),('date','Date','date'),('time','Time · IST','time'),('url','Meeting link','url')] %}{% set field=prefix ~ '_session_' ~ key %}{% set value=selected_week[field] %}<div class="fw-field"><label for="{{ field }}">{{ caption }}</label><input id="{{ field }}" name="{{ field }}" type="{{ type }}" value="{{ value.strftime('%Y-%m-%d') if value and key=='date' else value.strftime('%H:%M') if value and key=='time' else value or '' }}"></div>{% endfor %}</section>{% endfor %}</div><button class="fw-save">Save sessions</button></form>
+<h3>Learning material</h3><div class="plan-card"><strong>{{ selected_week.title }}</strong><p class="fw-note">{{ 'Member resource prepared' if resource else 'Member resource not yet added' }} · {{ 'Opened week retains its resource snapshot' if selected_week.published else 'Linked from reusable Curriculum' }}</p><a class="fw-back" href="/dashboard/foundations/curriculum?week={{ selected_week.week_number }}&section=Resources">View curriculum resources</a></div>
+{% if next_week and next_week.week_number==selected_week.week_number %}<form method="post" action="/dashboard/foundations/open-next" onsubmit="return confirm('Open this week for all enrolled members?')"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><button class="fw-save" style="width:100%">Open Week {{ selected_week.week_number }} for members</button></form><p class="fw-note">Actions, sessions and learning material become available together.</p>{% elif selected_week.published %}<p class="fw-note">This week is already open.</p>{% else %}<p class="fw-note">Open preceding weeks first.</p>{% endif %}
+{% else %}
+<nav class="planner-tabs" aria-label="Curriculum sections">{% for name in ['Teaching','Resources'] %}<button type="button" data-pane="{{ name }}" aria-pressed="{{ 'true' if name==section else 'false' }}">{{ name }}</button>{% endfor %}</nav>
+<form class="fw-form" method="post" action="/dashboard/foundations/curriculum/save"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
+<section id="pane-Teaching" class="planner-pane" {% if section!='Teaching' %}hidden{% endif %}><p class="fw-note">Private to Sushma. Edit the reusable teaching plan.</p>{% for key,heading in [('group','Group teaching'),('coaching','Coaching discussion'),('strength','Strength curriculum'),('milestone','Milestone')] %}{% if curriculum[key] %}<h3>{{ heading }}</h3>{% for item in curriculum[key] %}<div class="plan-card"><label for="teaching-{{ item.id }}"><strong>{{ item.title }}</strong></label><textarea id="teaching-{{ item.id }}" name="teaching_{{ item.id }}" rows="6">{{ item.body }}</textarea></div>{% endfor %}{% endif %}{% endfor %}</section>
+<section id="pane-Resources" class="planner-pane" {% if section!='Resources' %}hidden{% endif %}><h3>Member learning material</h3><p class="fw-note">Saved as reusable programme content. Copied into the cohort when the corresponding week opens.</p><textarea name="member_content" rows="12" placeholder="Key takeaways, practical tips and resource links">{{ resource }}</textarea></section>
+<button class="fw-save">Save curriculum</button></form>
+<script>document.querySelectorAll('.planner-tabs button').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.planner-tabs button').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));document.getElementById('pane-'+x.dataset.pane).hidden=x!==b;})));</script>
+{% endif %}{% else %}<p>No weeks available.</p>{% endif %}</main></div></div>
+<style>.plan-card{border:1px solid var(--coach-border);border-radius:12px;padding:14px;margin:10px 0;display:grid;gap:8px}.plan-card summary{cursor:pointer;font-weight:700;color:var(--coach-purple)}.fw-form textarea,.fw-form select,.fw-form input{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--coach-border);border-radius:8px;font:inherit}.fw-form label{display:block;font-weight:650;font-size:13px}.fw-form textarea{resize:vertical}.fw-panel h3{margin:22px 0 10px;font-size:18px}.fw-panel h4{margin:14px 0 6px;color:var(--coach-muted);font-size:13px}.plan-card form{margin:0}.fw-panel .fw-back{width:fit-content;cursor:pointer}.fw-hero{padding:16px 22px}.fw-form .fw-save{justify-self:start}</style>
+{% endblock %}

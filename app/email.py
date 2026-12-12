@@ -157,7 +157,7 @@ def _email_layout(
                                 text-align:center;
                             ">
                                 NourisHer by Eat Well Live Well<br>
-                                Personalised health coaching for women 35+
+                                Personalised health coaching for women 40+
                             </td>
                         </tr>
                     </table>
@@ -574,4 +574,87 @@ def send_transformation_interest_notification(
         subject=f"New NourisHer Transformation enquiry — {clean_name}",
         html_content=email_html,
         text_content=text_content,
+    )
+
+
+def send_foundations_application_confirmation(
+    *,
+    recipient_email: str,
+    name: str,
+) -> str | None:
+    clean_name = name.strip() or "there"
+    body = f"""
+    <div style="padding:22px;border-radius:16px;background:#eef7f2;">
+        <h2 style="margin-top:0;color:#216c57;">Thank you, {html.escape(clean_name)}!</h2>
+        <p style="line-height:1.7;">
+            Your NourisHer Foundations application has been received.
+            Sushma will review your application and get back to you about the next step.
+        </p>
+        <p style="line-height:1.7;">
+            Foundations is a 16 week small group coaching experience designed to help you
+            build sustainable nutrition, movement, strength and recovery habits that work in real life.
+        </p>
+    </div>
+    """
+    email_html = _email_layout(
+        title="Your NourisHer Foundations application is received",
+        intro="Thank you for applying to NourisHer Foundations.",
+        body=body,
+        button_text="Visit NourisHer Foundations",
+        button_url=f"{APP_BASE_URL.rstrip('/')}/foundations",
+    )
+    try:
+        params: resend.Emails.SendParams = {
+            "from": RESEND_FROM_EMAIL,
+            "to": [recipient_email],
+            "subject": "Your NourisHer Foundations application is received",
+            "html": email_html,
+        }
+        response = resend.Emails.send(params)
+        return response.get("id") if response else None
+    except Exception:
+        logger.exception("Foundations applicant confirmation email could not be sent")
+        return None
+
+
+def send_foundations_application_notification(
+    *,
+    application_id: int,
+    name: str,
+    email: str,
+    phone: str,
+    age_range: str,
+    goals: str,
+    why_now: str,
+) -> str | None:
+    clean_name = name.strip() or "New Foundations applicant"
+    dashboard_url = f"{APP_BASE_URL.rstrip('/')}/dashboard/leads"
+    body = f"""
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+           style="border:1px solid #e7eee9;border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden;">
+        {_detail_row("Name", clean_name)}
+        {_detail_row("Email", email)}
+        {_detail_row("WhatsApp", phone)}
+        {_detail_row("Age range", age_range)}
+        {_detail_row("What she wants to change", goals)}
+        {_detail_row("Why now", why_now)}
+        {_detail_row("Application ID", application_id)}
+    </table>
+    """
+    email_html = _email_layout(
+        title="New NourisHer Foundations application",
+        intro=f"{clean_name} has applied for NourisHer Foundations.",
+        body=body,
+        button_text="Review in CRM",
+        button_url=dashboard_url,
+    )
+    return send_email(
+        subject=f"New NourisHer Foundations application — {clean_name}",
+        html_content=email_html,
+        text_content=(
+            f"New NourisHer Foundations application\n\n"
+            f"Name: {clean_name}\nEmail: {email}\nPhone: {phone}\n"
+            f"Age range: {age_range}\nWhat she wants to change: {goals}\n"
+            f"Why now: {why_now}\nApplication ID: {application_id}"
+        ),
     )
