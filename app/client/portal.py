@@ -299,6 +299,14 @@ def client_data_page(request: Request, access_token: str):
         limit=8,
     )
 
+    # Optional tracking is isolated: failure cannot block the existing Data page.
+    personal_tracking_enabled = False
+    try:
+        from app.services.personalised_tracking import eligible, enabled_metrics
+        personal_tracking_enabled = eligible(client) and bool(enabled_metrics(client["id"]))
+    except Exception:
+        import logging
+        logging.getLogger(__name__).exception("Optional tracking unavailable")
     return templates.TemplateResponse(
         "client/home.html",
         {
@@ -316,6 +324,7 @@ def client_data_page(request: Request, access_token: str):
             "daily_entry": daily_entry,
             "macro_settings": macro_settings,
             "macro_entry": macro_entry,
+            "personal_tracking_enabled": personal_tracking_enabled,
             "client_history_grid": client_history_grid,
             "client_wins": client_wins,
             "week_completion": current_week_completion,
