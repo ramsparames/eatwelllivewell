@@ -1,10 +1,11 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.foundations_sessions import member_sessions
 from app.foundations_habits import today_ist, active_week, action_specs, logs, save_log, dashboard
 from app.database import (
     add_foundations_community_post,
@@ -73,6 +74,7 @@ def foundations_member_portal(request: Request, access_token: str):
             "curriculum": curriculum,
             "action_state": action_state,
             "activity": activity, "today": today, "progress": progress,
+            "sessions": sorted(member_sessions(selected_week), key=lambda s: (s["date"] or date.max, s["time"] or time.max)) if selected_week and selected_week["published"] else [],
             "reflection": reflection,
             "community_posts": community_posts,
             "private_messages": private_messages,
@@ -118,10 +120,14 @@ def foundations_member_private(request: Request, access_token: str, body: str = 
 
 
 @router.post("/foundations/member/{access_token}/reflection")
-def foundations_member_reflection(request: Request, access_token: str, week: int = Form(...), reflection: str = Form(...)):
+def foundations_member_reflection(request: Request, access_token: str, week: int = Form(...), reflection: str = Form(...), return_tab: str = Form("week")):
     member = _member_or_404(access_token)
     selected = get_foundations_week(member["cohort_id"], week)
     if not selected or not selected["published"] or today_ist() < selected["start_date"]:
         raise HTTPException(status_code=403, detail="Reflection is not available for this week")
+    reflection = reflection.strip()
+    if not reflection or len(reflection) > 10000:
+        raise HTTPException(status_code=400, detail="Please enter a reflection of 1–10000 characters")
     save_foundations_reflection(member["client_id"], member["cohort_id"], week, reflection)
-    return RedirectResponse(f"/foundations/member/{access_token}?tab=week&week={week}", status_code=303)
+    tab = "this-week" if return_tab == "this-week" and selected["start_date"] <= today_ist() <= selected["end_date"] else "week"
+    return RedirectResponse(f"/foundations/member/{access_token}?tab={tab}&week={week}&reflected=1#weekly-reflection", status_code=303)

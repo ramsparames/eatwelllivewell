@@ -31,7 +31,7 @@
     <p class="fc-eyebrow">NourisHer Foundations</p>
     {% if cohort %}
       <h1>Workspace</h1>
-      <p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }} enrolled</p>
+      <p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }} / {{ cohort.capacity or 10 }} enrolled</p>
 
       <nav class="fc-meta"><a class="fc-pill ws-current" href="/dashboard/foundations">Workspace</a><a class="fc-pill" href="/dashboard/foundations/planning">Weekly Planning</a><a class="fc-pill" href="/dashboard/foundations/curriculum">Curriculum</a></nav>
     {% else %}

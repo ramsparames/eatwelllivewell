@@ -423,6 +423,10 @@ def create_database() -> None:
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_date DATE",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_time TIME",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength_session_url TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength2_session_title TEXT",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength2_session_date DATE",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength2_session_time TIME",
+                "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS strength2_session_url TEXT",
                 "ALTER TABLE foundations_weeks ADD COLUMN IF NOT EXISTS timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata'",
             ):
                 cursor.execute(statement)
@@ -437,11 +441,12 @@ def create_database() -> None:
                     'foundations',
                     '2027-01-18',
                     'upcoming',
-                    NULL
+                    10
                 )
                 ON CONFLICT (name) DO UPDATE SET
                     start_date = EXCLUDED.start_date,
-                    program = EXCLUDED.program
+                    program = EXCLUDED.program,
+                    capacity = 10
                 """
             )
 
@@ -2024,13 +2029,8 @@ def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] 
                     co.name AS cohort_name
                 FROM client_portal_access p
                 JOIN clients c ON c.id = p.client_id
-                JOIN foundations_enrollments e ON e.application_id = (
-                    SELECT a.id
-                    FROM transformation_applications a
-                    WHERE LOWER(a.email) = LOWER(c.email)
-                    ORDER BY a.id DESC
-                    LIMIT 1
-                )
+                JOIN transformation_applications a ON LOWER(a.email) = LOWER(c.email)
+                JOIN foundations_enrollments e ON e.application_id = a.id
                 JOIN foundations_cohorts co ON co.id = e.cohort_id
                 WHERE p.access_token = %s
                   AND p.enabled = TRUE
@@ -2071,36 +2071,51 @@ def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
             return cursor.fetchall()
 
 
+def _enroll_foundations(cursor, application_id: int, cohort_name: str) -> bool:
+    # Serialize all enrolment attempts for this cohort: checking capacity
+    # without locking permits concurrent coaches to oversell the last seat.
+    cursor.execute(
+        "SELECT id, capacity FROM foundations_cohorts WHERE name = %s FOR UPDATE",
+        (cohort_name,),
+    )
+    cohort = cursor.fetchone()
+    if not cohort:
+        return False
+    cursor.execute(
+        """SELECT e.application_id, e.status
+           FROM foundations_enrollments e
+           JOIN transformation_applications existing ON existing.id=e.application_id
+           JOIN transformation_applications incoming ON incoming.id=%s
+           WHERE e.cohort_id=%s
+             AND (e.application_id=%s OR LOWER(existing.email)=LOWER(incoming.email))""",
+        (application_id, cohort["id"], application_id),
+    )
+    matches = cursor.fetchall()
+    if any(row["status"] == "enrolled" and row["application_id"] != application_id for row in matches):
+        raise ValueError("This email is already enrolled in Foundations.")
+    if any(row["status"] == "enrolled" and row["application_id"] == application_id for row in matches):
+        return True
+    cursor.execute(
+        "SELECT COUNT(*) AS count FROM foundations_enrollments WHERE cohort_id=%s AND status='enrolled'",
+        (cohort["id"],),
+    )
+    if cohort["capacity"] is not None and cursor.fetchone()["count"] >= cohort["capacity"]:
+        raise ValueError("Foundations cohort is full. No seat was allocated; keep the applicant on the waitlist or follow-up list.")
+    cursor.execute(
+        """INSERT INTO foundations_enrollments (cohort_id, application_id, status)
+           VALUES (%s, %s, 'enrolled')
+           ON CONFLICT (cohort_id, application_id) DO UPDATE SET status='enrolled'""",
+        (cohort["id"], application_id),
+    )
+    return True
+
+
 def enroll_foundations_application(
     application_id: int,
     cohort_name: str = 'NourisHer Foundations — January 2027',
 ) -> bool:
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                """
-                SELECT id
-                FROM foundations_cohorts
-                WHERE name = %s
-                """,
-                (cohort_name,),
-            )
-            cohort = cursor.fetchone()
-            if not cohort:
-                return False
-
-            cursor.execute(
-                """
-                INSERT INTO foundations_enrollments (
-                    cohort_id, application_id, status
-                )
-                VALUES (%s, %s, 'enrolled')
-                ON CONFLICT (cohort_id, application_id)
-                DO UPDATE SET status = 'enrolled'
-                """,
-                (cohort["id"], application_id),
-            )
-            return True
+    with get_connection() as connection, connection.cursor() as cursor:
+        return _enroll_foundations(cursor, application_id, cohort_name)
 
 
 def update_lead_crm(
@@ -2214,27 +2229,12 @@ def update_lead_crm(
                     )
                 )
 
-                if is_foundations:
-                    cursor.execute(
-                        """
-                        SELECT id
-                        FROM foundations_cohorts
-                        WHERE name = 'NourisHer Foundations — January 2027'
-                        """
-                    )
-                    cohort = cursor.fetchone()
-                    if cohort:
-                        cursor.execute(
-                            """
-                            INSERT INTO foundations_enrollments (
-                                cohort_id, application_id, status
-                            )
-                            VALUES (%s, %s, 'enrolled')
-                            ON CONFLICT (cohort_id, application_id)
-                            DO UPDATE SET status = 'enrolled'
-                            """,
-                            (cohort["id"], application_id),
-                        )
+                if not is_foundations:
+                    raise ValueError("Only Foundations applicants can be enrolled in this cohort.")
+                if not _enroll_foundations(cursor, application_id, 'NourisHer Foundations — January 2027'):
+                    raise ValueError("Foundations cohort not found.")
+            elif status == "joined_foundations":
+                raise ValueError("A Foundations application is required before enrolment.")
 
             def create_event(
                 *,
