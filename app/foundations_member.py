@@ -5,6 +5,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.foundations_sessions import member_sessions
 from app.foundations_habits import today_ist, active_week, action_specs, logs, save_log, dashboard
 from app.database import (
     add_foundations_community_post,
@@ -73,6 +74,7 @@ def foundations_member_portal(request: Request, access_token: str):
             "curriculum": curriculum,
             "action_state": action_state,
             "activity": activity, "today": today, "progress": progress,
+            "sessions": member_sessions(selected_week) if selected_week and selected_week["published"] else [],
             "reflection": reflection,
             "community_posts": community_posts,
             "private_messages": private_messages,

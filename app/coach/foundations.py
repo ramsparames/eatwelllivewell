@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
+from app.foundations_sessions import SESSION_SLOTS, validate_sessions, save_sessions
 from app.foundations_habits import today_ist, active_week, action_specs, logs, summarize, open_next_week, add_curriculum_action, retire_curriculum_action, programme_content, save_programme_content, edit_planned_action, save_setting, member_note, save_note
 from app.client.client_portal_service import ensure_portal_access
 from app.database import (
@@ -13,7 +14,6 @@ from app.database import (
     get_foundations_cohort_members,
     get_foundations_weeks,
     get_foundations_week,
-    update_foundations_week,
     get_foundations_reflections_for_week,
     set_foundations_reflection_comment,
     get_foundations_curriculum,
@@ -46,6 +46,7 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
         if cohort
         else []
     )
+    members = [m for m in members if m["enrollment_status"] == "enrolled"]
     for member in members:
         member["portal_url"] = None
         if member.get("client_id"):
@@ -58,7 +59,6 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
     current = active_week(weeks, today)
     selected = next((w for w in weeks if w["week_number"] == week and w["published"]), None) if week else current
     records = logs(cohort["id"]) if cohort else []
-    members = [m for m in members if m["enrollment_status"] == "enrolled"]
     for member in members:
         cid=member["client_id"]
         member["activity"] = summarize(action_specs(cohort["id"],selected["week_number"],cid),selected,[x for x in records if x["client_id"]==cid],today) if selected and cid else None
@@ -125,6 +125,7 @@ def foundations_workspace(request: Request, tab: str = "manage", week: int | Non
             "tab": "manage",
             "planning": planning,
             "resource": resource,
+            "session_slots": SESSION_SLOTS,
             "section": section if section in ({"Actions","Sessions"} if planning else {"Teaching","Resources"}) else ("Actions" if planning else "Teaching"),
             "specs": action_specs(cohort["id"],week),
             "curriculum": curriculum,
@@ -134,50 +135,22 @@ def foundations_workspace(request: Request, tab: str = "manage", week: int | Non
 
 
 @router.post("/dashboard/foundations/workspace/manage")
-def foundations_manage_week(
-    request: Request,
-    week: int = Form(...),
-    content_enabled: bool = Form(False),
-    actions_enabled: bool = Form(False),
-    group_session_enabled: bool = Form(False),
-    strength_session_enabled: bool = Form(False),
-    community_enabled: bool = Form(False),
-    reflection_enabled: bool = Form(False),
-    published: bool = Form(False),
-    group_session_title: str = Form(""),
-    group_session_date: str = Form(""),
-    group_session_time: str = Form(""),
-    group_session_url: str = Form(""),
-    strength_session_title: str = Form(""),
-    strength_session_date: str = Form(""),
-    strength_session_time: str = Form(""),
-    strength_session_url: str = Form(""),
-    member_content: str = Form(""),
-):
+async def foundations_manage_week(request: Request, week: int = Form(...)):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
-
     cohort = _get_cohort()
-    if cohort:
-        existing = get_foundations_week(cohort["id"], week)
-        if not existing:
-            return RedirectResponse("/dashboard/foundations", status_code=303)
-        update_foundations_week(
-            cohort["id"],
-            week,
-            True, True, True, True, True, True, existing["published"],
-            group_session_title,
-            group_session_date,
-            group_session_time,
-            group_session_url,
-            strength_session_title,
-            strength_session_date,
-            strength_session_time,
-            strength_session_url,
-            existing["member_content"],
-        )
+    existing = get_foundations_week(cohort["id"], week) if cohort else None
+    if not existing:
+        raise HTTPException(404, detail="Programme week not found")
+    form = await request.form()
+    try:
+        sessions = validate_sessions(form, existing["start_date"], existing["end_date"])
+    except ValueError as error:
+        raise HTTPException(400, detail=str(error)) from error
+    if not save_sessions(cohort["id"], week, sessions):
+        raise HTTPException(404, detail="Programme week not found")
     return RedirectResponse(
-        f"/dashboard/foundations/planning?week={week}&section=Sessions",
+        f"/dashboard/foundations/planning?week={week}&section=Sessions&saved=1",
         status_code=303,
     )
 
