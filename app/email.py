@@ -3,6 +3,7 @@ import logging
 from typing import Any
 
 import resend
+from app.foundations_test_clock import test_mode_enabled
 
 from app.config import (
     APP_BASE_URL,
@@ -214,6 +215,10 @@ def send_email(
 
     A failure is logged but never prevents the public form from succeeding.
     """
+
+    if test_mode_enabled():
+        logger.info("Email suppressed in Foundations test environment")
+        return None
 
     if not RESEND_API_KEY:
         logger.warning(
@@ -450,6 +455,9 @@ def send_application_confirmation(
     recipient_email: str,
     name: str,
 ) -> str | None:
+    if test_mode_enabled():
+        logger.info("Applicant email suppressed in Foundations test environment")
+        return None
     clean_name = name.strip() or "there"
 
     booking_url = (
@@ -582,6 +590,9 @@ def send_foundations_application_confirmation(
     recipient_email: str,
     name: str,
 ) -> str | None:
+    if test_mode_enabled():
+        logger.info("Applicant email suppressed in Foundations test environment")
+        return None
     clean_name = name.strip() or "there"
     body = f"""
     <div style="padding:22px;border-radius:16px;background:#eef7f2;">

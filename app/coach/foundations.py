@@ -1,11 +1,13 @@
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import timedelta
+import hmac
+import secrets
 
 from fastapi import APIRouter, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
+from app.foundations_test_clock import clock_state, date_range, save_test_date, test_mode_enabled, validate_test_date
 from app.foundations_sessions import SESSION_SLOTS, validate_sessions, save_sessions
 from app.foundations_habits import today_ist, active_week, action_specs, logs, summarize, open_next_week, add_curriculum_action, retire_curriculum_action, programme_content, save_programme_content, edit_planned_action, save_setting, member_note, save_note
 from app.client.client_portal_service import ensure_portal_access
@@ -55,7 +57,8 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
                 member["portal_url"] = f"/foundations/member/{portal['access_token']}"
 
     weeks = get_foundations_weeks(cohort["id"]) if cohort else []
-    today = today_ist()
+    clock = clock_state()
+    today = clock.today
     current = active_week(weeks, today)
     selected = next((w for w in weeks if w["week_number"] == week and w["published"]), None) if week else current
     records = logs(cohort["id"]) if cohort else []
@@ -80,6 +83,8 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
             "request": request,
             "active_nav": "foundations",
             "cohort": cohort,
+            "test_clock": clock,
+            "test_controls": _clock_controls(request, cohort, clock),
             "members": members,
             "weeks": weeks, "today": today, "selected": selected, "current": current, "focused": focused,
             "next_week": next((w for w in weeks if w["week_number"] == max([x["week_number"] for x in weeks if x["published"]] or [0])+1), None),
@@ -89,6 +94,52 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
 
 def _get_cohort():
     return get_foundations_cohort("NourisHer Foundations — January 2027")
+
+
+def _clock_controls(request, cohort, clock):
+    if not clock.enabled or not cohort:
+        return None
+    csrf = request.session.get("foundations_clock_csrf")
+    if not csrf:
+        csrf = secrets.token_urlsafe(32)
+        request.session["foundations_clock_csrf"] = csrf
+    start = cohort["start_date"]
+    earliest, latest = date_range(start)
+    return dict(
+        csrf=csrf, earliest=earliest, latest=latest,
+        day_one=start, end_week_one=start + timedelta(days=6),
+        week_two=start + timedelta(days=7),
+        final_day=start + timedelta(days=111),
+        date_value=clock.simulated or start,
+    )
+
+
+@router.post("/dashboard/foundations/test-clock")
+def foundations_set_test_clock(
+    request: Request, csrf: str = Form(...), simulated_date: str = Form(""),
+    command: str = Form("set"),
+):
+    if not test_mode_enabled():
+        raise HTTPException(404)
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    expected = request.session.get("foundations_clock_csrf", "")
+    if not expected or not hmac.compare_digest(expected.encode(), csrf.encode()):
+        raise HTTPException(403, detail="Refresh the coach workspace and try again.")
+    cohort = _get_cohort()
+    if not cohort:
+        raise HTTPException(404, detail="Cohort not found")
+    if command == "real":
+        selected = None
+    elif command == "set":
+        try:
+            selected = validate_test_date(simulated_date, cohort["start_date"])
+        except ValueError as exc:
+            raise HTTPException(400, detail=str(exc)) from exc
+    else:
+        raise HTTPException(400, detail="Invalid test clock command")
+    save_test_date(selected)
+    return RedirectResponse("/dashboard/foundations", status_code=303)
 
 
 @router.get("/dashboard/foundations/curriculum", response_class=HTMLResponse)
@@ -105,8 +156,9 @@ def foundations_workspace(request: Request, tab: str = "manage", week: int | Non
         return RedirectResponse("/dashboard/foundations", status_code=303)
 
     weeks = get_foundations_weeks(cohort["id"])
+    clock = clock_state()
     if week is None:
-        today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+        today = clock.today
         current = next((w for w in weeks if w["start_date"] <= today <= w["end_date"]), None)
         week = current["week_number"] if current else (weeks[-1]["week_number"] if weeks and today > weeks[-1]["end_date"] else 1)
     week = max(1, min(16, week))
@@ -120,6 +172,8 @@ def foundations_workspace(request: Request, tab: str = "manage", week: int | Non
             "request": request,
             "active_nav": "foundations",
             "cohort": cohort,
+            "test_clock": clock,
+            "test_controls": _clock_controls(request, cohort, clock),
             "weeks": weeks,
             "selected_week": selected,
             "tab": "manage",

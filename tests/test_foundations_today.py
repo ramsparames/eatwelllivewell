@@ -59,6 +59,13 @@ class TodayRenderTest(unittest.TestCase):
         self.assertIn("I am learning", html)
         self.assertIn("Well done", html)
 
+    def test_test_clock_banner_and_action_date(self):
+        html = render(test_clock=SimpleNamespace(enabled=True, simulated=date(2027, 1, 18), today=date(2027, 1, 18)))
+        self.assertIn("Test environment", html)
+        self.assertIn("Simulated programme date", html)
+        self.assertIn('name="action_date" value="2027-01-18"', html)
+        self.assertNotIn("Test environment", render())
+
     def test_past_sessions_are_not_joinable(self):
         html = render(today=date(2027, 1, 19))
         self.assertIn("Past session", html)

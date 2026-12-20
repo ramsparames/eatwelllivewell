@@ -1,10 +1,10 @@
 """Dated Foundations tracking; legacy weekly completions remain untouched."""
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import timedelta
+from app.foundations_test_clock import clock_state
 from app.database import get_connection, get_foundations_curriculum
 
 def today_ist():
-    return datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    return clock_state().today
 
 def active_week(weeks, today):
     opened = [w for w in weeks if w["published"] and w["start_date"] <= today]

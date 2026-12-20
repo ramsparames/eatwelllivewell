@@ -62,6 +62,7 @@
 
 <div class="fw">
 <section class="fw-hero"><p class="fw-eyebrow">NourisHer Foundations</p><h1>{{ 'Weekly Planning' if planning else 'Curriculum' }}</h1><p class="fw-sub">{{ 'Prepare actions and sessions, then open the week.' if planning else 'Reusable teaching plans and member learning resources.' }}</p><nav class="fw-nav"><a href="/dashboard/foundations">Workspace</a><a class="{{ 'active' if planning else '' }}" href="/dashboard/foundations/planning?week={{ selected_week.week_number }}">Weekly Planning</a><a class="{{ 'active' if not planning else '' }}" href="/dashboard/foundations/curriculum?week={{ selected_week.week_number }}">Curriculum</a></nav></section>
+{% include 'coach/_foundations_test_clock.html' %}
 <div class="fw-layout"><aside class="fw-weeks"><h2>Programme weeks</h2>{% for item in weeks %}<a class="fw-week {{ 'selected' if selected_week and item.week_number==selected_week.week_number else '' }}" href="/dashboard/foundations/{{ 'planning' if planning else 'curriculum' }}?week={{ item.week_number }}"><div><strong>Week {{ item.week_number }}</strong><small>{{ item.title }}</small>{% if planning %}<small>{{ item.start_date.strftime('%d %b') }} – {{ item.end_date.strftime('%d %b') }}</small>{% endif %}</div>{% if planning %}<span class="fw-status">{{ 'Open' if item.published else 'Upcoming' }}</span>{% endif %}</a>{% endfor %}</aside>
 <main class="fw-panel">{% if selected_week %}
 <div class="fw-kicker">Week {{ selected_week.week_number }} · {{ selected_week.phase }}</div><h2>{{ selected_week.title }}</h2>

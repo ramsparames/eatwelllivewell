@@ -36,8 +36,10 @@ from app.email import send_assessment_notification
 from app.webhooks import router as webhook_router
 from app.transformation_interest import router as transformation_interest_router
 from app.database import create_database
+from app.foundations_test_clock import initialize_test_clock
 
 create_database()
+initialize_test_clock()
 
 app = FastAPI()
 

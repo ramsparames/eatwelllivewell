@@ -103,6 +103,9 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
 </header>
 
 <div class="fm">
+  {% if test_clock is defined and test_clock.enabled %}
+  <aside role="status" style="padding:12px 16px;border:1px solid #d7b36b;border-radius:10px;background:#fff8e9;color:#584318;font-size:13px"><strong>Test environment</strong> · {{ 'Simulated programme date' if test_clock.simulated else 'Actual date' }}: {{ test_clock.today.strftime('%d %B %Y') }} IST. Use fictional information only.</aside>
+  {% endif %}
   <header class="fm-head">
     <div>
       <div class="fm-kicker">NourisHer Foundations</div>
@@ -212,6 +215,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
             {% set can_record = tab == 'this-week' and selected_week.start_date <= today <= selected_week.end_date and not (kind!='daily' and done and not item.today_done) %}
             <form method="post" class="action-row" action="/foundations/member/{{ request.path_params.access_token }}/action">
               <input type="hidden" name="curriculum_id" value="{{ item.id }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
+              <input type="hidden" name="action_date" value="{{ today.isoformat() }}">
               <button type="submit" class="action-check {{ 'done' if done else '' }}" name="completed" value="{{ 'false' if item.today_done else 'true' }}" {% if not can_record %}disabled{% endif %}>
                 <span class="check" aria-hidden="true">{{ '✓' if done else '' }}</span><span class="action-copy"><strong>{{ item.body }}</strong><span class="action-meta">{% if kind == 'weekly' %}{{ item.count }}/{{ item.target }} completed{% elif kind == 'daily' and historical %}{{ item.week_count }} days completed{% elif done %}Completed{% else %}Not completed{% endif %}{% if item.today_done and can_record %} · Tap to undo{% endif %}</span></span>
               </button>
