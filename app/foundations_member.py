@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.foundations_sessions import member_sessions
+from app.foundations_onboarding import get_onboarding, show_onboarding_home, save_onboarding_step, save_onboarding_profile
 from app.foundations_test_clock import clock_state
 from app.foundations_habits import today_ist, active_week, action_specs, logs, save_log, dashboard
 from app.database import (
@@ -42,6 +43,8 @@ def foundations_member_portal(request: Request, access_token: str):
 
     weeks = get_foundations_weeks(member["cohort_id"])
     published_weeks = [w for w in weeks if w["published"]]
+    first_week = next((w for w in weeks if w["week_number"] == 1), None)
+    onboarding = get_onboarding(member["enrollment_id"], member["client_id"])
     clock = clock_state()
     today = clock.today
     current = active_week(weeks, today)
@@ -71,6 +74,10 @@ def foundations_member_portal(request: Request, access_token: str):
             "request": request,
             "member": member,
             "test_clock": clock,
+            "onboarding": onboarding,
+            "onboarding_start": member["cohort_start_date"],
+            "onboarding_home": show_onboarding_home(today, member["cohort_start_date"], bool(first_week and first_week["published"])),
+            "onboarding_sessions": member_sessions(first_week) if first_week else [],
             "weeks": weeks,
             "current_week": current,
             "selected_week": selected_week,
@@ -85,6 +92,20 @@ def foundations_member_portal(request: Request, access_token: str):
             "tz_label": "IST",
         },
     )
+
+
+@router.post("/foundations/member/{access_token}/onboarding")
+def foundations_member_onboarding(request: Request, access_token: str, step: str = Form(...),
+        completed: bool = Form(True), goal: str = Form(""), routine: str = Form(""), support: str = Form("")):
+    member = _member_or_404(access_token)
+    try:
+        if step == "profile":
+            save_onboarding_profile(member["enrollment_id"], member["client_id"], goal, routine, support)
+        else:
+            save_onboarding_step(member["enrollment_id"], member["client_id"], step, completed)
+    except ValueError as exc:
+        raise HTTPException(400, detail=str(exc)) from exc
+    return RedirectResponse(f"/foundations/member/{access_token}?tab=onboarding&saved=1", status_code=303)
 
 
 @router.post("/foundations/member/{access_token}/action")

@@ -91,6 +91,11 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
   .session-join{padding:8px 10px}
   .action-check .action-copy strong{font-size:14px}
 }
+/* Pre-launch onboarding */
+.ob-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;background:#edf4ee;border-color:#d6e5d7}
+.ob-hero p{max-width:580px;line-height:1.65;color:#3d5142}.ob-date{align-self:center;min-width:190px;padding:18px;background:#fff;border:1px solid #d6e5d7;border-radius:12px;display:grid;gap:5px}.ob-date span,.ob-date small{font-size:12px;color:#627267}.ob-date strong{font-size:22px;color:#365a40}
+.ob-step{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:start;gap:13px;border-top:1px solid #e5eae5;padding:16px 0}.ob-check{border:1px solid #b7c5b9;color:#607568;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:800}.ob-done{background:#e8f3e9;border-color:#8cb294;color:#365a40}.ob-copy h3{margin:2px 0 5px}.ob-copy p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#59675c}.ob-copy a{display:inline-block}.ob-button{background:#fff;border:1px solid #b9d0bd;color:#365a40;border-radius:9px;font:inherit;font-size:13px;font-weight:750;padding:9px 12px;cursor:pointer}.ob-button:hover{background:#edf4ee}.ob-profile{grid-template-columns:30px minmax(0,1fr)}.ob-profile details{margin-top:10px}.ob-profile summary{cursor:pointer;color:#365a40;font-weight:750}.ob-profile .composer{max-width:740px}.ob-profile label{font-weight:650;font-size:13px}.ob-ready{background:#edf4ee;color:#365a40;border-radius:9px;padding:12px}.ob-schedule{margin:0 0 12px 43px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ob-schedule div{border:1px solid #e4e8e4;padding:10px;border-radius:9px;display:grid;gap:4px}.ob-schedule strong{font-size:13px}.ob-schedule span{font-size:12px;color:#68706a}
+@media(max-width:760px){.ob-hero{grid-template-columns:1fr;gap:12px}.ob-step{grid-template-columns:28px minmax(0,1fr);gap:10px}.ob-step>form{grid-column:2}.ob-schedule{grid-template-columns:1fr;margin-left:38px}.ob-date strong{font-size:20px}}
 </style><body>
 <header class="site-header">
   <div class="site-header-inner">
@@ -113,7 +118,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
       <p class="fm-sub">Your Foundations member space · Session times are {{ tz_label }}.</p>
     </div>
     <nav class="fm-tabs">
-      <a class="{{ 'active' if tab == 'this-week' or tab == 'week' else '' }}" href="?tab=this-week">Today</a>
+      <a class="{{ 'active' if tab == 'this-week' or tab == 'week' or tab == 'onboarding' else '' }}" href="?tab=this-week">Today</a>
       <a class="{{ 'active' if tab == 'learn' else '' }}" href="?tab=learn">Learn</a>
       <a class="{{ 'active' if tab == 'community' else '' }}" href="?tab=community">Community</a>
       <a class="{{ 'active' if tab == 'private' else '' }}" href="?tab=private">Ask Sushma</a>
@@ -121,10 +126,13 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
     </nav>
   </header>
 
-{% if tab == 'history' %}
+{% if onboarding is defined and (tab == 'onboarding' or (tab == 'this-week' and onboarding_home)) %}
+  {% include 'foundations/_onboarding.html' %}
+{% elif tab == 'history' %}
   <section class="fm-card">
     <div class="fm-week">Your Foundations journey</div>
     <h2>My Progress</h2>
+    {% if onboarding is defined %}<p><a class="today-link" href="?tab=onboarding">Onboarding · {{ onboarding.count }}/{{ onboarding.total }} complete</a></p>{% endif %}
     <p class="fm-muted">Choose a week to open the same weekly view you used during that week.</p>
     {% for w,summary,ref in progress %}<div class="content-block"><h3>Week {{ w.week_number }} · {{ w.title }}</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">{% for day in summary.days %}<div style="text-align:center;padding:6px;background:{{ '#e8f3e9' if day.due and day.done==day.due and not day.future else '#f2f4f2' }};border-radius:6px"><small>{{ day.date.strftime('%a') }}</small><br>{{ '–' if day.future else day.done ~ '/' ~ day.due }}</div>{% endfor %}</div>{% for habit in summary.daily %}<p>{{ habit.body }} · {{ habit.week_count }} days</p>{% endfor %}{% for habit in summary.weekly %}<p>{{ habit.body }} · {{ habit.count }}/{{ habit.target }}</p>{% endfor %}{% if ref %}<p><strong>Your reflection</strong><br>{{ ref.reflection }}</p>{% if ref.coach_comment %}<p><strong>Sushma's response</strong><br>{{ ref.coach_comment }}</p>{% endif %}{% endif %}<a href="?tab=week&week={{ w.week_number }}">View week →</a></div>{% else %}<p>Your progress will appear once the programme begins.</p>{% endfor %}
     <div class="fm-weeks">
@@ -179,6 +187,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
   <section class="fm-card today-week">
     <div><div class="fm-week">Week {{ selected_week.week_number }} · {{ selected_week.phase }}</div><h2>{{ selected_week.title }}</h2><p class="fm-date">{{ selected_week.start_date.strftime("%d %b") }} – {{ selected_week.end_date.strftime("%d %b %Y") }}</p></div>
     <div class="week-tools">
+      {% if onboarding is defined and onboarding.count < onboarding.total %}<a class="today-link" href="?tab=onboarding">Finish onboarding · {{ onboarding.count }}/{{ onboarding.total }}</a>{% endif %}
       {% if selected_week.published %}<a class="today-link" href="#weekly-reflection">Weekly reflection{% if reflection %} · Saved{% endif %}</a>{% endif %}
       {% if tab == 'week' %}<a class="today-link" href="?tab=this-week">Back to Today</a>{% endif %}
     </div>

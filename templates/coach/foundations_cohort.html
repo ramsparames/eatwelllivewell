@@ -66,6 +66,19 @@
     {% endif %}
     {% else %}<p>No week is active on today's date. Open the first week to prepare member access.</p>{% endif %}
   </section>
+  {% if focused %}
+  <section class="fc-panel">
+    <h2>{{ focused.name }} · Onboarding</h2>
+    <p>{{ focused.onboarding.count }}/{{ focused.onboarding.total }} completed · {{ focused.onboarding.status }}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">{% for key,label in focused.onboarding.labels.items() %}<span class="fc-pill">{{ '✓' if focused.onboarding.steps[key] else '○' }} {{ label }}</span>{% endfor %}</div>
+    <h3 style="margin-top:18px">Private onboarding answers</h3>
+    {% if focused.onboarding.steps.profile %}
+      {% for label,answer in [('Goal',focused.onboarding.profile_goal),('Daily routine',focused.onboarding.profile_routine),('Support needed',focused.onboarding.profile_support)] %}
+      <div class="ws-habit"><strong>{{ label }}</strong><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ answer or 'Not provided' }}</p></div>
+      {% endfor %}
+    {% else %}<p>No answers saved yet.</p>{% endif %}
+  </section>
+  {% endif %}
   {% if focused %}<section class="fc-panel"><h2>{{ focused.name }} · Coaching</h2><h3>Private notes</h3><form class="ws-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/note"><input type="hidden" name="week" value="{{ selected.week_number if selected else 1 }}"><textarea name="note" rows="4">{{ focused.note }}</textarea><button>Save note</button></form><h3>Private conversation</h3>{% for msg in focused.messages %}<div class="ws-habit"><strong>{{ 'Member' if msg.sender_type=='member' else 'Sushma' }}</strong><p style="white-space:pre-wrap">{{ msg.body }}</p></div>{% else %}<p>No messages yet.</p>{% endfor %}<form class="ws-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/reply"><input type="hidden" name="week" value="{{ selected.week_number if selected else 1 }}"><textarea name="body" required placeholder="Reply privately"></textarea><button>Send reply</button></form></section>{% endif %}
   <section class="fc-panel">
     <h2>Enrolled members</h2>
@@ -74,7 +87,7 @@
     {% if members %}
       <table class="fc-table">
         <thead>
-          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Enrolled</th><th>Status</th><th>Portal</th></tr>
+          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Enrolled</th><th>Status</th><th>Onboarding</th><th>Portal</th></tr>
         </thead>
         <tbody>
         {% for member in members %}
@@ -84,6 +97,7 @@
             <td>{{ member.phone or "—" }}</td>
             <td>{{ member.enrolled_at.strftime("%d %b %Y") if member.enrolled_at else "—" }}</td>
             <td><span class="fc-status">{{ member.enrollment_status|title }}</span></td>
+            <td>{% if member.client_id %}<strong>{{ member.onboarding.count }}/{{ member.onboarding.total }}</strong><br><small>{{ member.onboarding.status }}</small>{% else %}Not linked{% endif %}</td>
             <td>{% if member.portal_url %}<a class="fc-portal" href="{{ member.portal_url }}" target="_blank" rel="noopener">Open portal →</a>{% else %}<span class="fc-note">Not linked</span>{% endif %}</td>
           </tr>
         {% endfor %}

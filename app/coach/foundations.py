@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
 from app.foundations_test_clock import clock_state, date_range, save_test_date, test_mode_enabled, validate_test_date
+from app.foundations_onboarding import get_cohort_onboarding, onboarding_state
 from app.foundations_sessions import SESSION_SLOTS, validate_sessions, save_sessions
 from app.foundations_habits import today_ist, active_week, action_specs, logs, summarize, open_next_week, add_curriculum_action, retire_curriculum_action, programme_content, save_programme_content, edit_planned_action, save_setting, member_note, save_note
 from app.client.client_portal_service import ensure_portal_access
@@ -49,7 +50,9 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
         else []
     )
     members = [m for m in members if m["enrollment_status"] == "enrolled"]
+    onboarding_rows = get_cohort_onboarding(cohort["id"]) if cohort else {}
     for member in members:
+        member["onboarding"] = onboarding_rows.get(member["enrollment_id"], onboarding_state(None))
         member["portal_url"] = None
         if member.get("client_id"):
             portal = ensure_portal_access(member["client_id"])

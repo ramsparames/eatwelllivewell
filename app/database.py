@@ -408,6 +408,23 @@ def create_database() -> None:
                 ADD COLUMN IF NOT EXISTS client_id INTEGER REFERENCES clients(id) ON DELETE SET NULL
                 """
             )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_onboarding (
+                    enrollment_id BIGINT NOT NULL REFERENCES foundations_enrollments(id) ON DELETE CASCADE,
+                    client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    welcome_done BOOLEAN NOT NULL DEFAULT FALSE,
+                    routine_done BOOLEAN NOT NULL DEFAULT FALSE,
+                    community_done BOOLEAN NOT NULL DEFAULT FALSE,
+                    support_done BOOLEAN NOT NULL DEFAULT FALSE,
+                    profile_goal TEXT NOT NULL DEFAULT '',
+                    profile_routine TEXT NOT NULL DEFAULT '',
+                    profile_support TEXT NOT NULL DEFAULT '',
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    PRIMARY KEY (enrollment_id, client_id)
+                )
+                """
+            )
             # Preserve legacy links only when the applicant's email maps
             # unambiguously to one client. Unlinked/ambiguous rows require
             # explicit coach enrolment confirmation instead.
@@ -2051,7 +2068,8 @@ def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] 
                     e.id AS enrollment_id,
                     e.status AS enrollment_status,
                     co.id AS cohort_id,
-                    co.name AS cohort_name
+                    co.name AS cohort_name,
+                    co.start_date AS cohort_start_date
                 FROM client_portal_access p
                 JOIN clients c ON c.id = p.client_id
                 JOIN foundations_enrollments e ON e.client_id = c.id
