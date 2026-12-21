@@ -19,14 +19,14 @@ ACTION = dict(id=1, body="Build a protein-rich breakfast", count=0, target=1,
 ACTIVITY = dict(daily=[ACTION], weekly=[], once=[], done=0, total=1, days=[])
 
 
-def render(tab="this-week", today=date(2027, 1, 18), week=WEEK, reflection=None, **kwargs):
+def render(tab="this-week", today=date(2027, 1, 18), week=WEEK, reflection=None, progress=None, **kwargs):
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     return env.get_template("foundations/member_portal.html").render(
         member=dict(name="Test member"), tz_label="IST", tab=tab,
         current_week=week, selected_week=week, weeks=[week] if week else [],
         sessions=SESSIONS, activity=ACTIVITY, today=today, reflection=reflection,
         request=SimpleNamespace(path_params=SimpleNamespace(access_token="test"),
-                                query_params={}), progress=[], **kwargs)
+                                query_params={}), progress=progress or [], **kwargs)
 
 
 class TodayRenderTest(unittest.TestCase):
@@ -65,6 +65,15 @@ class TodayRenderTest(unittest.TestCase):
         self.assertIn("Simulated programme date", html)
         self.assertIn('name="action_date" value="2027-01-18"', html)
         self.assertNotIn("Test environment", render())
+
+    def test_progress_card_shows_week_range_and_each_calendar_date(self):
+        summary = dict(ACTIVITY, days=[
+            dict(date=WEEK["start_date"] + timedelta(days=i), due=1, done=0, future=i>0)
+            for i in range(7)])
+        html = render(tab="history", progress=[(WEEK, summary, None)])
+        self.assertIn('class="progress-week-dates">18 Jan – 24 Jan 2027', html)
+        self.assertIn('<time datetime="2027-01-18">18 Jan</time>', html)
+        self.assertIn('<time datetime="2027-01-24">24 Jan</time>', html)
 
     def test_past_sessions_are_not_joinable(self):
         html = render(today=date(2027, 1, 19))

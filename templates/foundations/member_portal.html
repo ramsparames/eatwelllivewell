@@ -91,6 +91,13 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
   .session-join{padding:8px 10px}
   .action-check .action-copy strong{font-size:14px}
 }
+/* My Progress: use actual dates for every weekly record. */
+.content-block .progress-week-dates{font-size:13px;color:#68706a;margin:0 0 10px}
+.progress-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.progress-day{display:grid;text-align:center;gap:3px;padding:8px 3px;border-radius:8px}
+.progress-day small,.progress-day time{font-size:12px;color:#59675c;white-space:nowrap}
+.progress-day strong{font-size:14px;color:#263028}
+@media(max-width:480px){.progress-days{gap:3px}.progress-day{padding:6px 1px}.progress-day small,.progress-day time{font-size:10px}.progress-day strong{font-size:12px}}
 /* Pre-launch onboarding */
 .ob-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;background:#edf4ee;border-color:#d6e5d7}
 .ob-hero p{max-width:580px;line-height:1.65;color:#3d5142}.ob-date{align-self:center;min-width:190px;padding:18px;background:#fff;border:1px solid #d6e5d7;border-radius:12px;display:grid;gap:5px}.ob-date span,.ob-date small{font-size:12px;color:#627267}.ob-date strong{font-size:22px;color:#365a40}
@@ -134,7 +141,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
     <h2>My Progress</h2>
     {% if onboarding is defined %}<p><a class="today-link" href="?tab=onboarding">Onboarding · {{ onboarding.count }}/{{ onboarding.total }} complete</a></p>{% endif %}
     <p class="fm-muted">Choose a week to open the same weekly view you used during that week.</p>
-    {% for w,summary,ref in progress %}<div class="content-block"><h3>Week {{ w.week_number }} · {{ w.title }}</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">{% for day in summary.days %}<div style="text-align:center;padding:6px;background:{{ '#e8f3e9' if day.due and day.done==day.due and not day.future else '#f2f4f2' }};border-radius:6px"><small>{{ day.date.strftime('%a') }}</small><br>{{ '–' if day.future else day.done ~ '/' ~ day.due }}</div>{% endfor %}</div>{% for habit in summary.daily %}<p>{{ habit.body }} · {{ habit.week_count }} days</p>{% endfor %}{% for habit in summary.weekly %}<p>{{ habit.body }} · {{ habit.count }}/{{ habit.target }}</p>{% endfor %}{% if ref %}<p><strong>Your reflection</strong><br>{{ ref.reflection }}</p>{% if ref.coach_comment %}<p><strong>Sushma's response</strong><br>{{ ref.coach_comment }}</p>{% endif %}{% endif %}<a href="?tab=week&week={{ w.week_number }}">View week →</a></div>{% else %}<p>Your progress will appear once the programme begins.</p>{% endfor %}
+    {% for w,summary,ref in progress %}<div class="content-block"><h3>Week {{ w.week_number }} · {{ w.title }}</h3><p class="progress-week-dates">{{ w.start_date.strftime("%d %b") }} – {{ w.end_date.strftime("%d %b %Y") }}</p><div class="progress-days">{% for day in summary.days %}<div class="progress-day" style="background:{{ '#e8f3e9' if day.due and day.done==day.due and not day.future else '#f2f4f2' }}"><small>{{ day.date.strftime('%a') }}</small><time datetime="{{ day.date.isoformat() }}">{{ day.date.strftime('%d %b') }}</time><strong>{{ '–' if day.future else day.done ~ '/' ~ day.due }}</strong></div>{% endfor %}</div>{% for habit in summary.daily %}<p>{{ habit.body }} · {{ habit.week_count }} days</p>{% endfor %}{% for habit in summary.weekly %}<p>{{ habit.body }} · {{ habit.count }}/{{ habit.target }}</p>{% endfor %}{% if ref %}<p><strong>Your reflection</strong><br>{{ ref.reflection }}</p>{% if ref.coach_comment %}<p><strong>Sushma's response</strong><br>{{ ref.coach_comment }}</p>{% endif %}{% endif %}<a href="?tab=week&week={{ w.week_number }}">View week →</a></div>{% else %}<p>Your progress will appear once the programme begins.</p>{% endfor %}
     <div class="fm-weeks">
       {% for w in weeks if w.published %}
         <a class="fm-weeklink" href="?tab=week&week={{ w.week_number }}">
