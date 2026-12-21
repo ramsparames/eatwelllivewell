@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 from typing import Any
 
 import psycopg
@@ -399,6 +400,30 @@ def create_database() -> None:
                     enrolled_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                     UNIQUE (cohort_id, application_id)
                 )
+                """
+            )
+            cursor.execute(
+                """
+                ALTER TABLE foundations_enrollments
+                ADD COLUMN IF NOT EXISTS client_id INTEGER REFERENCES clients(id) ON DELETE SET NULL
+                """
+            )
+            # Preserve legacy links only when the applicant's email maps
+            # unambiguously to one client. Unlinked/ambiguous rows require
+            # explicit coach enrolment confirmation instead.
+            cursor.execute(
+                """
+                UPDATE foundations_enrollments e
+                SET client_id = match.client_id
+                FROM (
+                    SELECT old.id AS enrollment_id, MIN(c.id) AS client_id
+                    FROM foundations_enrollments old
+                    JOIN transformation_applications a ON a.id = old.application_id
+                    JOIN clients c ON LOWER(c.email) = LOWER(a.email)
+                    WHERE old.client_id IS NULL AND old.status = 'enrolled'
+                    GROUP BY old.id HAVING COUNT(*) = 1
+                ) AS match
+                WHERE e.id = match.enrollment_id AND e.client_id IS NULL
                 """
             )
             for statement in (
@@ -2029,8 +2054,7 @@ def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] 
                     co.name AS cohort_name
                 FROM client_portal_access p
                 JOIN clients c ON c.id = p.client_id
-                JOIN transformation_applications a ON LOWER(a.email) = LOWER(c.email)
-                JOIN foundations_enrollments e ON e.application_id = a.id
+                JOIN foundations_enrollments e ON e.client_id = c.id
                 JOIN foundations_cohorts co ON co.id = e.cohort_id
                 WHERE p.access_token = %s
                   AND p.enabled = TRUE
@@ -2062,7 +2086,7 @@ def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
                 JOIN transformation_applications AS a
                     ON a.id = e.application_id
                 LEFT JOIN clients AS c
-                    ON LOWER(c.email) = LOWER(a.email)
+                    ON c.id = e.client_id
                 WHERE e.cohort_id = %s
                 ORDER BY e.enrolled_at ASC, a.name ASC
                 """,
@@ -2071,18 +2095,54 @@ def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
             return cursor.fetchall()
 
 
+def _provision_foundations_client(cursor, application_id, start_date, client_id=None):
+    """Create or reuse one client and ensure stable portal access in the enrolment transaction."""
+    if client_id is None:
+        cursor.execute(
+            """SELECT name, email, phone FROM transformation_applications WHERE id=%s""",
+            (application_id,),
+        )
+        applicant = cursor.fetchone()
+        if not applicant or not applicant["email"]:
+            raise ValueError("A valid applicant email is required for Foundations enrolment.")
+        email = applicant["email"].strip().lower()
+        cursor.execute(
+            "SELECT id FROM clients WHERE LOWER(email)=%s ORDER BY id LIMIT 2",
+            (email,),
+        )
+        profiles = cursor.fetchall()
+        if len(profiles) > 1:
+            raise ValueError("This email matches multiple client profiles. Resolve the duplicates before enrolment.")
+        if profiles:
+            client_id = profiles[0]["id"]
+        else:
+            cursor.execute(
+                """INSERT INTO clients (name, email, phone, program, start_date)
+                   VALUES (%s, %s, %s, 'Foundations', %s) RETURNING id""",
+                (applicant["name"], email, applicant["phone"], start_date),
+            )
+            client_id = cursor.fetchone()["id"]
+    # Never rotate an existing token or re-enable a disabled member portal.
+    cursor.execute(
+        """INSERT INTO client_portal_access (client_id, access_token)
+           VALUES (%s, %s) ON CONFLICT (client_id) DO NOTHING""",
+        (client_id, secrets.token_urlsafe(32)),
+    )
+    return client_id
+
+
 def _enroll_foundations(cursor, application_id: int, cohort_name: str) -> bool:
     # Serialize all enrolment attempts for this cohort: checking capacity
     # without locking permits concurrent coaches to oversell the last seat.
     cursor.execute(
-        "SELECT id, capacity FROM foundations_cohorts WHERE name = %s FOR UPDATE",
+        "SELECT id, capacity, start_date FROM foundations_cohorts WHERE name = %s FOR UPDATE",
         (cohort_name,),
     )
     cohort = cursor.fetchone()
     if not cohort:
         return False
     cursor.execute(
-        """SELECT e.application_id, e.status
+        """SELECT e.application_id, e.status, e.client_id
            FROM foundations_enrollments e
            JOIN transformation_applications existing ON existing.id=e.application_id
            JOIN transformation_applications incoming ON incoming.id=%s
@@ -2093,19 +2153,23 @@ def _enroll_foundations(cursor, application_id: int, cohort_name: str) -> bool:
     matches = cursor.fetchall()
     if any(row["status"] == "enrolled" and row["application_id"] != application_id for row in matches):
         raise ValueError("This email is already enrolled in Foundations.")
-    if any(row["status"] == "enrolled" and row["application_id"] == application_id for row in matches):
-        return True
-    cursor.execute(
-        "SELECT COUNT(*) AS count FROM foundations_enrollments WHERE cohort_id=%s AND status='enrolled'",
-        (cohort["id"],),
+    own = next((row for row in matches if row["application_id"] == application_id), None)
+    if not own or own["status"] != "enrolled":
+        cursor.execute(
+            "SELECT COUNT(*) AS count FROM foundations_enrollments WHERE cohort_id=%s AND status='enrolled'",
+            (cohort["id"],),
+        )
+        if cohort["capacity"] is not None and cursor.fetchone()["count"] >= cohort["capacity"]:
+            raise ValueError("Foundations cohort is full. No seat was allocated; keep the applicant on the waitlist or follow-up list.")
+    client_id = _provision_foundations_client(
+        cursor, application_id, cohort["start_date"], own.get("client_id") if own else None
     )
-    if cohort["capacity"] is not None and cursor.fetchone()["count"] >= cohort["capacity"]:
-        raise ValueError("Foundations cohort is full. No seat was allocated; keep the applicant on the waitlist or follow-up list.")
     cursor.execute(
-        """INSERT INTO foundations_enrollments (cohort_id, application_id, status)
-           VALUES (%s, %s, 'enrolled')
-           ON CONFLICT (cohort_id, application_id) DO UPDATE SET status='enrolled'""",
-        (cohort["id"], application_id),
+        """INSERT INTO foundations_enrollments (cohort_id, application_id, client_id, status)
+           VALUES (%s, %s, %s, 'enrolled')
+           ON CONFLICT (cohort_id, application_id) DO UPDATE
+           SET status='enrolled', client_id=EXCLUDED.client_id""",
+        (cohort["id"], application_id, client_id),
     )
     return True
 
