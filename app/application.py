@@ -202,11 +202,11 @@ class FoundationsApplicationSubmission(BaseModel):
     email: EmailStr
     phone: str = Field(min_length=7, max_length=30)
     age_range: str = Field(min_length=1, max_length=20)
-    country: str = Field(min_length=1, max_length=100)
-    city: str = Field(min_length=1, max_length=100)
-    occupation: str = Field(min_length=1, max_length=150)
-    goals: str = Field(min_length=3, max_length=2000)
-    why_now: str = Field(min_length=3, max_length=3000)
+    country: str = Field(default="", max_length=100)
+    city: str = Field(default="", max_length=100)
+    occupation: str = Field(default="", max_length=150)
+    goals: str = Field(default="", max_length=2000)
+    why_now: str = Field(default="", max_length=3000)
     readiness: str = Field(min_length=1, max_length=300)
     consent: bool
     form_token: str = Field(min_length=20, max_length=500)
@@ -273,6 +273,7 @@ def receive_foundations_application(
         age_range=submission.age_range,
         goals=submission.goals,
         why_now=submission.why_now,
+        readiness=submission.readiness,
     )
     send_foundations_application_confirmation(
         recipient_email=email_key,

@@ -127,6 +127,8 @@
                 ) }}
 
 
+                {% set foundation_data = lead.application_data or {} %}
+                {% set is_foundations = foundation_data.form_type == "foundations_application" or foundation_data.program == "Foundations" %}
                 <div class="lead-snapshot-grid">
 
                     <div class="snapshot-item">
@@ -150,6 +152,9 @@
                         </strong>
                     </div>
 
+                    {% if is_foundations %}
+                    <div class="snapshot-item snapshot-wide"><span>Readiness</span><strong>{{ foundation_data.readiness or "—" }}</strong></div>
+                    {% else %}
                     <div class="snapshot-item">
                         <span>Strength</span>
                         <strong>
@@ -164,10 +169,20 @@
                         </strong>
                     </div>
 
+                    {% endif %}
                 </div>
 
 
-                {% if lead.why_now
+                {% if is_foundations %}
+                  {% if lead.why_now or lead.success_goal or foundation_data.occupation or foundation_data.city or foundation_data.country %}
+                  <div class="lead-application-summary">
+                    {% for label,value in [('Goals',lead.success_goal),('Why now',lead.why_now),('Occupation',foundation_data.occupation),('City',foundation_data.city),('Country',foundation_data.country)] if value %}
+                    <div><span>{{ label }}</span><p>{{ value }}</p></div>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                  <p>Detailed goals and support needs are collected in private member onboarding after enrolment.</p>
+                {% elif lead.why_now
                     or lead.tried
                     or lead.success_goal
                     or lead.support_needed %}

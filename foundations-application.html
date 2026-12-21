@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="/static/styles.css">
 <style>
   .foundations-apply { padding:110px 0 80px; background:linear-gradient(180deg,#f4f8f5 0%,#fff 45%); min-height:100vh; }
-  .foundations-apply-card { max-width:900px; margin:0 auto; background:#fff; border:1px solid rgba(74,42,59,.10); border-radius:30px; padding:44px; box-shadow:0 20px 60px rgba(38,53,46,.08); }
-  .foundations-apply-head { max-width:680px; margin:0 auto 36px; text-align:center; }
+  .foundations-apply-card { max-width:720px; margin:0 auto; background:#fff; border:1px solid rgba(74,42,59,.10); border-radius:30px; padding:36px; box-shadow:0 20px 60px rgba(38,53,46,.08); }
+  .foundations-apply-head { max-width:680px; margin:0 auto 24px; text-align:center; }
   .foundations-apply-head h1 { margin:10px 0 14px; }
   .foundations-apply-head p { line-height:1.7; color:var(--muted); }
-  .foundations-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .foundations-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   .foundations-field { display:flex; flex-direction:column; gap:8px; }
   .foundations-field.full { grid-column:1 / -1; }
   .foundations-field label { font-weight:700; }
@@ -42,8 +42,8 @@
     <div class="foundations-apply-card">
       <div class="foundations-apply-head">
         <p class="eyebrow">NourisHer Foundations™</p>
-        <h1>Let's see if Foundations is right for you.</h1>
-        <p>This is a small group of up to 10 women. Tell Sushma a little about where you are now, what you want to change and what you are looking for from the programme.</p>
+        <h1>Apply for NourisHer Foundations</h1>
+        <p>A 16-week programme for a small group of up to 10 women. Share your contact details and Sushma will be in touch about the next step. You can share your goals during onboarding after enrolment.</p>
       </div>
       <form id="foundations-application" novalidate>
         <input type="hidden" name="form_token" id="form-token">
@@ -51,14 +51,9 @@
         <div class="foundations-form-grid">
           <div class="foundations-field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
           <div class="foundations-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-          <div class="foundations-field"><label for="phone">WhatsApp number</label><input id="phone" name="phone" autocomplete="tel" required></div>
+          <div class="foundations-field"><label for="phone">WhatsApp number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 … (include country code)" required></div>
           <div class="foundations-field"><label for="age_range">Age range</label><select id="age_range" name="age_range" required><option value="">Choose one</option><option>40–44</option><option>45–49</option><option>50–54</option><option>55–59</option><option>60+</option></select></div>
-          <div class="foundations-field"><label for="country">Country</label><input id="country" name="country" autocomplete="country-name" required></div>
-          <div class="foundations-field"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required></div>
-          <div class="foundations-field full"><label for="occupation">What do you do?</label><input id="occupation" name="occupation" required></div>
-          <div class="foundations-field full"><label for="goals">What would you most like to change?</label><textarea id="goals" name="goals" required></textarea></div>
-          <div class="foundations-field full"><label for="why_now">Why are you looking for support now?</label><textarea id="why_now" name="why_now" required></textarea></div>
-          <div class="foundations-field full"><label for="readiness">How ready are you to commit to a 16 week group programme?</label><select id="readiness" name="readiness" required><option value="">Choose one</option><option>Ready to start</option><option>Very interested, but I have a few questions</option><option>Just exploring</option></select></div>
+          <div class="foundations-field full"><label for="readiness">Are you ready to join the programme?</label><select id="readiness" name="readiness" required><option value="">Choose one</option><option>Ready to start</option><option>Very interested, but I have a few questions</option><option>Just exploring</option></select></div>
         </div>
         <label class="foundations-consent"><input type="checkbox" name="consent" id="consent" required><span>I agree that Sushma can use these details to contact me about NourisHer Foundations.</span></label>
         <div class="foundations-submit"><button class="btn btn-primary" type="submit">Apply for Foundations →</button></div>

@@ -637,9 +637,15 @@ def send_foundations_application_notification(
     age_range: str,
     goals: str,
     why_now: str,
+    readiness: str = "",
 ) -> str | None:
     clean_name = name.strip() or "New Foundations applicant"
     dashboard_url = f"{APP_BASE_URL.rstrip('/')}/dashboard/leads"
+    optional_details = [
+        ("Readiness", readiness), ("What she wants to change", goals), ("Why now", why_now),
+    ]
+    detail_html = "".join(_detail_row(label, value) for label, value in optional_details if value.strip())
+    detail_text = "".join(f"{label}: {value}\n" for label, value in optional_details if value.strip())
     body = f"""
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
            style="border:1px solid #e7eee9;border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden;">
@@ -647,8 +653,7 @@ def send_foundations_application_notification(
         {_detail_row("Email", email)}
         {_detail_row("WhatsApp", phone)}
         {_detail_row("Age range", age_range)}
-        {_detail_row("What she wants to change", goals)}
-        {_detail_row("Why now", why_now)}
+        {detail_html}
         {_detail_row("Application ID", application_id)}
     </table>
     """
@@ -665,7 +670,6 @@ def send_foundations_application_notification(
         text_content=(
             f"New NourisHer Foundations application\n\n"
             f"Name: {clean_name}\nEmail: {email}\nPhone: {phone}\n"
-            f"Age range: {age_range}\nWhat she wants to change: {goals}\n"
-            f"Why now: {why_now}\nApplication ID: {application_id}"
+            f"Age range: {age_range}\n{detail_text}Application ID: {application_id}"
         ),
     )
