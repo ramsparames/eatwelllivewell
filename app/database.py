@@ -54,31 +54,6 @@ def create_database() -> None:
             )
             cursor.execute(
                 """
-                CREATE TABLE IF NOT EXISTS lead_events (
-                    id BIGSERIAL PRIMARY KEY,
-            
-                    snapshot_id BIGINT REFERENCES snapshot_submissions(id)
-                        ON DELETE CASCADE,
-            
-                    application_id BIGINT REFERENCES transformation_applications(id)
-                        ON DELETE CASCADE,
-            
-                    event_type TEXT NOT NULL,
-                    title TEXT NOT NULL,
-                    details TEXT,
-            
-                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-            
-                    CONSTRAINT lead_event_has_owner
-                    CHECK (
-                        snapshot_id IS NOT NULL
-                        OR application_id IS NOT NULL
-                    )
-                )
-                """
-            )
-            cursor.execute(
-                """
                 CREATE TABLE IF NOT EXISTS transformation_applications (
                     id BIGSERIAL PRIMARY KEY,
             
@@ -102,6 +77,31 @@ def create_database() -> None:
             
                     submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS lead_events (
+                    id BIGSERIAL PRIMARY KEY,
+            
+                    snapshot_id BIGINT REFERENCES snapshot_submissions(id)
+                        ON DELETE CASCADE,
+            
+                    application_id BIGINT REFERENCES transformation_applications(id)
+                        ON DELETE CASCADE,
+            
+                    event_type TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    details TEXT,
+            
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            
+                    CONSTRAINT lead_event_has_owner
+                    CHECK (
+                        snapshot_id IS NOT NULL
+                        OR application_id IS NOT NULL
+                    )
                 )
                 """
             )
@@ -680,6 +680,22 @@ def create_database() -> None:
                 """
             )
 
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS foundations_reflections (
+                    id BIGSERIAL PRIMARY KEY,
+                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
+                    week_number INTEGER NOT NULL,
+                    reflection TEXT NOT NULL DEFAULT '',
+                    coach_comment TEXT,
+                    submitted_at TIMESTAMPTZ,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE (client_id, cohort_id, week_number)
+                )
+                """
+            )
+
             for statement in (
                 "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS client_id BIGINT",
                 "ALTER TABLE foundations_reflections ADD COLUMN IF NOT EXISTS cohort_id BIGINT",
@@ -710,22 +726,6 @@ def create_database() -> None:
                 "ALTER TABLE foundations_action_completions ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
             ):
                 cursor.execute(statement)
-
-            cursor.execute(
-                """
-                CREATE TABLE IF NOT EXISTS foundations_reflections (
-                    id BIGSERIAL PRIMARY KEY,
-                    client_id BIGINT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
-                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id) ON DELETE CASCADE,
-                    week_number INTEGER NOT NULL,
-                    reflection TEXT NOT NULL DEFAULT '',
-                    coach_comment TEXT,
-                    submitted_at TIMESTAMPTZ,
-                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                    UNIQUE (client_id, cohort_id, week_number)
-                )
-                """
-            )
 
             cursor.execute(
                 """

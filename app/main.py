@@ -1,4 +1,9 @@
 
+# Initialize the base schema before importing routers that create dependent tables.
+from app.database import create_database
+
+create_database()
+
 from app.dashboard import router as dashboard_router
 from app.coach.clients import router as clients_router
 from app.coach.leads import router as leads_router
@@ -17,7 +22,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from app.database import (
     add_lead_event,
-    create_database,
     save_snapshot,
     get_all_leads,
     get_lead_by_id,
@@ -35,10 +39,8 @@ from pathlib import Path
 from app.email import send_assessment_notification
 from app.webhooks import router as webhook_router
 from app.transformation_interest import router as transformation_interest_router
-from app.database import create_database
 from app.foundations_test_clock import initialize_test_clock
 
-create_database()
 initialize_test_clock()
 
 app = FastAPI()
