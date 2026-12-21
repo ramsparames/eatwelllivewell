@@ -32,8 +32,23 @@ def set_templates(template_engine: Jinja2Templates) -> None:
     templates = template_engine
 
 
+def _member_progress(activity, records, today):
+    # Use only elapsed programme days: future days must not depress progress.
+    days = [day for day in (activity or {}).get("days", []) if day["date"] <= today]
+    commitments = (activity or {}).get("weekly", []) + (activity or {}).get("once", [])
+    logged = [record["action_date"] for record in records if record["action_date"] <= today]
+    return {
+        "daily_done": sum(day["done"] for day in days),
+        "daily_due": sum(day["due"] for day in days),
+        "commitments_done": sum(item["count"] >= item["target"] for item in commitments),
+        "commitments_total": len(commitments),
+        "last_logged": max(logged) if logged else None,
+    }
+
+
 @router.get("/dashboard/foundations", response_class=HTMLResponse)
-def foundations_cohort(request: Request, week: int | None = None, member_id: int | None = None):
+def foundations_cohort(request: Request, week: int | None = None, member_id: int | None = None,
+                       view: str = "", attention: bool = False):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
 
@@ -66,18 +81,24 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
     selected = next((w for w in weeks if w["week_number"] == week and w["published"]), None) if week else current
     records = logs(cohort["id"]) if cohort else []
     for member in members:
-        cid=member["client_id"]
-        member["activity"] = summarize(action_specs(cohort["id"],selected["week_number"],cid),selected,[x for x in records if x["client_id"]==cid],today) if selected and cid else None
-        member["messages"] = get_foundations_private_messages(cid,cohort["id"]) if cid else []
-        member["needs_reply"] = bool(member["messages"] and member["messages"][-1]["sender_type"]=="member")
-        day=next((x for x in member["activity"]["days"] if x["date"]==today),None) if member["activity"] else None
-        member["updated_today"]=bool(day and day["updates"])
-        past=[x for x in member["activity"]["days"] if x["date"]<today and x["due"]] if member["activity"] else []
-        member["needs_check"]=len(past)>=3 and not any(x["updates"] for x in past[-3:])
+        cid = member["client_id"]
+        member_records = [x for x in records if cid and x["client_id"] == cid]
+        member["activity"] = summarize(action_specs(cohort["id"], selected["week_number"], cid), selected, member_records, today) if selected and cid else None
+        member["progress_summary"] = _member_progress(member["activity"], member_records, today)
+        member["messages"] = get_foundations_private_messages(cid, cohort["id"]) if cid else []
+        member["needs_reply"] = bool(member["messages"] and member["messages"][-1]["sender_type"] == "member")
+        member["updated_today"] = any(x["action_date"] == today for x in member_records)
+        past = [x for x in member["activity"]["days"] if x["date"] < today and x["due"]] if member["activity"] else []
+        in_current_week = bool(selected and selected["start_date"] <= today <= selected["end_date"])
+        member["needs_check"] = in_current_week and len(past) >= 3 and not any(x["updates"] for x in past[-3:])
     focused = next((m for m in members if m["client_id"] == member_id), None) if member_id else None
     reflections = get_foundations_reflections_for_week(cohort["id"],selected["week_number"]) if selected else []
     for member in members:
         member["reflection"] = next((x for x in reflections if member["client_id"] and x["client_id"] == member["client_id"]),None)
+        member["needs_reflection"] = bool(member["reflection"] and not member["reflection"]["coach_comment"])
+        member["needs_attention"] = member["needs_reply"] or member["needs_check"] or member["needs_reflection"]
+    member_view = view if view in {"progress", "reflection", "messages", "onboarding", "notes"} else ("progress" if selected else "onboarding")
+    week_dates = [selected["start_date"] + timedelta(days=i) for i in range((selected["end_date"] - selected["start_date"]).days + 1)] if selected else []
     if focused:
         focused["note"]=member_note(cohort["id"],focused["client_id"])
     return templates.TemplateResponse(
@@ -90,6 +111,7 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
             "test_controls": _clock_controls(request, cohort, clock),
             "members": members,
             "weeks": weeks, "today": today, "selected": selected, "current": current, "focused": focused,
+            "member_view": member_view, "week_dates": week_dates, "attention_only": attention,
             "next_week": next((w for w in weeks if w["week_number"] == max([x["week_number"] for x in weeks if x["published"]] or [0])+1), None),
         },
     )
@@ -221,7 +243,7 @@ def foundations_reflection_comment(request: Request, reflection_id: int = Form(.
     if not reflection:
         raise HTTPException(404)
     set_foundations_reflection_comment(reflection_id, coach_comment)
-    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={reflection['client_id']}", status_code=303)
+    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={reflection['client_id']}&view=reflection", status_code=303)
 
 @router.post("/dashboard/foundations/open-next")
 def foundations_open_next(request: Request, week: int = Form(...)):
@@ -316,11 +338,11 @@ def foundations_setting(request: Request,client_id: int,week: int=Form(...),acti
 def foundations_note(request: Request,client_id: int,week: int=Form(1),note: str=Form("")):
     cohort=checked_member(request,client_id)
     save_note(cohort["id"],client_id,note)
-    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={client_id}",303)
+    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={client_id}&view=notes",303)
 
 @router.post("/dashboard/foundations/member/{client_id}/reply")
 def foundations_reply(request: Request,client_id: int,week: int=Form(1),body: str=Form(...)):
     cohort=checked_member(request,client_id)
     if body.strip():
         add_foundations_private_message(client_id,cohort["id"],"coach",body)
-    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={client_id}",303)
+    return RedirectResponse(f"/dashboard/foundations?week={week}&member_id={client_id}&view=messages",303)

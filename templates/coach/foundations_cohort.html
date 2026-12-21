@@ -1,112 +1,140 @@
 {% extends "coach/base.html" %}
 {% block title %}Foundations Cohort | NourisHer Coach{% endblock %}
-
 {% block content %}
 <style>
-.fc{max-width:1080px;margin:0 auto;display:grid;gap:16px}
-.fc-hero{padding:24px;border:1px solid var(--coach-border);border-radius:18px;background:#fff}
-.fc-eyebrow{margin:0 0 6px;color:var(--coach-purple);font-size:12px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
-.fc h1{margin:0;font-size:32px;letter-spacing:-.04em}
-.fc-sub{margin:7px 0 0;color:var(--coach-muted);font-size:14px}
-.fc-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.fc-pill{padding:8px 11px;border:1px solid var(--coach-border);border-radius:999px;background:#fbf9fc;color:var(--coach-text);font-size:12px;font-weight:750}
-.fc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.fc-card{padding:18px;border:1px solid var(--coach-border);border-radius:16px;background:#fff}
-.fc-label{display:block;color:var(--coach-muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-.fc-value{display:block;margin-top:7px;color:var(--coach-purple);font-size:28px;font-weight:850;letter-spacing:-.04em}
-.fc-note{margin-top:3px;color:var(--coach-muted);font-size:11px}
-.fc-panel{padding:20px;border:1px solid var(--coach-border);border-radius:16px;background:#fff}
-.fc-panel h2{margin:0;font-size:21px;letter-spacing:-.025em}
-.fc-panel p{margin:5px 0 15px;color:var(--coach-muted);font-size:13px}
-.fc-table{width:100%;border-collapse:collapse}
-.fc-table th,.fc-table td{text-align:left;padding:11px 8px;border-top:1px solid #eee8f0;font-size:12px}
-.fc-table th{color:var(--coach-muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
-.fc-empty{padding:24px;border:1px dashed var(--coach-border);border-radius:12px;background:#fcfafc;color:var(--coach-muted);font-size:13px}
-.fc-portal{color:var(--coach-purple);font-weight:850;text-decoration:none;font-size:12px}.fc-status{display:inline-block;padding:5px 9px;border-radius:999px;background:#f2e8f7;color:var(--coach-purple);font-weight:800;font-size:11px}.fc-open{display:inline-flex;margin-top:18px;padding:11px 16px;border-radius:10px;background:var(--coach-purple);color:#fff;text-decoration:none;font-weight:850;font-size:13px}
-@media(max-width:700px){.fc-grid{grid-template-columns:1fr}.fc-table{min-width:620px}.fc-panel{overflow:auto}}
-.fc-hero{padding:16px 22px;position:relative}.fc-hero .fc-open{margin-top:10px}.fc-hero h1{font-size:26px}.fc-panel h3{font-size:16px}.fc-table th,.fc-table td{font-size:13px}.fc-panel{padding:18px}.fc-panel .fc-open{margin-top:8px}@media(min-width:800px){.fc-hero .fc-open{position:absolute;right:22px;top:28px}}.fc-hero .fc-meta{margin-top:12px}.ws-current{background:var(--coach-purple);color:white}.fc-meta a{text-decoration:none}.ws-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.ws-metrics div{border:1px solid var(--coach-border);border-radius:10px;padding:12px}.ws-metrics strong{display:block;font-size:23px;color:var(--coach-purple)}.ws-metrics small{color:var(--coach-muted)}.ws-habit{padding:12px 0;border-bottom:1px solid var(--coach-border)}.ws-days{display:flex;gap:6px;margin:10px 0}.ws-day{padding:6px 9px;border-radius:5px;background:#f2f2f2}.ws-day.done{background:#e1f0e4;color:#356441}.ws-day.not-done{background:#fff0d4}.ws-form{display:grid;gap:8px;margin-top:10px}.ws-form input,.ws-form textarea{width:100%;box-sizing:border-box;display:block;padding:10px;border:1px solid var(--coach-border);border-radius:8px;font:inherit}.ws-form button{justify-self:start;border:0;background:var(--coach-purple);color:#fff;border-radius:8px;padding:10px 14px;cursor:pointer}</style>
-
+.fc{max-width:1260px;margin:auto;display:grid;gap:14px;color:var(--coach-text)}
+.fc h1,.fc h2,.fc h3,.fc p{margin:0}.fc h1{font-size:27px;letter-spacing:-.04em}.fc h2{font-size:21px;letter-spacing:-.02em}.fc h3{font-size:15px}.fc small,.fc-muted{color:var(--coach-muted);font-size:12px}.fc-muted{line-height:1.5}
+.fc-panel,.fc-hero{background:#fff;border:1px solid var(--coach-border);border-radius:16px;padding:18px;min-width:0}
+.fc-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.fc-eyebrow{font-size:11px;font-weight:800;color:#6b5476;letter-spacing:.08em;text-transform:uppercase}.fc-sub{font-size:13px;color:var(--coach-muted);padding-top:4px}
+.fc-nav,.fc-tools,.fc-tabs,.fc-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fc-link,.fc-button,.fc-tabs a{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--coach-border);border-radius:9px;padding:8px 12px;text-decoration:none;font-weight:700;color:var(--coach-purple);font-size:13px;background:white;cursor:pointer;line-height:1.4}
+.fc-button{background:var(--coach-purple);color:white;border-color:var(--coach-purple)}.fc-link.active,.fc-tabs a.active{background:#f0e6f5;border-color:#dbc5e7;color:var(--coach-purple)}
+.fc-link:focus-visible,.fc-button:focus-visible,.fc-tabs a:focus-visible,.fc-name:focus-visible{outline:3px solid #a67ac0;outline-offset:2px}
+.fc-title-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.fc-title-line p{margin-top:4px}
+.fc-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.fc-metric{border:1px solid var(--coach-border);border-radius:12px;background:#fff;padding:12px 14px;display:grid;gap:4px}.fc-metric strong{font-size:24px;line-height:1.1;color:var(--coach-purple)}.fc-metric small{font-size:12px}
+.fc-list{display:grid;margin-top:12px}.fc-member-row{display:grid;grid-template-columns:minmax(125px,1.05fr) minmax(310px,2.4fr) minmax(112px,.85fr) minmax(138px,1fr);gap:15px;align-items:center;padding:14px 2px;border-top:1px solid #eee8f0}.fc-member-row>div{min-width:0}.fc-member-name{display:grid;gap:4px}.fc-name{color:var(--coach-purple);font-weight:800;font-size:15px;text-decoration:none;overflow-wrap:anywhere}.fc-name:hover{text-decoration:underline}.fc-text-link{color:var(--coach-purple);font-size:12px;font-weight:700;text-decoration:none}.fc-field-label{color:#756f79;font-size:11px;font-weight:700;margin-bottom:6px;display:block}
+.fc-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.fc-day{background:#f5f3f6;border:1px solid transparent;display:grid;gap:3px;text-align:center;border-radius:8px;padding:6px 2px;min-width:0;color:#6b6570;font-size:11px}.fc-day strong{font-size:13px;color:#342c36}.fc-day small,.fc-day time{font-size:10px;white-space:nowrap;line-height:1.25}.fc-day.all-done{background:#e8f4eb;color:#386143}.fc-day.some-done{background:#fff2d9;color:#7b5a21}.fc-day.today{border-color:#b091c3}.fc-day.future{color:#a49ca8;background:#faf9fa}.fc-day.future strong{color:#a49ca8}.fc-day.no-log strong{font-weight:600;color:#756f79;font-size:10px}
+.fc-summary{display:grid;gap:5px;font-size:12px}.fc-summary strong{font-size:17px;color:#382b3d}.fc-track{height:6px;background:#eee8f0;border-radius:6px;overflow:hidden}.fc-track span{display:block;height:100%;background:#739f7d;border-radius:6px}
+.fc-status{display:inline-flex;align-items:center;font-size:11px;font-weight:700;border-radius:999px;padding:4px 8px;color:#536257;background:#edf3ee}.fc-status.attention{color:#825c19;background:#fff2d9}.fc-status.neutral{color:#73677a;background:#f3eff5}.fc-empty{border:1px dashed var(--coach-border);border-radius:12px;padding:20px;margin-top:12px;color:var(--coach-muted);font-size:13px}
+.fc-tabs{margin:12px 0 0;border-bottom:1px solid var(--coach-border);padding-bottom:12px}.fc-tabs a{white-space:nowrap}.fc-detail{display:grid;gap:14px}.fc-profile-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.fc-detail-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fc-detail-kpis>div{border:1px solid var(--coach-border);padding:12px;border-radius:10px;display:grid;gap:4px}.fc-detail-kpis strong{font-size:20px;color:var(--coach-purple)}
+.fc-habit{padding:13px 0;border-top:1px solid #eee8f0;display:grid;gap:8px}.fc-habit strong,.fc-copy{white-space:pre-wrap;overflow-wrap:anywhere}.fc-habit-title{display:flex;align-items:start;justify-content:space-between;gap:10px}.fc-habit-title small{text-align:right;min-width:72px}.fc-habit summary{font-size:12px;color:var(--coach-purple);font-weight:700;cursor:pointer}.fc-habit-group{display:grid;gap:3px}.fc-habit-group h3{color:#62526b;margin:4px 0 2px}.fc-state-done{background:#e8f4eb;color:#386143}.fc-state-not-done{background:#fff2d9;color:#825c19}.fc-state-no-log,.fc-state-future{background:#f5f3f6;color:#82758a}
+.fc-form{display:grid;gap:8px;margin-top:9px}.fc-form label{font-size:13px;color:var(--coach-muted);font-weight:650}.fc-form textarea,.fc-form input,.fc-select{border:1px solid var(--coach-border);border-radius:9px;background:white;padding:10px;font:inherit;min-width:0}.fc-form textarea,.fc-form input{width:100%;box-sizing:border-box}.fc-form textarea{resize:vertical}.fc-form button{justify-self:start}.fc-select{padding:7px 10px;font-size:13px;max-width:260px}
+.fc-chat{display:grid;gap:9px}.fc-bubble{max-width:min(90%,740px);background:#f7f4f8;border:1px solid #eee8f0;border-radius:12px;padding:12px;display:grid;gap:4px}.fc-bubble.coach{justify-self:end;background:#edf4ee;border-color:#dce8df}.fc-bubble strong{font-size:12px}.fc-bubble p{font-size:14px}
+@media(max-width:950px){.fc-member-row{grid-template-columns:minmax(120px,1fr) minmax(260px,2fr);gap:10px}.fc-row-progress,.fc-row-attention{align-self:start}.fc-hero{padding:15px}}
+@media(max-width:600px){.fc{gap:10px}.fc-panel,.fc-hero{padding:13px}.fc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.fc-metric{padding:11px}.fc-member-row{grid-template-columns:1fr 1fr;gap:10px;padding:14px 0;align-items:start}.fc-member-name,.fc-row-days{grid-column:1/-1}.fc-member-name{grid-template-columns:1fr auto}.fc-member-name small{grid-column:1/-1}.fc-days{gap:3px}.fc-day{padding:6px 1px}.fc-day time,.fc-day small{font-size:10px}.fc-detail-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.fc-detail-kpis>div{padding:8px}.fc-detail-kpis strong{font-size:17px}.fc-tabs{gap:5px}.fc-tabs a{padding:7px 9px;font-size:12px}}
+</style>
+{% macro week_query() -%}{% if selected %}week={{ selected.week_number }}&{% endif %}{%- endmacro %}
+{% macro dates(w) -%}{{ w.start_date.strftime('%d %b') }} – {{ w.end_date.strftime('%d %b %Y') }}{%- endmacro %}
+{% macro day_grid(activity) %}
+  <div class="fc-days" aria-label="Daily actions">
+    {% for day in activity.days %}
+    <div class="fc-day {{ 'today' if day.date==today else '' }} {{ 'future' if day.future else 'all-done' if day.due and day.done==day.due else 'some-done' if day.done else 'no-log' if day.due and not day.updates else '' }}">
+      <small>{{ day.date.strftime('%a') }}</small><time datetime="{{ day.date.isoformat() }}">{{ day.date.strftime('%d %b') }}</time>
+      <strong>{{ '—' if day.future or not day.due else day.done|string ~ '/' ~ day.due|string if day.updates else 'No log' }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+{% macro progress_bar(summary) %}
+  {% if summary.daily_due %}<div class="fc-track" role="progressbar" aria-label="Daily actions completed to date" aria-valuemin="0" aria-valuemax="{{ summary.daily_due }}" aria-valuenow="{{ summary.daily_done }}"><span style="width:{{ (100*summary.daily_done/summary.daily_due)|round(0) }}%"></span></div>{% endif %}
+{% endmacro %}
 <div class="fc">
-  <section class="fc-hero">
-    <p class="fc-eyebrow">NourisHer Foundations</p>
-    {% if cohort %}
-      <h1>Workspace</h1>
-      <p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }} / {{ cohort.capacity or 10 }} enrolled</p>
-
-      <nav class="fc-meta"><a class="fc-pill ws-current" href="/dashboard/foundations">Workspace</a><a class="fc-pill" href="/dashboard/foundations/planning">Weekly Planning</a><a class="fc-pill" href="/dashboard/foundations/curriculum">Curriculum</a></nav>
-    {% else %}
-      <h1>January 2027 Cohort</h1>
-      <p class="fc-sub">The cohort has not been created yet.</p>
-    {% endif %}
-  </section>
+  <header class="fc-hero">
+    <div><div class="fc-eyebrow">NourisHer Foundations</div><h1>{{ 'Member workspace' if focused else 'Cohort workspace' }}</h1>
+      {% if cohort %}<p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }}/{{ cohort.capacity or 10 }} enrolled</p>{% else %}<p class="fc-sub">The cohort has not been created yet.</p>{% endif %}
+    </div>
+    <nav class="fc-nav" aria-label="Foundations navigation">
+      <a class="fc-link active" href="/dashboard/foundations">Workspace</a><a class="fc-link" href="/dashboard/foundations/planning">Weekly Planning</a><a class="fc-link" href="/dashboard/foundations/curriculum">Curriculum</a>
+    </nav>
+  </header>
   {% include 'coach/_foundations_test_clock.html' %}
-
   {% if cohort %}
-  
-
+  {% if not focused %}
+  <div class="fc-metrics" aria-label="Cohort updates">
+    <div class="fc-metric"><strong>{{ members|selectattr('updated_today')|list|length }}/{{ members|length }}</strong><small>Logged today</small></div>
+    <div class="fc-metric"><strong>{{ members|selectattr('needs_reply')|list|length }}</strong><small>Awaiting reply</small></div>
+    <div class="fc-metric"><strong>{{ members|selectattr('needs_reflection')|list|length }}</strong><small>Reflections to review</small></div>
+    <div class="fc-metric"><strong>{{ members|selectattr('needs_check')|list|length }}</strong><small>Need a check-in</small></div>
+  </div>
   <section class="fc-panel">
-    <h2>Member activity</h2><div class="ws-metrics"><div><strong>{{ members|selectattr('updated_today')|list|length }}</strong><small>Updated today</small></div><div><strong>{{ members|selectattr('needs_check')|list|length }}</strong><small>No logs for 3 days</small></div><div><strong>{{ members|selectattr('needs_reply')|list|length }}</strong><small>Questions to reply</small></div></div>
-    {% if next_week %}<a class="fc-open" href="/dashboard/foundations/planning?week={{ next_week.week_number }}">Prepare Week {{ next_week.week_number }} →</a>{% endif %}
-    <p>{{ today.strftime('%A, %d %B %Y') }} · IST · Daily actions only in the activity grid.</p>
-    <nav class="fc-meta">{% for w in weeks if w.published %}<a class="fc-pill" href="?week={{ w.week_number }}">Week {{ w.week_number }}</a>{% endfor %}</nav>
-    {% if selected %}
-    <h3>Week {{ selected.week_number }} · {{ selected.title }}</h3>
-    <div style="overflow:auto"><table class="fc-table"><thead><tr><th>Member</th>{% for i in range(7) %}<th>{{ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i] }}</th>{% endfor %}</tr></thead><tbody>
-    {% for m in members if m.client_id and m.enrollment_status == 'enrolled' %}
-    <tr><td><a class="fc-portal" href="?week={{ selected.week_number }}&member_id={{ m.client_id }}">{{ m.name }}</a></td>
-    {% for day in m.activity.days %}<td title="{{ day.date }}" style="background:{{ '#edf6ee' if day.due and day.done==day.due and not day.future else '#fff4da' if day.done else '#f5f5f5' }}">{{ '—' if day.future or not day.due else (day.done|string + '/' + day.due|string) if day.updates else 'No log' }}</td>{% endfor %}</tr>
-    {% else %}<tr><td colspan="8">No linked enrolled members yet.</td></tr>{% endfor %}
-    </tbody></table></div>
-    {% if focused and focused.activity %}
-    <h3>{{ focused.name }} · Habit detail</h3>
-    {% for kind,label in [('daily','Daily habits'),('weekly','Weekly commitments'),('once','One-time steps')] %}<h4>{{ label }}</h4>
-    {% for item in focused.activity[kind] %}<div class="ws-habit"><strong>{{ item.body }}</strong><p>{{ item.week_count ~ ' days this week · ' ~ item.history ~ ' total days' if kind=='daily' else item.count ~ '/' ~ item.target ~ ' completed' }}</p>{% if kind=='daily' %}<div class="ws-days">{% for state in item.day_states %}<span title="{{ state }}" class="ws-day {{ state|replace(' ','-') }}">{{ '✓' if state=='done' else '×' if state=='not done' else '–' }}</span>{% endfor %}</div>{% endif %}
-    {% if selected.end_date>=today %}<details><summary>Personalise action</summary><form class="ws-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/setting"><input type="hidden" name="week" value="{{ selected.week_number }}"><input type="hidden" name="action_id" value="{{ item.id }}"><label>Personal instruction<input name="instruction" value="{{ item.body }}"></label>{% if kind=='weekly' %}<label>Weekly target<input type="number" name="target" min="1" max="7" value="{{ item.target }}"></label>{% endif %}<button>Save action</button></form></details>{% endif %}</div>{% else %}<p>No actions.</p>{% endfor %}{% endfor %}
-    <div style="border-top:1px solid var(--coach-border);padding-top:14px;margin-top:18px"><h3>Weekly reflection · {{ focused.name }}</h3>{% if focused.reflection %}<p style="white-space:pre-wrap">{{ focused.reflection.reflection }}</p><form method="post" action="/dashboard/foundations/workspace/reflection-comment"><input type="hidden" name="week" value="{{ selected.week_number }}"><input type="hidden" name="reflection_id" value="{{ focused.reflection.id }}"><label for="coach-comment">Private response</label><textarea id="coach-comment" name="coach_comment" rows="3" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--coach-border);border-radius:8px">{{ focused.reflection.coach_comment or '' }}</textarea><button class="fc-open" style="border:0" type="submit">Save response</button></form>{% else %}<p>No reflection submitted for this week.</p>{% endif %}</div>
-    {% endif %}
-    {% else %}<p>No week is active on today's date. Open the first week to prepare member access.</p>{% endif %}
+    <div class="fc-title-line">
+      <div><h2>Enrolled members</h2><p class="fc-muted">{{ today.strftime('%A, %d %B %Y') }} · IST</p></div>
+      <div class="fc-tools">
+        {% if next_week %}<a class="fc-link" href="/dashboard/foundations/planning?week={{ next_week.week_number }}">Prepare Week {{ next_week.week_number }} →</a>{% endif %}
+        {% if weeks|selectattr('published')|list %}
+        <form method="get" action="/dashboard/foundations" class="fc-tools"><label for="cohort-week" class="fc-muted">Week</label>
+          <select id="cohort-week" class="fc-select" name="week">{% for w in weeks if w.published %}<option value="{{ w.week_number }}" {% if selected and selected.week_number==w.week_number %}selected{% endif %}>Week {{ w.week_number }} · {{ dates(w) }}</option>{% endfor %}</select>
+          {% if attention_only %}<input type="hidden" name="attention" value="true">{% endif %}<button class="fc-link" type="submit">View</button>
+        </form>{% endif %}
+      </div>
+    </div>
+    {% if selected %}<p class="fc-muted" style="margin-top:10px"><strong>Week {{ selected.week_number }} · {{ selected.title }}</strong> · {{ dates(selected) }}</p>{% else %}<p class="fc-muted" style="margin-top:10px">No published week is active yet. Track onboarding below.</p>{% endif %}
+    <div class="fc-tools" style="margin-top:12px"><a class="fc-link {{ '' if attention_only else 'active' }}" href="/dashboard/foundations?{{ week_query() }}">All members ({{ members|length }})</a><a class="fc-link {{ 'active' if attention_only else '' }}" href="/dashboard/foundations?{{ week_query() }}attention=true">Needs attention ({{ members|selectattr('needs_attention')|list|length }})</a></div>
+    <div class="fc-list">
+      {% for m in members if not attention_only or m.needs_attention %}
+      <article class="fc-member-row">
+        <div class="fc-member-name">
+          {% if m.client_id %}<a class="fc-name" href="/dashboard/foundations?{{ week_query() }}member_id={{ m.client_id }}">{{ m.name }} →</a>{% else %}<strong>{{ m.name }}</strong>{% endif %}
+          {% if m.portal_url %}<a class="fc-text-link" href="{{ m.portal_url }}" target="_blank" rel="noopener noreferrer">Open portal ↗</a>{% else %}<small>Portal not linked</small>{% endif %}
+          <small>{% if m.client_id %}Onboarding {{ m.onboarding.count }}/{{ m.onboarding.total }} · {{ m.onboarding.status }}{% else %}Client profile not linked{% endif %}</small>
+        </div>
+        <div class="fc-row-days"><span class="fc-field-label">Daily activity{% if selected %} · Week {{ selected.week_number }}{% endif %}</span>{% if m.activity %}{{ day_grid(m.activity) }}{% else %}<small>Activity appears when the week opens.</small>{% endif %}</div>
+        <div class="fc-summary fc-row-progress">
+          <span class="fc-field-label">Week progress</span>
+          {% if m.activity %}<strong>{{ m.progress_summary.daily_done }}/{{ m.progress_summary.daily_due }}</strong>{{ progress_bar(m.progress_summary) }}<small>Daily actions to date</small><small>{{ m.progress_summary.commitments_done }}/{{ m.progress_summary.commitments_total }} commitments done</small>{% else %}<small>Not available yet</small>{% endif %}
+        </div>
+        <div class="fc-row-attention"><span class="fc-field-label">Follow-up</span><div class="fc-badges">
+          {% if m.needs_reply %}<a class="fc-status attention" href="/dashboard/foundations?{{ week_query() }}member_id={{ m.client_id }}&view=messages">Question to reply</a>{% endif %}
+          {% if m.needs_reflection %}<a class="fc-status attention" href="/dashboard/foundations?{{ week_query() }}member_id={{ m.client_id }}&view=reflection">Reflection</a>{% endif %}
+          {% if m.needs_check %}<span class="fc-status attention">3 days without daily logs</span>{% endif %}
+          {% if not m.needs_attention %}<span class="fc-status neutral">No pending follow-up</span>{% endif %}
+        </div><small style="display:block;margin-top:6px">{% if m.progress_summary.last_logged %}Last logged {{ m.progress_summary.last_logged.strftime('%d %b') }}{% else %}No actions logged yet{% endif %}</small></div>
+      </article>
+      {% else %}<div class="fc-empty">{{ 'No members need attention for this view.' if attention_only else 'No members enrolled yet.' }}</div>{% endfor %}
+    </div>
+    {% if selected %}<p class="fc-muted" style="margin-top:10px">Daily grid: completed / assigned · “No log” means no update · — means future or no daily action. Week progress excludes future dates.</p>{% endif %}
   </section>
-  {% if focused %}
-  <section class="fc-panel">
-    <h2>{{ focused.name }} · Onboarding</h2>
-    <p>{{ focused.onboarding.count }}/{{ focused.onboarding.total }} completed · {{ focused.onboarding.status }}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">{% for key,label in focused.onboarding.labels.items() %}<span class="fc-pill">{{ '✓' if focused.onboarding.steps[key] else '○' }} {{ label }}</span>{% endfor %}</div>
-    <h3 style="margin-top:18px">Private onboarding answers</h3>
-    {% if focused.onboarding.steps.profile %}
-      {% for label,answer in [('Goal',focused.onboarding.profile_goal),('Daily routine',focused.onboarding.profile_routine),('Support needed',focused.onboarding.profile_support)] %}
-      <div class="ws-habit"><strong>{{ label }}</strong><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ answer or 'Not provided' }}</p></div>
+  {% else %}
+  {% set section = member_view|default('progress' if selected else 'onboarding') %}
+  <section class="fc-panel fc-detail">
+    <div class="fc-tools"><a class="fc-link" href="/dashboard/foundations?{{ week_query() }}">← Back to all members</a>
+      <form method="get" action="/dashboard/foundations" class="fc-tools">{% if selected %}<input type="hidden" name="week" value="{{ selected.week_number }}">{% endif %}<input type="hidden" name="view" value="{{ section }}"><label for="switch-member" class="fc-muted">Member</label><select id="switch-member" name="member_id" class="fc-select">{% for m in members if m.client_id %}<option value="{{ m.client_id }}" {% if m.client_id==focused.client_id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</select><button class="fc-link">View</button></form>
+    </div>
+    <div class="fc-profile-line"><div><h2>{{ focused.name }}</h2><p class="fc-muted">{{ focused.email or '' }}{% if focused.phone %} · {{ focused.phone }}{% endif %}</p><p class="fc-muted">Onboarding {{ focused.onboarding.count }}/{{ focused.onboarding.total }} · {{ focused.onboarding.status }}</p></div>{% if focused.portal_url %}<a class="fc-button" href="{{ focused.portal_url }}" target="_blank" rel="noopener noreferrer">Open member portal ↗</a>{% endif %}</div>
+    <nav class="fc-tabs" aria-label="Member details">
+      {% for value,label in [('progress','Progress'),('reflection','Reflection'),('messages','Messages'),('onboarding','Onboarding'),('notes','Private notes')] %}
+      <a class="{{ 'active' if section==value else '' }}" href="/dashboard/foundations?{{ week_query() }}member_id={{ focused.client_id }}&view={{ value }}">{{ label }}{% if value=='messages' and focused.needs_reply %} · New{% elif value=='reflection' and focused.needs_reflection %} · New{% endif %}</a>
       {% endfor %}
-    {% else %}<p>No answers saved yet.</p>{% endif %}
+    </nav>
+    {% if section in ['progress','reflection'] %}
+    <div class="fc-title-line"><div><h3>{% if selected %}Week {{ selected.week_number }} · {{ selected.title }}{% else %}No week open yet{% endif %}</h3>{% if selected %}<p class="fc-muted">{{ dates(selected) }}</p>{% endif %}</div>
+      {% if weeks|selectattr('published')|list %}<form method="get" action="/dashboard/foundations" class="fc-tools"><input type="hidden" name="member_id" value="{{ focused.client_id }}"><input type="hidden" name="view" value="{{ section }}"><label for="member-week" class="fc-muted">Week</label><select id="member-week" class="fc-select" name="week">{% for w in weeks if w.published %}<option value="{{ w.week_number }}" {% if selected and w.week_number==selected.week_number %}selected{% endif %}>Week {{ w.week_number }} · {{ dates(w) }}</option>{% endfor %}</select><button class="fc-link">View</button></form>{% endif %}
+    </div>
+    {% endif %}
+    {% if section=='progress' %}
+      {% if selected and focused.activity %}
+      <div class="fc-detail-kpis"><div><small>Daily actions to date</small><strong>{{ focused.progress_summary.daily_done }}/{{ focused.progress_summary.daily_due }}</strong>{{ progress_bar(focused.progress_summary) }}</div><div><small>Commitments done</small><strong>{{ focused.progress_summary.commitments_done }}/{{ focused.progress_summary.commitments_total }}</strong></div><div><small>Last logged</small><strong>{{ focused.progress_summary.last_logged.strftime('%d %b') if focused.progress_summary.last_logged else '—' }}</strong></div></div>
+      {{ day_grid(focused.activity) }}
+      {% for kind,label in [('daily','Daily habits'),('weekly','Weekly commitments'),('once','One-time steps')] %}
+      <div class="fc-habit-group"><h3>{{ label }}</h3>{% for item in focused.activity[kind] %}
+        <article class="fc-habit"><div class="fc-habit-title"><strong>{{ item.body }}</strong><small>{{ item.week_count ~ ' days this week' if kind=='daily' else item.count ~ '/' ~ item.target ~ ' completed' }}</small></div>
+          {% if kind=='daily' %}<div class="fc-days">{% for state in item.day_states %}{% set day=week_dates[loop.index0] %}<div class="fc-day fc-state-{{ state|replace(' ','-') }}" title="{{ day.strftime('%d %b') }} · {{ state }}"><small>{{ day.strftime('%a') }}</small><time datetime="{{ day.isoformat() }}">{{ day.strftime('%d %b') }}</time><strong>{{ '✓' if state=='done' else '×' if state=='not done' else '–' }}</strong></div>{% endfor %}</div>{% endif %}
+          {% if selected.end_date>=today %}<details><summary>Personalise action</summary><form class="fc-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/setting"><input type="hidden" name="week" value="{{ selected.week_number }}"><input type="hidden" name="action_id" value="{{ item.id }}"><label>Personal instruction<input name="instruction" value="{{ item.body }}"></label>{% if kind=='weekly' %}<label>Weekly target<input type="number" name="target" min="1" max="7" value="{{ item.target }}"></label>{% endif %}<button class="fc-button">Save action</button></form></details>{% endif %}
+        </article>{% else %}<p class="fc-muted">No actions assigned.</p>{% endfor %}</div>
+      {% endfor %}
+      {% else %}<p class="fc-muted">Progress appears once a week opens.</p>{% endif %}
+    {% elif section=='reflection' %}
+      <h3>Weekly reflection</h3>{% if selected and focused.reflection %}<p class="fc-copy">{{ focused.reflection.reflection }}</p><form class="fc-form" method="post" action="/dashboard/foundations/workspace/reflection-comment"><input type="hidden" name="week" value="{{ selected.week_number }}"><input type="hidden" name="reflection_id" value="{{ focused.reflection.id }}"><label for="coach-comment">Private response</label><textarea id="coach-comment" name="coach_comment" rows="4">{{ focused.reflection.coach_comment or '' }}</textarea><button class="fc-button">Save response</button></form>{% else %}<p class="fc-muted">No reflection submitted for this week.</p>{% endif %}
+    {% elif section=='messages' %}
+      <h3>Private conversation</h3><div class="fc-chat">{% for msg in focused.messages %}<div class="fc-bubble {{ 'coach' if msg.sender_type=='coach' else '' }}"><strong>{{ focused.name if msg.sender_type=='member' else 'Sushma' }}</strong><p class="fc-copy">{{ msg.body }}</p></div>{% else %}<p class="fc-muted">No messages yet.</p>{% endfor %}</div><form class="fc-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/reply"><input type="hidden" name="week" value="{{ selected.week_number if selected else 1 }}"><label for="reply">Reply privately</label><textarea id="reply" name="body" rows="3" required></textarea><button class="fc-button">Send reply</button></form>
+    {% elif section=='notes' %}
+      <h3>Private coaching notes</h3><p class="fc-muted">Only visible to the coach.</p><form class="fc-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/note"><input type="hidden" name="week" value="{{ selected.week_number if selected else 1 }}"><label for="note">Notes</label><textarea id="note" name="note" rows="6">{{ focused.note or '' }}</textarea><button class="fc-button">Save note</button></form>
+    {% else %}
+      <h3>Onboarding · {{ focused.onboarding.count }}/{{ focused.onboarding.total }} completed</h3><div class="fc-badges">{% for key,label in focused.onboarding.labels.items() %}<span class="fc-status {{ '' if focused.onboarding.steps[key] else 'neutral' }}">{{ '✓' if focused.onboarding.steps[key] else '○' }} {{ label }}</span>{% endfor %}</div><h3>Private onboarding answers</h3>
+      {% if focused.onboarding.steps.profile %}{% for label,answer in [('Goal',focused.onboarding.profile_goal),('Daily routine',focused.onboarding.profile_routine),('Support needed',focused.onboarding.profile_support)] %}<div class="fc-habit"><strong>{{ label }}</strong><p class="fc-copy">{{ answer or 'Not provided' }}</p></div>{% endfor %}{% else %}<p class="fc-muted">No answers saved yet.</p>{% endif %}
+    {% endif %}
   </section>
   {% endif %}
-  {% if focused %}<section class="fc-panel"><h2>{{ focused.name }} · Coaching</h2><h3>Private notes</h3><form class="ws-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/note"><input type="hidden" name="week" value="{{ selected.week_number if selected else 1 }}"><textarea name="note" rows="4">{{ focused.note }}</textarea><button>Save note</button></form><h3>Private conversation</h3>{% for msg in focused.messages %}<div class="ws-habit"><strong>{{ 'Member' if msg.sender_type=='member' else 'Sushma' }}</strong><p style="white-space:pre-wrap">{{ msg.body }}</p></div>{% else %}<p>No messages yet.</p>{% endfor %}<form class="ws-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/reply"><input type="hidden" name="week" value="{{ selected.week_number if selected else 1 }}"><textarea name="body" required placeholder="Reply privately"></textarea><button>Send reply</button></form></section>{% endif %}
-  <section class="fc-panel">
-    <h2>Enrolled members</h2>
-    <p>Applicants appear here when their CRM status is changed to <strong>Enrolled in Foundations</strong>.</p>
-
-    {% if members %}
-      <table class="fc-table">
-        <thead>
-          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Enrolled</th><th>Status</th><th>Onboarding</th><th>Portal</th></tr>
-        </thead>
-        <tbody>
-        {% for member in members %}
-          <tr>
-            <td>{% if member.client_id %}<a class="fc-portal" href="?{% if selected %}week={{ selected.week_number }}&{% endif %}member_id={{ member.client_id }}">{{ member.name }}</a>{% else %}{{ member.name }}{% endif %}{% if member.needs_reply %}<small> · Question</small>{% endif %}{% if member.needs_check %}<small> · Check in</small>{% endif %}{% if member.reflection and not member.reflection.coach_comment %}<small> · Reflection</small>{% endif %}</td>
-            <td>{{ member.email or "—" }}</td>
-            <td>{{ member.phone or "—" }}</td>
-            <td>{{ member.enrolled_at.strftime("%d %b %Y") if member.enrolled_at else "—" }}</td>
-            <td><span class="fc-status">{{ member.enrollment_status|title }}</span></td>
-            <td>{% if member.client_id %}<strong>{{ member.onboarding.count }}/{{ member.onboarding.total }}</strong><br><small>{{ member.onboarding.status }}</small>{% else %}Not linked{% endif %}</td>
-            <td>{% if member.portal_url %}<a class="fc-portal" href="{{ member.portal_url }}" target="_blank" rel="noopener">Open portal →</a>{% else %}<span class="fc-note">Not linked</span>{% endif %}</td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <div class="fc-empty">No members enrolled yet. Once an applicant is accepted, paid and moved to <strong>Enrolled in Foundations</strong>, they will appear here.</div>
-    {% endif %}
-  </section>
   {% endif %}
 </div>
 {% endblock %}
