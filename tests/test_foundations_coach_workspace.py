@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import TestCase
+from types import SimpleNamespace
 import ast
 from jinja2 import Environment, ChoiceLoader, DictLoader, FileSystemLoader, select_autoescape
 from app.foundations_onboarding import onboarding_state
@@ -42,6 +43,23 @@ class CoachWorkspaceTest(TestCase):
         self.assertNotIn("Private message Maya",html)
         self.assertNotIn("Private note Ananya",html)
         self.assertEqual(html.count('class="fc-member-row"'),2)
+
+    def test_date_visible_on_cohort_and_focused_member_headers(self):
+        a=member("Ananya",1)
+        for html in (render([a]), render([a],focused=a,view="messages")):
+            self.assertIn('class="programme-today"', html)
+            self.assertIn('<time datetime="2027-01-18">Monday, 18 January 2027</time>',html)
+        self.assertIn("Simulated today", render([a],test_clock=SimpleNamespace(enabled=True,simulated=START,today=START)))
+
+    def test_date_on_planning_and_curriculum(self):
+        env=Environment(loader=ChoiceLoader([DictLoader({"coach/base.html":"{% block content %}{% endblock %}"}),
+                        FileSystemLoader(ROOT/"templates")]),autoescape=select_autoescape())
+        for planning in (True,False):
+            html=env.get_template("coach/foundations_workspace.html").render(
+                planning=planning,weeks=[],selected_week=None,test_controls=None,
+                test_clock=SimpleNamespace(enabled=True,simulated=START,today=START))
+            self.assertIn('class="programme-today"',html)
+            self.assertIn('<time datetime="2027-01-18">Monday, 18 January 2027</time>',html)
 
     def test_member_messages_view_only_selected_member(self):
         a,b=member("Ananya",1),member("Maya",2)

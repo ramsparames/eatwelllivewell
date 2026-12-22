@@ -1,0 +1,1 @@
+<p class="programme-today">{{ 'Simulated today' if test_clock is defined and test_clock.enabled and test_clock.simulated else 'Today' }} · <time datetime="{{ today.isoformat() }}">{{ today.strftime('%A, %d %B %Y') }}</time> IST</p>

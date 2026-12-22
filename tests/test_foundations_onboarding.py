@@ -92,7 +92,7 @@ class OnboardingTest(unittest.TestCase):
         html = env.get_template("foundations/member_portal.html").render(
             member={"name":"Ananya"}, tz_label="IST", tab="this-week",
             onboarding=onboarding_state(None), onboarding_home=True,
-            onboarding_start=date(2027,1,18), onboarding_sessions=[],
+            onboarding_start=date(2027,1,18), onboarding_sessions=[], today=date(2027,1,17),
             request=SimpleNamespace(path_params=SimpleNamespace(access_token="test"),query_params={}))
         self.assertIn("Let’s get you ready",html)
         self.assertIn("18 January 2027",html)

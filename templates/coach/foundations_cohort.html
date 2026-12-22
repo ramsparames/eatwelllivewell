@@ -6,6 +6,7 @@
 .fc h1,.fc h2,.fc h3,.fc p{margin:0}.fc h1{font-size:27px;letter-spacing:-.04em}.fc h2{font-size:21px;letter-spacing:-.02em}.fc h3{font-size:15px}.fc small,.fc-muted{color:var(--coach-muted);font-size:12px}.fc-muted{line-height:1.5}
 .fc-panel,.fc-hero{background:#fff;border:1px solid var(--coach-border);border-radius:16px;padding:18px;min-width:0}
 .fc-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.fc-eyebrow{font-size:11px;font-weight:800;color:#6b5476;letter-spacing:.08em;text-transform:uppercase}.fc-sub{font-size:13px;color:var(--coach-muted);padding-top:4px}
+.fc .programme-today{margin:8px 0 0;color:#503b60;font-size:14px;font-weight:700;line-height:1.5}
 .fc-nav,.fc-tools,.fc-tabs,.fc-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .fc-link,.fc-button,.fc-tabs a{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--coach-border);border-radius:9px;padding:8px 12px;text-decoration:none;font-weight:700;color:var(--coach-purple);font-size:13px;background:white;cursor:pointer;line-height:1.4}
 .fc-button{background:var(--coach-purple);color:white;border-color:var(--coach-purple)}.fc-link.active,.fc-tabs a.active{background:#f0e6f5;border-color:#dbc5e7;color:var(--coach-purple)}
@@ -42,6 +43,7 @@
   <header class="fc-hero">
     <div><div class="fc-eyebrow">NourisHer Foundations</div><h1>{{ 'Member workspace' if focused else 'Cohort workspace' }}</h1>
       {% if cohort %}<p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }}/{{ cohort.capacity or 10 }} enrolled</p>{% else %}<p class="fc-sub">The cohort has not been created yet.</p>{% endif %}
+      {% include "foundations/_today_date.html" %}
     </div>
     <nav class="fc-nav" aria-label="Foundations navigation">
       <a class="fc-link active" href="/dashboard/foundations">Workspace</a><a class="fc-link" href="/dashboard/foundations/planning">Weekly Planning</a><a class="fc-link" href="/dashboard/foundations/curriculum">Curriculum</a>
@@ -58,7 +60,7 @@
   </div>
   <section class="fc-panel">
     <div class="fc-title-line">
-      <div><h2>Enrolled members</h2><p class="fc-muted">{{ today.strftime('%A, %d %B %Y') }} · IST</p></div>
+      <div><h2>Enrolled members</h2></div>
       <div class="fc-tools">
         {% if next_week %}<a class="fc-link" href="/dashboard/foundations/planning?week={{ next_week.week_number }}">Prepare Week {{ next_week.week_number }} →</a>{% endif %}
         {% if weeks|selectattr('published')|list %}

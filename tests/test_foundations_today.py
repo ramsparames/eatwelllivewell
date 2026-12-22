@@ -43,6 +43,15 @@ class TodayRenderTest(unittest.TestCase):
         self.assertNotIn("View this week's learning", html)
         self.assertIn('name="return_tab" value="this-week"', html)
 
+    def test_today_date_in_every_member_tab(self):
+        day = date(2027, 1, 19)
+        for tab in ("this-week", "learn", "community", "private", "history"):
+            html = render(tab=tab, today=day)
+            self.assertIn('class="programme-today"', html)
+            self.assertIn('<time datetime="2027-01-19">Tuesday, 19 January 2027</time>', html)
+        html = render(today=day, test_clock=SimpleNamespace(enabled=True, simulated=day, today=day))
+        self.assertIn("Simulated today", html)
+
     def test_published_future_week_shows_reflection_availability(self):
         html = render(today=date(2026, 12, 19))
         self.assertIn("Your reflection opens on 18 January 2027", html)
