@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.foundations_sessions import member_sessions
+from app.foundations_progress import progress_overview
 from app.foundations_onboarding import get_onboarding, show_onboarding_home, save_onboarding_step, save_onboarding_profile
 from app.foundations_test_clock import clock_state
 from app.foundations_habits import today_ist, active_week, action_specs, logs, save_log, dashboard
@@ -59,12 +60,26 @@ def foundations_member_portal(request: Request, access_token: str):
                 selected_week = candidate
         except (TypeError, ValueError):
             pass
-    curriculum = get_foundations_curriculum(member["cohort_id"], int(selected_week["week_number"])) if selected_week else {"group": [], "strength": [], "coaching": [], "action": [], "milestone": [], "active_actions": []}
-    activity = dashboard(member["cohort_id"], selected_week, logs(member["cohort_id"], member["client_id"]), today, member["client_id"]) if selected_week and selected_week["published"] else None
-    action_state = get_foundations_action_state(member["client_id"], member["cohort_id"], int(selected_week["week_number"])) if selected_week else {}
-    reflection = get_foundations_reflection(member["client_id"], member["cohort_id"], int(selected_week["week_number"])) if selected_week else None
-    progress = [(w,dashboard(member["cohort_id"],w,logs(member["cohort_id"],member["client_id"]),today,member["client_id"]),get_foundations_reflection(member["client_id"],member["cohort_id"],w["week_number"])) for w in published_weeks if w["start_date"]<=today]
     tab = request.query_params.get("tab", "this-week")
+    curriculum = {"group": [], "strength": [], "coaching": [], "action": [], "milestone": [], "active_actions": []}
+    activity, action_state, reflection = None, {}, None
+    if tab != "history" and selected_week:
+        curriculum = get_foundations_curriculum(member["cohort_id"], int(selected_week["week_number"]))
+        if selected_week["published"]:
+            activity = dashboard(member["cohort_id"], selected_week, logs(member["cohort_id"], member["client_id"]), today, member["client_id"])
+        action_state = get_foundations_action_state(member["client_id"], member["cohort_id"], int(selected_week["week_number"]))
+        reflection = get_foundations_reflection(member["client_id"], member["cohort_id"], int(selected_week["week_number"]))
+    progress = []
+    if tab == "history":
+        member_logs = logs(member["cohort_id"], member["client_id"])
+        for w in published_weeks:
+            if w["start_date"] <= today:
+                progress.append((
+                    w,
+                    dashboard(member["cohort_id"], w, member_logs, today, member["client_id"]),
+                    get_foundations_reflection(member["client_id"], member["cohort_id"], w["week_number"]),
+                ))
+    history = progress_overview(progress, requested_week, weeks)
     community_posts = get_foundations_community_posts(member["cohort_id"]) if tab == "community" else []
     private_messages = get_foundations_private_messages(member["client_id"], member["cohort_id"]) if tab == "private" else []
 
@@ -83,8 +98,8 @@ def foundations_member_portal(request: Request, access_token: str):
             "selected_week": selected_week,
             "curriculum": curriculum,
             "action_state": action_state,
-            "activity": activity, "today": today, "progress": progress,
-            "sessions": sorted(member_sessions(selected_week), key=lambda s: (s["date"] or date.max, s["time"] or time.max)) if selected_week and selected_week["published"] else [],
+            "activity": activity, "today": today, "history": history,
+            "sessions": sorted(member_sessions(selected_week), key=lambda s: (s["date"] or date.max, s["time"] or time.max)) if tab != "history" and selected_week and selected_week["published"] else [],
             "reflection": reflection,
             "community_posts": community_posts,
             "private_messages": private_messages,

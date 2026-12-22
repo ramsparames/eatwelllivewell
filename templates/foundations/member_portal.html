@@ -91,13 +91,47 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
   .session-join{padding:8px 10px}
   .action-check .action-copy strong{font-size:14px}
 }
-/* My Progress: use actual dates for every weekly record. */
-.content-block .progress-week-dates{font-size:13px;color:#68706a;margin:0 0 10px}
+/* My Progress: one week at a time, with a journey overview. */
+.journey-heading,.journey-week-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.journey-heading .fm-muted,.journey-week-heading .progress-week-dates{margin:4px 0;color:#68706a;font-size:13px}
+.journey-overview{border:1px solid #dce8de;background:#f5f9f5;padding:16px;margin-top:18px;border-radius:12px}
+.journey-overview-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:14px}.journey-overview-heading span{color:#49634d;font-size:13px;font-weight:700}
+.journey-phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.journey-phase{background:#fff;border:1px solid #e4e8e4;border-radius:9px;padding:10px;display:grid;gap:4px}.journey-phase.started{background:#e9f3e9;border-color:#c6dcc8}.journey-phase strong{font-size:13px}.journey-phase small{font-size:11px;color:#59675c}.phase-steps{display:flex;gap:3px;margin-top:3px}.phase-steps i{height:4px;flex:1;background:#e2e8e2;border-radius:4px}.phase-steps i.opened{background:#6b9674}
+.journey-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 24px}
+.journey-metrics>div{border:1px solid #dce8de;background:#f5f9f5;border-radius:12px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.journey-metrics span{font-size:12px;font-weight:700;color:#49634d}
+.journey-metrics strong{font-size:27px;letter-spacing:-.035em;line-height:1.2}
+.journey-metrics small{font-size:12px;color:#68706a;font-weight:500;letter-spacing:0}
+.journey-track{height:5px;background:#e3ebe3;border-radius:10px;overflow:hidden}
+.journey-track i{display:block;height:100%;background:#6b9674;border-radius:10px;max-width:100%}
+.journey-week-heading{padding-top:18px;border-top:1px solid #e4e8e4;margin-bottom:14px}
+.journey-week-heading h3{font-size:19px;margin:0}
+.journey-week-controls,.journey-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.journey-picker label{font-size:12px;color:#68706a}
+.journey-picker select,.journey-picker button{font:inherit;font-size:13px;border:1px solid #c9dacf;border-radius:9px;background:white;padding:8px;color:#365a40}
+.journey-picker button{font-weight:700;cursor:pointer}
+.journey-columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+.journey-panel{border:1px solid #e4e8e4;padding:16px;border-radius:12px;min-width:0}
+.journey-panel h3{margin:0;font-size:16px}.journey-panel .fm-muted{margin:4px 0 12px}
 .progress-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.progress-day{display:grid;text-align:center;gap:3px;padding:8px 3px;border-radius:8px}
-.progress-day small,.progress-day time{font-size:12px;color:#59675c;white-space:nowrap}
-.progress-day strong{font-size:14px;color:#263028}
-@media(max-width:480px){.progress-days{gap:3px}.progress-day{padding:6px 1px}.progress-day small,.progress-day time{font-size:10px}.progress-day strong{font-size:12px}}
+.progress-day{display:grid;text-align:center;gap:3px;padding:9px 2px;border-radius:8px;background:#f2f4f2;min-width:0}
+.progress-day small,.progress-day time{font-size:11px;color:#59675c;white-space:nowrap}
+.progress-day strong{font-size:12px;color:#39463b;overflow-wrap:anywhere}
+.progress-day.complete{background:#e2f0e4}.progress-day.logged{background:#edf2e9}.progress-day.future{background:#fff;border:1px dashed #dce2dc}.progress-day.future strong,.progress-day.none strong{font-weight:500;font-size:10px;color:#606b60}
+.journey-panel h4{font-size:13px;margin:18px 0 8px}
+.journey-habit{padding:10px 0;border-top:1px solid #edf0ed;font-size:13px}
+.journey-habit>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.journey-habit strong{color:#49634d;text-align:right;font-size:12px;flex-shrink:0}
+.journey-habit .journey-track{margin-top:8px}
+.habit-count{margin:4px 0 8px;color:#68706a;font-size:12px}
+.habit-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.habit-date{min-width:0;display:grid;gap:4px;text-align:center}.habit-date small{font-size:10px;white-space:nowrap;color:#59675c}.habit-state{display:grid;place-items:center;background:#f2f4f2;height:30px;border-radius:6px;color:#58625a;font-size:17px;font-weight:700}.habit-state.done{background:#e2f0e4;color:#365a40}.habit-state.not-done{background:#eef1ea;color:#53624c}.habit-state.future{background:white;border:1px dashed #dce2dc;color:#68706a}.habit-legend{display:flex;gap:6px 12px;flex-wrap:wrap;margin:12px 0 0;font-size:11px;color:#59675c}
+.journey-reflection,.journey-response{padding:13px;border-radius:10px;margin-top:12px;background:#f6f8f6}
+.journey-response{background:#f0f6ef;border:1px solid #dce8dc}
+.journey-reflection h4,.journey-response h4{margin:0 0 7px;color:#46634b}
+.journey-reflection p,.journey-response p{margin:0;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.journey-empty{margin-top:20px;border-radius:12px;background:#f5f9f5;padding:24px}
+@media(max-width:850px){.journey-columns{grid-template-columns:1fr}}
+@media(max-width:480px){.journey{padding:14px}.journey-phases{grid-template-columns:repeat(2,minmax(0,1fr))}.journey-metrics{gap:6px}.journey-metrics>div{padding:10px}.journey-metrics strong{font-size:21px}.journey-metrics span,.journey-metrics small{font-size:11px}.journey-panel{padding:10px}.progress-days{grid-template-columns:repeat(4,minmax(0,1fr))}.journey-habit>div:first-child{flex-direction:column;gap:4px}.journey-week-controls{width:100%}.habit-date small{font-size:9px}.habit-dates{gap:2px}.journey-heading .today-link{white-space:normal}}
 /* Pre-launch onboarding */
 .ob-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;background:#edf4ee;border-color:#d6e5d7}
 .ob-hero p{max-width:580px;line-height:1.65;color:#3d5142}.ob-date{align-self:center;min-width:190px;padding:18px;background:#fff;border:1px solid #d6e5d7;border-radius:12px;display:grid;gap:5px}.ob-date span,.ob-date small{font-size:12px;color:#627267}.ob-date strong{font-size:22px;color:#365a40}
@@ -136,21 +170,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
 {% if onboarding is defined and (tab == 'onboarding' or (tab == 'this-week' and onboarding_home)) %}
   {% include 'foundations/_onboarding.html' %}
 {% elif tab == 'history' %}
-  <section class="fm-card">
-    <div class="fm-week">Your Foundations journey</div>
-    <h2>My Progress</h2>
-    {% if onboarding is defined %}<p><a class="today-link" href="?tab=onboarding">Onboarding · {{ onboarding.count }}/{{ onboarding.total }} complete</a></p>{% endif %}
-    <p class="fm-muted">Choose a week to open the same weekly view you used during that week.</p>
-    {% for w,summary,ref in progress %}<div class="content-block"><h3>Week {{ w.week_number }} · {{ w.title }}</h3><p class="progress-week-dates">{{ w.start_date.strftime("%d %b") }} – {{ w.end_date.strftime("%d %b %Y") }}</p><div class="progress-days">{% for day in summary.days %}<div class="progress-day" style="background:{{ '#e8f3e9' if day.due and day.done==day.due and not day.future else '#f2f4f2' }}"><small>{{ day.date.strftime('%a') }}</small><time datetime="{{ day.date.isoformat() }}">{{ day.date.strftime('%d %b') }}</time><strong>{{ '–' if day.future else day.done ~ '/' ~ day.due }}</strong></div>{% endfor %}</div>{% for habit in summary.daily %}<p>{{ habit.body }} · {{ habit.week_count }} days</p>{% endfor %}{% for habit in summary.weekly %}<p>{{ habit.body }} · {{ habit.count }}/{{ habit.target }}</p>{% endfor %}{% if ref %}<p><strong>Your reflection</strong><br>{{ ref.reflection }}</p>{% if ref.coach_comment %}<p><strong>Sushma's response</strong><br>{{ ref.coach_comment }}</p>{% endif %}{% endif %}<a href="?tab=week&week={{ w.week_number }}">View week →</a></div>{% else %}<p>Your progress will appear once the programme begins.</p>{% endfor %}
-    <div class="fm-weeks">
-      {% for w in weeks if w.published %}
-        <a class="fm-weeklink" href="?tab=week&week={{ w.week_number }}">
-          <span><strong>Week {{ w.week_number }} · {{ w.title }}</strong><br><small>{{ w.start_date.strftime("%d %b") }} – {{ w.end_date.strftime("%d %b %Y") }}</small></span>
-          <span class="status">{{ 'Published' if w.published else 'Not published' }}</span>
-        </a>
-      {% endfor %}
-    </div>
-  </section>
+  {% include 'foundations/_progress.html' %}
 
 {% elif tab == 'learn' %}
 <section class="fm-card"><div class="fm-week">Learn</div><h2>Your programme library</h2><div class="fm-weeks">{% for w in weeks if w.published %}<a class="fm-weeklink" href="?tab=learn&week={{ w.week_number }}">Week {{ w.week_number }} · {{ w.title }}</a>{% endfor %}</div>{% if selected_week and selected_week.published %}<h3 style="margin-top:22px">{{ selected_week.title }}</h3><div style="white-space:pre-wrap;overflow-wrap:anywhere">{{ selected_week.member_content or 'Learning material is coming soon.' }}</div>{% endif %}</section>
