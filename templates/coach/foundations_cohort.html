@@ -61,7 +61,7 @@
   <div class="fc-metrics" aria-label="Completed cohort">
     <div class="fc-metric"><strong>{{ members|length }}</strong><small>Members</small></div>
     <div class="fc-metric"><strong>{{ weeks|selectattr('published')|list|length }}/16</strong><small>Weeks opened</small></div>
-    <div class="fc-metric"><strong>{{ members|selectattr('graduation.reflection')|list|length }}/{{ members|length }}</strong><small>Final reflections</small></div>
+    <div class="fc-metric"><strong>{{ members|selectattr('graduation.submitted_at')|list|length }}/{{ members|length }}</strong><small>Final reflections</small></div>
     <div class="fc-metric"><strong>{{ members|selectattr('graduation.coach_message')|list|length }}/{{ members|length }}</strong><small>Final reviews sent</small></div>
   </div>
   {% else %}
@@ -95,8 +95,8 @@
           <small>{% if m.client_id %}Onboarding {{ m.onboarding.count }}/{{ m.onboarding.total }} · {{ m.onboarding.status }}{% else %}Client profile not linked{% endif %}</small>
         </div>
         {% if completed %}
-        <div class="fc-summary"><span class="fc-field-label">Final reflection</span><strong>{{ 'Submitted' if m.graduation.reflection else 'Not submitted' }}</strong></div>
-        <div class="fc-summary"><span class="fc-field-label">Review status</span><span class="fc-status {{ '' if m.graduation.coach_message else 'attention' }}">{{ 'Review sent' if m.graduation.coach_message else 'Review pending' }}</span></div>
+        <div class="fc-summary"><span class="fc-field-label">Final reflection</span><strong>{{ 'Submitted' if m.graduation.submitted_at else 'Draft' if m.graduation.reflection else 'Not submitted' }}</strong></div>
+        <div class="fc-summary"><span class="fc-field-label">Review status</span><span class="fc-status {{ 'attention' if m.graduation_review_status in ['Review pending','Review update needed'] else '' }}">{{ m.graduation_review_status }}</span></div>
         <div>{% if m.client_id %}<a class="fc-link" href="/dashboard/foundations?{{ cq }}member_id={{ m.client_id }}&view=graduation">Final review →</a>{% endif %}</div>
         {% else %}
         <div class="fc-row-days"><span class="fc-field-label">Daily activity{% if selected %} · Week {{ selected.week_number }}{% endif %}</span>{% if m.activity %}{{ day_grid(m.activity) }}{% else %}<small>Activity appears when the week opens.</small>{% endif %}</div>
@@ -135,9 +135,17 @@
     {% endif %}
     {% if section=='graduation' %}
       <h3>Full programme summary</h3>
-      <div class="fc-detail-kpis"><div><small>Days with habit updates</small><strong>{{ focused.graduation_stats.days_logged }}</strong></div><div><small>Daily actions completed</small><strong>{{ focused.graduation_stats.actions_completed }}</strong></div><div><small>Weekly reflections</small><strong>{{ focused.graduation_stats.reflections }}/16</strong></div></div>
-      <h3>Member's final reflection</h3>
-      {% for key,question in graduation_questions %}<div class="fc-habit"><strong>{{ question }}</strong><p class="fc-copy">{{ (focused.graduation.reflection or {}).get(key,'Not submitted') }}</p></div>{% endfor %}
+      <div class="fc-detail-kpis"><div><small>Days with daily habit updates</small><strong>{{ focused.graduation_stats.days_logged }}</strong></div><div><small>Daily actions completed</small><strong>{{ focused.graduation_stats.actions_completed }}</strong></div><div><small>Weekly reflections</small><strong>{{ focused.graduation_stats.reflections }}/16</strong></div></div>
+      {% set graduation_habits = focused.graduation_habits %}
+      {% set graduation_goal = focused.onboarding.profile_goal %}
+      {% set coach_view = true %}
+      {% include 'foundations/_graduation_habits.html' %}
+      <h3>Final reflection · {{ 'Submitted' if focused.graduation.submitted_at else 'Draft' if focused.graduation.reflection else 'Not submitted' }}</h3>
+      {% if focused.graduation.submitted_at %}
+        {% for key,question in graduation_questions %}<div class="fc-habit"><strong>{{ question }}</strong><p class="fc-copy">{{ (focused.graduation.reflection or {}).get(key) or 'Not answered' }}</p></div>{% endfor %}
+        <form method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/graduation/reopen{{ cq_suffix }}" class="fc-form"><input type="hidden" name="csrf" value="{{ cohort_csrf }}"><input type="hidden" name="revision" value="{{ focused.graduation.reflection_revision }}"><button class="fc-link" type="submit" onclick="return confirm('Reopen this reflection for editing? The existing responses and your message will be retained.')">Reopen reflection for editing</button></form>
+      {% else %}<p class="fc-muted">The member's answers will appear when she submits her final reflection. Drafts are private to the member.</p>{% endif %}
+      {% if focused.graduation_review_status=='Review update needed' %}<p class="fc-status attention">A newer reflection was submitted after your previous review. Update your message if needed.</p>{% endif %}
       <h3>Personal graduation message</h3><p class="fc-muted">This message is visible only to this member in My Journey. Include strengths and next steps.</p>
       <form class="fc-form" method="post" action="/dashboard/foundations/member/{{ focused.client_id }}/graduation{{ cq_suffix }}"><input type="hidden" name="csrf" value="{{ cohort_csrf }}"><label for="graduation-message">Message to {{ focused.name }}</label><textarea id="graduation-message" name="coach_message" rows="6" maxlength="10000" required>{{ focused.graduation.coach_message or '' }}</textarea><button class="fc-button">Save and share review</button></form>
     {% elif section=='progress' %}

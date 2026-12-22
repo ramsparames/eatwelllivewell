@@ -8,7 +8,8 @@ from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
 from app.foundations_cohorts import (list_cohorts, create_cohort, choose_cohort, cohort_status, end_date,
-    graduation_available, graduation_summary, validate_new_cohort, cohort_graduations, save_graduation_message,
+    graduation_available, graduation_summary, graduation_habits, graduation_review_status,
+    validate_new_cohort, cohort_graduations, save_graduation_message, reopen_graduation_reflection,
     GRADUATION_QUESTIONS)
 from app.foundations_test_clock import clock_state, date_range, save_test_date, test_mode_enabled, validate_test_date
 from app.foundations_onboarding import get_cohort_onboarding, onboarding_state
@@ -102,7 +103,8 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
         member["reflection"] = next((x for x in reflections if member["client_id"] and x["client_id"] == member["client_id"]),None)
         member["needs_reflection"] = not completed and bool(member["reflection"] and not member["reflection"]["coach_comment"])
         member["graduation"] = reviews.get(member["enrollment_id"], {})
-        member["needs_attention"] = not member["graduation"].get("coach_message") if completed else member["needs_reply"] or member["needs_check"] or member["needs_reflection"]
+        member["graduation_review_status"] = graduation_review_status(member["graduation"])
+        member["needs_attention"] = member["graduation_review_status"] in {"Review pending", "Review update needed"} if completed else member["needs_reply"] or member["needs_check"] or member["needs_reflection"]
     member_view = view if view in ({"progress", "reflection", "messages", "onboarding", "notes"} | ({"graduation"} if can_graduate else set())) else ("graduation" if completed else "progress" if selected else "onboarding")
     week_dates = [selected["start_date"] + timedelta(days=i) for i in range((selected["end_date"] - selected["start_date"]).days + 1)] if selected else []
     if focused:
@@ -114,6 +116,7 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
                        next((r for r in get_foundations_reflections_for_week(cohort["id"],w["week_number"]) if r["client_id"]==cid),None))
                       for w in weeks if w["published"] and w["start_date"]<=today]
             focused["graduation_stats"]=graduation_summary(progress)
+            focused["graduation_habits"]=graduation_habits(progress)
     return templates.TemplateResponse(
         "coach/foundations_cohort.html",
         {
@@ -427,4 +430,18 @@ def foundations_graduation_review(request: Request, client_id: int, coach_messag
         raise HTTPException(400,detail="Enter a personal message of 1–10000 characters.")
     member=next(m for m in get_foundations_cohort_members(cohort["id"]) if m["client_id"]==client_id and m["enrollment_status"]=="enrolled")
     save_graduation_message(member["enrollment_id"],message)
+    return _coach_redirect(cohort,"",f"&member_id={client_id}&view=graduation")
+
+@router.post("/dashboard/foundations/member/{client_id}/graduation/reopen")
+def foundations_graduation_reopen(request: Request, client_id: int, revision: int=Form(...), csrf: str=Form(...)):
+    cohort=checked_member(request,client_id)
+    _check_cohort_csrf(request,csrf)
+    final=get_foundations_week(cohort["id"],16)
+    if not graduation_available(cohort["start_date"],today_ist(),bool(final and final["published"])):
+        raise HTTPException(409,detail="Graduation reviews open in Week 16.")
+    if not 0 <= revision < 2**63-1:
+        raise HTTPException(400,detail="Invalid reflection revision.")
+    member=next(m for m in get_foundations_cohort_members(cohort["id"]) if m["client_id"]==client_id and m["enrollment_status"]=="enrolled")
+    if not reopen_graduation_reflection(member["enrollment_id"],revision):
+        raise HTTPException(409,detail="The reflection has changed. Refresh the member's final review.")
     return _coach_redirect(cohort,"",f"&member_id={client_id}&view=graduation")

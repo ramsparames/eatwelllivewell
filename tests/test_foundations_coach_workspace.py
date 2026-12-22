@@ -79,7 +79,9 @@ class CoachWorkspaceTest(TestCase):
 
     def test_completed_cohort_shows_reviews_without_live_metrics(self):
         a,b=member("Ananya",1),member("Maya",2)
-        a["graduation"]={"reflection":{"proud":"My private answer"},"coach_message":"Private final review"}
+        a["graduation"]={"reflection":{"proud":"My private answer"},"submitted_at":START,"coach_message":"Private final review"}
+        a["graduation_review_status"]="Review sent"
+        b["graduation_review_status"]="Review pending"
         b["graduation"]={}
         cohort=dict(id=2,name="January cohort",start_date=START,enrolled_count=2,capacity=10)
         html=render([a,b], cohort=cohort,today=date(2027,5,10),completed=True,can_graduate=True,
@@ -94,7 +96,8 @@ class CoachWorkspaceTest(TestCase):
     def test_focused_final_review_only_shows_selected_member(self):
         from app.foundations_cohorts import GRADUATION_QUESTIONS
         a,b=member("Ananya",1),member("Maya",2)
-        a["graduation"]={"reflection":{"proud":"I feel stronger"},"coach_message":"Well done"}
+        a["graduation"]={"reflection":{"proud":"I feel stronger"},"submitted_at":START,"reflection_revision":1,"coach_message":"Well done"}
+        a["graduation_habits"]={"daily":[dict(body="Breakfast",done=1,not_done=1,no_log=5,weeks=[1])],"weekly":[],"once":[]}
         b["graduation"]={"reflection":{"proud":"Maya private"}}
         a["graduation_stats"]=dict(days_logged=2,actions_completed=3,reflections=1)
         cohort=dict(id=2,name="January cohort",start_date=START,enrolled_count=2,capacity=10)
@@ -102,8 +105,15 @@ class CoachWorkspaceTest(TestCase):
                     graduation_questions=GRADUATION_QUESTIONS)
         self.assertIn("I feel stronger",html)
         self.assertIn("Well done",html)
+        self.assertIn("Breakfast",html)
+        self.assertIn("5 no log",html)
+        self.assertIn("Reopen reflection for editing",html)
         self.assertNotIn("Maya private",html)
         self.assertIn("/dashboard/foundations/member/1/graduation?cohort_id=2",html)
+        a["graduation"].pop("submitted_at")
+        html=render([a,b],focused=a,view="graduation",cohort=cohort,completed=True,can_graduate=True,graduation_questions=GRADUATION_QUESTIONS)
+        self.assertNotIn("I feel stronger",html)
+        self.assertNotIn("Reopen reflection for editing",html)
 
     def test_progress_retains_action_personalisation_and_dates(self):
         a=member("Ananya",1)

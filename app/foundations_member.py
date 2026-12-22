@@ -7,7 +7,7 @@ from fastapi.templating import Jinja2Templates
 
 from app.foundations_sessions import member_sessions
 from app.foundations_progress import progress_overview
-from app.foundations_cohorts import (end_date, graduation_available, graduation_summary,
+from app.foundations_cohorts import (end_date, graduation_available, graduation_summary, graduation_habits,
     get_graduation, save_graduation_reflection, GRADUATION_QUESTIONS)
 from app.foundations_onboarding import get_onboarding, show_onboarding_home, save_onboarding_step, save_onboarding_profile
 from app.foundations_test_clock import clock_state
@@ -113,6 +113,7 @@ def foundations_member_portal(request: Request, access_token: str):
             "can_graduate": can_graduate, "graduation_questions": GRADUATION_QUESTIONS,
             "graduation": get_graduation(member["enrollment_id"]) if tab == "graduation" else {},
             "graduation_stats": graduation_summary(progress) if tab == "graduation" else {},
+            "graduation_habits": graduation_habits(progress) if tab == "graduation" else {},
 
             "test_clock": clock,
             "onboarding": onboarding,
@@ -217,5 +218,13 @@ async def foundations_member_graduation(request: Request, access_token: str):
     answers = {key: str(form.get(key, "")).strip() for key, _ in GRADUATION_QUESTIONS}
     if not any(answers.values()) or any(len(value)>4000 for value in answers.values()):
         raise HTTPException(400, detail="Please enter at least one response, up to 4000 characters each.")
-    save_graduation_reflection(member["enrollment_id"], answers)
+    intent = form.get("intent")
+    try:
+        revision = int(form.get("revision", ""))
+    except (TypeError, ValueError):
+        revision = -1
+    if intent not in {"draft", "submit"} or not 0 <= revision < 2**63-1:
+        return _member_redirect(access_token, member, "graduation", "&conflict=1")
+    if not save_graduation_reflection(member["enrollment_id"], answers, intent == "submit", revision):
+        return _member_redirect(access_token, member, "graduation", "&conflict=1")
     return _member_redirect(access_token, member, "graduation", "&saved=1")

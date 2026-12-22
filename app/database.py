@@ -865,6 +865,23 @@ def create_database() -> None:
                     reflected_at TIMESTAMPTZ, reviewed_at TIMESTAMPTZ
                 )
             """)
+            cursor.execute("""
+                ALTER TABLE foundations_graduations
+                ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ,
+                ADD COLUMN IF NOT EXISTS reflection_revision BIGINT NOT NULL DEFAULT 0
+            """)
+            # Existing saved final reflections become submitted once, without
+            # changing their answers or coach feedback. Never re-lock reopened drafts.
+            cursor.execute("""
+                WITH applied AS (
+                    INSERT INTO foundations_migrations(name)
+                    VALUES ('graduation_reflection_submission_v1')
+                    ON CONFLICT DO NOTHING RETURNING name
+                )
+                UPDATE foundations_graduations SET submitted_at=reflected_at
+                WHERE reflected_at IS NOT NULL AND submitted_at IS NULL
+                  AND EXISTS (SELECT 1 FROM applied)
+            """)
 
             cursor.execute(
                 """

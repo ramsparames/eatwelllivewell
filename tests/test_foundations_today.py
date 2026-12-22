@@ -7,7 +7,7 @@ import ast
 from unittest.mock import MagicMock
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from app.foundations_progress import progress_overview
-from app.foundations_cohorts import end_date, graduation_available, graduation_summary, GRADUATION_QUESTIONS
+from app.foundations_cohorts import end_date, graduation_available, graduation_summary, graduation_habits, GRADUATION_QUESTIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 WEEK = dict(week_number=1, phase="Build", title="Where am I now?",
@@ -19,7 +19,7 @@ SESSIONS = [
     for label, day in [("Group coaching", 0), ("Strength session 1", 2), ("Strength session 2", 4)]
 ]
 ACTION = dict(id=1, body="Build a protein-rich breakfast", count=0, target=1,
-              today_done=False, week_count=0)
+              today_done=False, week_count=0, day_states=["no log"]*7)
 ACTIVITY = dict(daily=[ACTION], weekly=[], once=[], done=0, total=1, days=[])
 
 
@@ -172,7 +172,7 @@ class TodayRenderTest(unittest.TestCase):
         ns = dict(Request=object, _member_or_404=lambda token, request: member,
                   get_foundations_members_by_client_token=lambda token: [member],
                   end_date=end_date, graduation_available=graduation_available,
-                  graduation_summary=graduation_summary, GRADUATION_QUESTIONS=GRADUATION_QUESTIONS,
+                  graduation_summary=graduation_summary, graduation_habits=graduation_habits, GRADUATION_QUESTIONS=GRADUATION_QUESTIONS,
                   get_foundations_weeks=lambda cid: [WEEK, future, hidden],
                   get_onboarding=lambda *a: {}, clock_state=lambda: SimpleNamespace(today=WEEK["start_date"]),
                   active_week=lambda *a: WEEK, logs=logs, dashboard=dashboard,
@@ -202,7 +202,7 @@ class TodayRenderTest(unittest.TestCase):
                 get_foundations_members_by_client_token=lambda token:[member,other],
                 get_foundations_weeks=lambda cid:[final] if cid==9 else [],
                 get_onboarding=lambda *a:{},clock_state=lambda:SimpleNamespace(today=date(2027,5,10)),
-                end_date=end_date,graduation_available=graduation_available,graduation_summary=graduation_summary,
+                end_date=end_date,graduation_available=graduation_available,graduation_summary=graduation_summary, graduation_habits=graduation_habits,
                 GRADUATION_QUESTIONS=GRADUATION_QUESTIONS,get_graduation=lambda eid:{"coach_message":"Final note"} if eid==6 else {},
                 active_week=lambda *a:final if a[0] else None,logs=lambda *a:[],
                 dashboard=lambda *a:ACTIVITY,get_foundations_reflection=lambda *a:None,

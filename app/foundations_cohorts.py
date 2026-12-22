@@ -51,6 +51,70 @@ def graduation_summary(progress):
                 reflections=sum(bool(ref and ref.get("reflection", "").strip()) for _, _, ref in progress))
 
 
+
+def graduation_habits(progress):
+    """Aggregate only assigned, elapsed days. Keep instruction changes visible."""
+    daily, weekly, once = {}, {}, {}
+    for week, summary, _ in sorted(progress, key=lambda x: x[0]["week_number"]):
+        number = week["week_number"]
+        for frequency, groups in (("daily", daily), ("weekly", weekly), ("once", once)):
+            for item in summary.get(frequency, []):
+                states = item["day_states"]
+                elapsed = [state for state in states if state != "future"]
+                if not elapsed:
+                    continue
+                # Separate revised personal instructions rather than attributing
+                # old completions to a new goal. One-time actions remain unique.
+                key = item["id"] if frequency == "once" else (item["id"], item["body"])
+                row = groups.setdefault(key, dict(body=item["body"], weeks=[], done=0,
+                    not_done=0, no_log=0, last_done=None, target=0, weeks_met=0,
+                    finished_weeks=0, ongoing=[], completed=False))
+                row["weeks"].append(number)
+                if frequency == "once" and (not row["completed"] or "done" in elapsed):
+                    row["body"] = item["body"]
+                row["done"] += elapsed.count("done")
+                row["not_done"] += elapsed.count("not done")
+                row["no_log"] += elapsed.count("no log")
+                for day, state in zip(summary["days"], states):
+                    if state == "done":
+                        row["last_done"] = day["date"]
+                if frequency == "once":
+                    row["completed"] = row["done"] > 0
+                elif frequency == "weekly":
+                    count, target = elapsed.count("done"), item["target"]
+                    if "future" in states:
+                        row["ongoing"].append(dict(week=number, done=count, target=target))
+                    else:
+                        row["finished_weeks"] += 1
+                        row["target"] += target
+                        row["weeks_met"] += int(count >= target)
+    for groups in (daily, weekly, once):
+        for row in groups.values():
+            # Compact contiguous week ranges while keeping gaps explicit.
+            ranges = []
+            for number in row["weeks"]:
+                if ranges and number == ranges[-1][-1] + 1:
+                    ranges[-1].append(number)
+                else:
+                    ranges.append([number])
+            row["week_label"] = ", ".join(
+                str(r[0]) if len(r) == 1 else f"{r[0]}–{r[-1]}" for r in ranges
+            )
+    return dict(daily=list(daily.values()), weekly=list(weekly.values()), once=list(once.values()))
+
+
+def graduation_review_status(graduation):
+    """A previously shared note stays visible, but flag newer submissions."""
+    if not graduation.get("coach_message"):
+        return "Review pending"
+    submitted = graduation.get("submitted_at")
+    reviewed = graduation.get("reviewed_at")
+    if submitted and (not reviewed or reviewed < submitted):
+        return "Review update needed"
+    if not submitted and graduation.get("reflection"):
+        return "Review sent · draft"
+    return "Review sent"
+
 def list_cohorts():
     from app.database import get_connection
     with get_connection() as conn, conn.cursor() as cur:
@@ -105,12 +169,30 @@ def cohort_graduations(cohort_id):
         return {g["enrollment_id"]:g for g in cur.fetchall()}
 
 
-def save_graduation_reflection(enrollment_id, answers):
+def save_graduation_reflection(enrollment_id, answers, submit, revision):
+    """Atomic optimistic lock: stale forms cannot overwrite submitted or reopened answers."""
     from app.database import get_connection
     with get_connection() as conn, conn.cursor() as cur:
-        cur.execute("""INSERT INTO foundations_graduations(enrollment_id,reflection,reflected_at)
-            VALUES (%s,%s::jsonb,NOW()) ON CONFLICT(enrollment_id) DO UPDATE SET
-            reflection=EXCLUDED.reflection,reflected_at=NOW()""",(enrollment_id,json.dumps(answers)))
+        cur.execute("""INSERT INTO foundations_graduations AS g
+            (enrollment_id,reflection,reflected_at,submitted_at,reflection_revision)
+            SELECT %s,%s::jsonb,NOW(),CASE WHEN %s THEN NOW() ELSE NULL END,1
+            WHERE %s=0 OR EXISTS (SELECT 1 FROM foundations_graduations WHERE enrollment_id=%s)
+            ON CONFLICT(enrollment_id) DO UPDATE SET
+                reflection=EXCLUDED.reflection,reflected_at=EXCLUDED.reflected_at,
+                submitted_at=EXCLUDED.submitted_at,reflection_revision=g.reflection_revision+1
+            WHERE g.submitted_at IS NULL AND g.reflection_revision=%s
+            RETURNING enrollment_id""",(enrollment_id,json.dumps(answers),submit,revision,enrollment_id,revision))
+        return cur.fetchone() is not None
+
+
+def reopen_graduation_reflection(enrollment_id, revision):
+    from app.database import get_connection
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("""UPDATE foundations_graduations SET submitted_at=NULL,
+            reflection_revision=reflection_revision+1
+            WHERE enrollment_id=%s AND submitted_at IS NOT NULL AND reflection_revision=%s
+            RETURNING enrollment_id""",(enrollment_id,revision))
+        return cur.fetchone() is not None
 
 
 def save_graduation_message(enrollment_id, message):
