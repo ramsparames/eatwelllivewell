@@ -22,12 +22,12 @@ def member(name, cid, done=1, needs_reply=False):
                 reflection=None, messages=[dict(sender_type="member",body=f"Private message {name}")],
                 portal_url=f"/foundations/member/test-{cid}", note=f"Private note {name}")
 
-def render(members, focused=None, view="progress", **kw):
+def render(members, focused=None, view="progress", cohort=None, today=START, **kw):
     env=Environment(loader=ChoiceLoader([DictLoader({"coach/base.html":"{% block content %}{% endblock %}"}),
                     FileSystemLoader(ROOT/"templates")]),autoescape=select_autoescape())
     return env.get_template("coach/foundations_cohort.html").render(
-        cohort=dict(name="January cohort", enrolled_count=len(members), capacity=10),
-        members=members,weeks=[WEEK],selected=WEEK,current=WEEK,today=START,
+        cohort=cohort or dict(name="January cohort", enrolled_count=len(members), capacity=10),
+        members=members,weeks=[WEEK],selected=WEEK,current=WEEK,today=today,
         focused=focused,member_view=view,week_dates=[START+timedelta(days=i) for i in range(7)],
         test_controls=None, **kw)
 
@@ -76,6 +76,34 @@ class CoachWorkspaceTest(TestCase):
         self.assertNotIn("Ananya →",html)
         self.assertIn("Maya →",html)
         self.assertIn("Question to reply",html)
+
+    def test_completed_cohort_shows_reviews_without_live_metrics(self):
+        a,b=member("Ananya",1),member("Maya",2)
+        a["graduation"]={"reflection":{"proud":"My private answer"},"coach_message":"Private final review"}
+        b["graduation"]={}
+        cohort=dict(id=2,name="January cohort",start_date=START,enrolled_count=2,capacity=10)
+        html=render([a,b], cohort=cohort,today=date(2027,5,10),completed=True,can_graduate=True,
+                    cohort_status="Completed",programme_end=date(2027,5,9),cohorts=[dict(cohort,lifecycle="Completed")])
+        self.assertIn("Final reviews sent",html)
+        self.assertIn("Review pending",html)
+        self.assertNotIn("Logged today",html)
+        self.assertNotIn("Private final review",html)
+        self.assertNotIn("My private answer",html)
+        self.assertIn("cohort_id=2",html)
+
+    def test_focused_final_review_only_shows_selected_member(self):
+        from app.foundations_cohorts import GRADUATION_QUESTIONS
+        a,b=member("Ananya",1),member("Maya",2)
+        a["graduation"]={"reflection":{"proud":"I feel stronger"},"coach_message":"Well done"}
+        b["graduation"]={"reflection":{"proud":"Maya private"}}
+        a["graduation_stats"]=dict(days_logged=2,actions_completed=3,reflections=1)
+        cohort=dict(id=2,name="January cohort",start_date=START,enrolled_count=2,capacity=10)
+        html=render([a,b],focused=a,view="graduation",cohort=cohort,completed=True,can_graduate=True,
+                    graduation_questions=GRADUATION_QUESTIONS)
+        self.assertIn("I feel stronger",html)
+        self.assertIn("Well done",html)
+        self.assertNotIn("Maya private",html)
+        self.assertIn("/dashboard/foundations/member/1/graduation?cohort_id=2",html)
 
     def test_progress_retains_action_personalisation_and_dates(self):
         a=member("Ananya",1)

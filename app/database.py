@@ -828,6 +828,44 @@ def create_database() -> None:
                 ON CONFLICT (week_number) DO NOTHING
                 """
             )
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS foundations_cohort_resources (
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id),
+                    week_number INTEGER NOT NULL CHECK (week_number BETWEEN 1 AND 16),
+                    member_content TEXT NOT NULL DEFAULT '',
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    PRIMARY KEY (cohort_id,week_number)
+                )
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS foundations_cohort_teaching (
+                    cohort_id BIGINT NOT NULL REFERENCES foundations_cohorts(id),
+                    week_number INTEGER NOT NULL CHECK (week_number BETWEEN 1 AND 16),
+                    section TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '',
+                    PRIMARY KEY (cohort_id,week_number,section,title)
+                )
+            """)
+            cursor.execute("""
+                INSERT INTO foundations_cohort_resources (cohort_id,week_number,member_content)
+                SELECT c.id,r.week_number,r.member_content FROM foundations_cohorts c
+                CROSS JOIN foundations_programme_resources r
+                WHERE c.name='NourisHer Foundations — January 2027' ON CONFLICT DO NOTHING
+            """)
+            cursor.execute("""
+                INSERT INTO foundations_cohort_teaching (cohort_id,week_number,section,title,body)
+                SELECT c.id,t.week_number,t.section,t.title,t.body FROM foundations_cohorts c
+                CROSS JOIN foundations_programme_teaching t
+                WHERE c.name='NourisHer Foundations — January 2027' ON CONFLICT DO NOTHING
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS foundations_graduations (
+                    enrollment_id BIGINT PRIMARY KEY REFERENCES foundations_enrollments(id) ON DELETE CASCADE,
+                    reflection JSONB NOT NULL DEFAULT '{}'::jsonb,
+                    coach_message TEXT NOT NULL DEFAULT '',
+                    reflected_at TIMESTAMPTZ, reviewed_at TIMESTAMPTZ
+                )
+            """)
+
             cursor.execute(
                 """
                 INSERT INTO foundations_curriculum
@@ -894,9 +932,7 @@ def create_database() -> None:
                     (16,'milestone','Leave with your own system','She doesn''t simply finish the programme. She leaves with her own system.',20)
                 ) AS v(week_number, section, title, body, sort_order)
                 WHERE c.name = 'NourisHer Foundations — January 2027'
-                ON CONFLICT (cohort_id, week_number, section, title) DO UPDATE SET
-                    body = EXCLUDED.body,
-                    sort_order = EXCLUDED.sort_order
+                ON CONFLICT (cohort_id, week_number, section, title) DO NOTHING
                 """
             )
 
@@ -2056,7 +2092,7 @@ def save_foundations_reflection(client_id: int, cohort_id: int, week_number: int
                 (client_id, cohort_id, week_number, reflection.strip()),
             )
 
-def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] | None:
+def get_foundations_members_by_client_token(access_token: str) -> list[dict[str, Any]]:
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
@@ -2077,12 +2113,19 @@ def get_foundations_member_by_client_token(access_token: str) -> dict[str, Any] 
                 WHERE p.access_token = %s
                   AND p.enabled = TRUE
                   AND e.status = 'enrolled'
-                  AND co.name = 'NourisHer Foundations — January 2027'
-                LIMIT 1
+                  AND co.program = 'foundations'
+                ORDER BY co.start_date, co.id, e.id
                 """,
                 (access_token,),
             )
-            return cursor.fetchone()
+            return cursor.fetchall()
+
+
+def get_foundations_member_by_client_token(access_token: str, cohort_id=None) -> dict[str, Any] | None:
+    memberships = get_foundations_members_by_client_token(access_token)
+    if not cohort_id:
+        return memberships[0] if memberships else None
+    return next((m for m in memberships if str(m["cohort_id"]) == str(cohort_id)), None)
 
 
 def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
@@ -2206,6 +2249,8 @@ def update_lead_crm(
     status: str,
     coach_notes: str | None,
     follow_up_date: str | None,
+    foundations_cohort_id: int | None = None,
+    programme_today: date | None = None,
 ) -> bool:
     allowed_statuses = {
         "new",
@@ -2313,7 +2358,27 @@ def update_lead_crm(
 
                 if not is_foundations:
                     raise ValueError("Only Foundations applicants can be enrolled in this cohort.")
-                if not _enroll_foundations(cursor, application_id, 'NourisHer Foundations — January 2027'):
+                cursor.execute(
+                    """SELECT c.id,c.name,c.start_date FROM foundations_enrollments e
+                    JOIN foundations_cohorts c ON c.id=e.cohort_id
+                    WHERE e.application_id=%s AND e.status='enrolled' ORDER BY e.id LIMIT 1""",
+                    (application_id,),
+                )
+                existing_cohort=cursor.fetchone()
+                if existing_cohort:
+                    if foundations_cohort_id and foundations_cohort_id != existing_cohort["id"]:
+                        raise ValueError("This application is already enrolled in another cohort. Use its existing cohort.")
+                    target=existing_cohort
+                else:
+                    if not foundations_cohort_id:
+                        raise ValueError("Choose a Foundations cohort before confirming enrolment.")
+                    cursor.execute("SELECT id,name,start_date FROM foundations_cohorts WHERE id=%s AND program='foundations'", (foundations_cohort_id,))
+                    target=cursor.fetchone()
+                    if not target:
+                        raise ValueError("Foundations cohort not found.")
+                    if (programme_today or date.today()) > target["start_date"] + timedelta(days=111):
+                        raise ValueError("This Foundations cohort has ended. Choose an upcoming or active cohort.")
+                if not _enroll_foundations(cursor, application_id, target["name"]):
                     raise ValueError("Foundations cohort not found.")
             elif status == "joined_foundations":
                 raise ValueError("A Foundations application is required before enrolment.")

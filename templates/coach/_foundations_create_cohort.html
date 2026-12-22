@@ -1,0 +1,14 @@
+{% if cohorts is defined and cohorts %}
+<details class="fc-panel">
+  <summary style="cursor:pointer;font-weight:700;color:var(--coach-purple)">+ Create a new cohort</summary>
+  <p class="fc-muted" style="margin-top:10px">Copies the chosen 16-week curriculum and learning material only. All weeks start closed, with no members, sessions, reflections or habit history.</p>
+  <form class="fc-form" method="post" action="/dashboard/foundations/cohorts/create">
+    <input type="hidden" name="csrf" value="{{ cohort_csrf }}">
+    <label>Cohort name<input name="name" required maxlength="120" placeholder="NourisHer Foundations — May 2027"></label>
+    <label>Start date<input type="date" name="start_date" min="{{ today.isoformat() }}" required></label>
+    <label>Capacity<input name="capacity" type="number" min="1" max="100" value="10" required></label>
+    <label>Copy curriculum from <select class="fc-select" name="source_id">{% for c in cohorts %}<option value="{{ c.id }}" {% if cohort and c.id==cohort.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+    <button class="fc-button" type="submit">Create cohort</button>
+  </form>
+</details>
+{% endif %}

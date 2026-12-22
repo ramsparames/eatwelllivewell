@@ -1,7 +1,7 @@
 <section class="fm-card journey">
   <div class="journey-heading">
-    <div><h2>My Progress</h2><p class="fm-muted">See how your habits are building, one week at a time.</p></div>
-    {% if onboarding is defined %}<a class="today-link" href="?tab=onboarding">Onboarding · {{ onboarding.count }}/{{ onboarding.total }} complete</a>{% endif %}
+    <div><h2>My Progress</h2><p class="fm-muted">{{ 'Your completed programme · review your journey whenever you like.' if graduated else 'See how your habits are building, one week at a time.' }}</p></div>
+    {% if graduated %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=graduation">My Journey →</a>{% elif onboarding is defined %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=onboarding">Onboarding · {{ onboarding.count }}/{{ onboarding.total }} complete</a>{% endif %}
   </div>
   {% if weeks %}
     <div class="journey-overview">
@@ -28,14 +28,14 @@
       <div class="journey-week-controls">
         {% if history.weeks|length > 1 %}
         <form method="get" class="journey-picker">
-          <input type="hidden" name="tab" value="history">
+          <input type="hidden" name="tab" value="history">{% if member.cohort_id is defined %}<input type="hidden" name="cohort_id" value="{{ member.cohort_id }}">{% endif %}
           <label for="journey-week">Review week</label>
           <select id="journey-week" name="week">
             {% for item in history.weeks|reverse %}<option value="{{ item.week_number }}" {% if item.week_number == w.week_number %}selected{% endif %}>Week {{ item.week_number }} · {{ item.start_date.strftime('%d %b') }}</option>{% endfor %}
           </select><button type="submit">Show</button>
         </form>
         {% endif %}
-        <a class="today-link" href="?tab=week&week={{ w.week_number }}">View week →</a>
+        <a class="today-link" href="?{{ cohort_q|default('') }}tab=week&week={{ w.week_number }}">View week →</a>
       </div>
     </div>
     <div class="journey-columns">

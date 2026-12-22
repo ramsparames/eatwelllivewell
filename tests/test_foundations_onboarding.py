@@ -43,7 +43,8 @@ class OnboardingTest(unittest.TestCase):
             pass
         ns = dict(Request=object, Form=lambda x: x, HTTPException=HTTPError,
             RedirectResponse=lambda url,status_code: (url,status_code),
-            _member_or_404=lambda token: {"enrollment_id": 7, "client_id": 13},
+            _member_or_404=lambda token, request: {"enrollment_id": 7, "client_id": 13},
+            _archive_guard=lambda m: None, _member_redirect=lambda *a: ("ok",303),
             save_onboarding_step=save, save_onboarding_profile=Mock())
         exec(compile(ast.Module(body=[handler],type_ignores=[]),"member.py","exec"),ns)
         ns["foundations_member_onboarding"](None,"token","welcome",True)

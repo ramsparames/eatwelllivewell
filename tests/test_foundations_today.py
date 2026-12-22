@@ -7,6 +7,7 @@ import ast
 from unittest.mock import MagicMock
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from app.foundations_progress import progress_overview
+from app.foundations_cohorts import end_date, graduation_available, graduation_summary, GRADUATION_QUESTIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 WEEK = dict(week_number=1, phase="Build", title="Where am I now?",
@@ -168,7 +169,10 @@ class TodayRenderTest(unittest.TestCase):
         dashboard = MagicMock(return_value=ACTIVITY)
         reflection = MagicMock(return_value=dict(reflection="Private reflection"))
         other_read = MagicMock(side_effect=AssertionError("Unneeded history query"))
-        ns = dict(Request=object, get_foundations_member_by_client_token=lambda token: member,
+        ns = dict(Request=object, _member_or_404=lambda token, request: member,
+                  get_foundations_members_by_client_token=lambda token: [member],
+                  end_date=end_date, graduation_available=graduation_available,
+                  graduation_summary=graduation_summary, GRADUATION_QUESTIONS=GRADUATION_QUESTIONS,
                   get_foundations_weeks=lambda cid: [WEEK, future, hidden],
                   get_onboarding=lambda *a: {}, clock_state=lambda: SimpleNamespace(today=WEEK["start_date"]),
                   active_week=lambda *a: WEEK, logs=logs, dashboard=dashboard,
@@ -184,6 +188,43 @@ class TodayRenderTest(unittest.TestCase):
         self.assertEqual(context["history"]["weeks"], [WEEK])
         self.assertEqual(context["history"]["selected"][0], WEEK)
         self.assertEqual(context["history"]["selected"][2]["reflection"], "Private reflection")
+
+    def test_portal_switches_on_first_day_after_programme_not_early(self):
+        source = ROOT / "app/foundations_member.py"
+        node = next(n for n in ast.parse(source.read_text()).body
+                    if isinstance(n, ast.FunctionDef) and n.name == "foundations_member_portal")
+        node.decorator_list=[]
+        final = dict(WEEK,week_number=16,start_date=date(2027,5,3),end_date=date(2027,5,9))
+        member = dict(cohort_id=9,client_id=42,enrollment_id=6,cohort_start_date=WEEK["start_date"])
+        other = dict(member,cohort_id=10,enrollment_id=7,cohort_start_date=date(2027,5,17))
+        members = {"9":member,"10":other}
+        ns=dict(Request=object,_member_or_404=lambda token,req:members[req.query_params["cohort_id"]],
+                get_foundations_members_by_client_token=lambda token:[member,other],
+                get_foundations_weeks=lambda cid:[final] if cid==9 else [],
+                get_onboarding=lambda *a:{},clock_state=lambda:SimpleNamespace(today=date(2027,5,10)),
+                end_date=end_date,graduation_available=graduation_available,graduation_summary=graduation_summary,
+                GRADUATION_QUESTIONS=GRADUATION_QUESTIONS,get_graduation=lambda eid:{"coach_message":"Final note"} if eid==6 else {},
+                active_week=lambda *a:final if a[0] else None,logs=lambda *a:[],
+                dashboard=lambda *a:ACTIVITY,get_foundations_reflection=lambda *a:None,
+                progress_overview=progress_overview,show_onboarding_home=lambda *a:False,member_sessions=lambda *a:[],
+                templates=SimpleNamespace(TemplateResponse=lambda name,context:context))
+        exec(compile(ast.Module(body=[node],type_ignores=[]),str(source),"exec"),ns)
+        archived=ns[node.name](SimpleNamespace(query_params={"cohort_id":"9"}),"token")
+        self.assertEqual(archived["tab"],"graduation")
+        self.assertEqual(archived["graduation"]["coach_message"],"Final note")
+        self.assertTrue(archived["graduated"])
+        fresh=ns[node.name](SimpleNamespace(query_params={"cohort_id":"10"}),"token")
+        self.assertEqual(fresh["tab"],"this-week")
+        self.assertFalse(fresh["graduated"])
+        self.assertEqual(fresh["graduation"],{})
+
+    def test_archived_member_tabs_do_not_offer_message_or_reflection_writes(self):
+        for tab,form in (("community","Post to community"),("private","Send privately"),("week","Save reflection")):
+            html=render(tab=tab,today=date(2027,5,10),graduated=True,
+                        community_posts=[],private_messages=[])
+            self.assertNotIn(form,html)
+            self.assertIn("My Journey",html)
+        self.assertNotIn('aria-label="Join Group coaching"',render(tab="week",today=date(2027,5,10),graduated=True))
 
     def test_past_sessions_are_not_joinable(self):
         html = render(today=date(2027, 1, 19))

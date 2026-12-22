@@ -6,6 +6,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
+from app.foundations_cohorts import list_cohorts, application_cohort, cohort_status
+from app.foundations_test_clock import clock_state
 from app.database import (
     get_all_leads,
     get_lead_events,
@@ -410,6 +412,9 @@ def lead_workspace(
         )
     )
 
+    programme_today=clock_state().today
+    assigned_cohort=application_cohort(lead.get("application_id") or (lead_id if lead_type=="application" else None))
+    available_cohorts=[c for c in list_cohorts() if cohort_status(c["start_date"],programme_today)!="Completed"]
     return templates.TemplateResponse(
         "coach/lead_workspace.html",
         {
@@ -419,6 +424,7 @@ def lead_workspace(
             "lead_type": lead_type,
             "lead_id": lead_id,
             "effective_status": effective_status,
+            "assigned_cohort": assigned_cohort, "available_cohorts": available_cohorts,
             "stage_label": _lead_stage_label(
                 effective_status
             ),
@@ -444,6 +450,7 @@ def update_lead(
     status: str = Form(...),
     coach_notes: str = Form(""),
     follow_up_date: str = Form(""),
+    foundations_cohort_id: str = Form(""),
 ):
     if not coach_is_logged_in(request):
         return RedirectResponse(
@@ -460,6 +467,8 @@ def update_lead(
                 coach_notes.strip() or None,
             follow_up_date=
                 follow_up_date or None,
+            foundations_cohort_id=int(foundations_cohort_id) if foundations_cohort_id and status=="joined_foundations" else None,
+            programme_today=clock_state().today if status=="joined_foundations" else None,
         )
     except ValueError as error:
         raise HTTPException(

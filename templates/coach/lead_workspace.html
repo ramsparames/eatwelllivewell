@@ -300,6 +300,17 @@
                     </div>
 
 
+                    {% if assigned_cohort %}
+                    <div class="field"><label>Foundations cohort</label><strong>{{ assigned_cohort.name }}</strong><input type="hidden" name="foundations_cohort_id" value="{{ assigned_cohort.id }}"><small>Existing enrolment remains in this cohort.</small></div>
+                    {% elif available_cohorts is defined %}
+                    <div class="field"><label for="foundations_cohort_id">Foundations cohort (when joining)</label>
+                        <select id="foundations_cohort_id" name="foundations_cohort_id">
+                            <option value="">Choose cohort</option>
+                            {% for c in available_cohorts %}<option value="{{ c.id }}" {% if available_cohorts|length==1 %}selected{% endif %}>{{ c.name }} · {{ c.start_date.strftime('%d %b %Y') }} · {{ c.enrolled_count }}/{{ c.capacity or 10 }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
                     <div class="field">
                         <label for="lead_follow_up">
                             Next follow-up

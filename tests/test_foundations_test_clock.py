@@ -85,7 +85,8 @@ class RouteDecisionTest(unittest.TestCase):
         request = SimpleNamespace(session={"foundations_clock_csrf": "secret"})
         handler = self.handler("app/coach/foundations.py", "foundations_set_test_clock",
             dict(test_mode_enabled=lambda: True, coach_is_logged_in=lambda r: True,
-                 hmac=hmac, _get_cohort=lambda: {"start_date": START}, validate_test_date=clock.validate_test_date,
+                 hmac=hmac, _get_cohort=lambda request: {"id":1,"start_date": START},
+                 _coach_redirect=lambda cohort: ("/dashboard/foundations?cohort_id=1",303), validate_test_date=clock.validate_test_date,
                  save_test_date=save))
         with self.assertRaises(self.HTTPError) as err:
             handler(request, "wrong", "2027-01-18")
@@ -108,7 +109,8 @@ class RouteDecisionTest(unittest.TestCase):
         day = date(2027, 1, 19)
         save = MagicMock()
         handler = self.handler("app/foundations_member.py", "foundations_member_action",
-            dict(_member_or_404=lambda token: {"cohort_id": 1, "client_id": 2},
+            dict(_member_or_404=lambda token, request: {"cohort_id": 1, "client_id": 2},
+                 _member_redirect=lambda *a: ("/foundations/member/test?cohort_id=1&tab=this-week",303),
                  get_foundations_week=lambda c,w: {"published": True, "start_date": START, "end_date": date(2027, 1, 24)},
                  clock_state=lambda: clock.ClockState(True, date(2026, 12, 20), day),
                  action_specs=lambda *args: [{"id": 3, "frequency": "daily"}],

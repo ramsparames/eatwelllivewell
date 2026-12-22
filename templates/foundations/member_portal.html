@@ -92,6 +92,8 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
   .action-check .action-copy strong{font-size:14px}
 }
 .fm .programme-today{margin:8px 0 0;color:#365a40;font-size:14px;font-weight:700;line-height:1.5}
+/* Graduation */
+.graduation-hero{background:#edf4ee;border-color:#d6e5d7}.graduation-hero h2{font-size:30px}.graduation-hero p{line-height:1.6}.graduation-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.graduation-metrics>div{display:grid;gap:5px;background:white;border-radius:10px;padding:14px;min-width:0}.graduation-metrics strong{font-size:25px;color:#365a40}.graduation-metrics span{font-size:12px;color:#526457}.graduation-links{display:flex;gap:8px;flex-wrap:wrap}.graduation-links a{background:white}@media(max-width:600px){.graduation-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.graduation-hero h2{font-size:25px}}
 /* My Progress: one week at a time, with a journey overview. */
 .journey-heading,.journey-week-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .journey-heading .fm-muted,.journey-week-heading .progress-week-dates{margin:4px 0;color:#68706a;font-size:13px}
@@ -157,68 +159,71 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
     <div>
       <div class="fm-kicker">NourisHer Foundations</div>
       <h1>Welcome, {{ member.name }}</h1>
-      <p class="fm-sub">Your Foundations member space · Session times are {{ tz_label }}.</p>
+      <p class="fm-sub">{{ member.cohort_name or 'Your Foundations member space' }} · Session times are {{ tz_label }}.</p>
+      {% if memberships is defined and memberships|length > 1 %}<form method="get" class="journey-picker"><label for="member-cohort">Your cohort</label><select id="member-cohort" name="cohort_id">{% for m in memberships %}<option value="{{ m.cohort_id }}" {% if m.cohort_id==member.cohort_id %}selected{% endif %}>{{ m.cohort_name }}</option>{% endfor %}</select><button>View</button></form>{% endif %}
       {% include "foundations/_today_date.html" %}
     </div>
     <nav class="fm-tabs">
-      <a class="{{ 'active' if tab == 'this-week' or tab == 'week' or tab == 'onboarding' else '' }}" href="?tab=this-week">Today</a>
-      <a class="{{ 'active' if tab == 'learn' else '' }}" href="?tab=learn">Learn</a>
-      <a class="{{ 'active' if tab == 'community' else '' }}" href="?tab=community">Community</a>
-      <a class="{{ 'active' if tab == 'private' else '' }}" href="?tab=private">Ask Sushma</a>
-      <a class="{{ 'active' if tab == 'history' else '' }}" href="?tab=history">My Progress</a>
+      <a class="{{ 'active' if tab == 'this-week' or tab == 'week' or tab == 'onboarding' or tab == 'graduation' else '' }}" href="?{{ cohort_q|default('') }}tab=this-week">{{ 'My Journey' if graduated else 'Today' }}</a>
+      <a class="{{ 'active' if tab == 'learn' else '' }}" href="?{{ cohort_q|default('') }}tab=learn">Learn</a>
+      <a class="{{ 'active' if tab == 'community' else '' }}" href="?{{ cohort_q|default('') }}tab=community">Community</a>
+      <a class="{{ 'active' if tab == 'private' else '' }}" href="?{{ cohort_q|default('') }}tab=private">Ask Sushma</a>
+      <a class="{{ 'active' if tab == 'history' else '' }}" href="?{{ cohort_q|default('') }}tab=history">My Progress</a>
     </nav>
   </header>
 
-{% if onboarding is defined and (tab == 'onboarding' or (tab == 'this-week' and onboarding_home)) %}
+{% if tab == 'graduation' %}
+  {% include 'foundations/_graduation.html' %}
+{% elif onboarding is defined and (tab == 'onboarding' or (tab == 'this-week' and onboarding_home)) %}
   {% include 'foundations/_onboarding.html' %}
 {% elif tab == 'history' %}
   {% include 'foundations/_progress.html' %}
 
 {% elif tab == 'learn' %}
-<section class="fm-card"><div class="fm-week">Learn</div><h2>Your programme library</h2><div class="fm-weeks">{% for w in weeks if w.published %}<a class="fm-weeklink" href="?tab=learn&week={{ w.week_number }}">Week {{ w.week_number }} · {{ w.title }}</a>{% endfor %}</div>{% if selected_week and selected_week.published %}<h3 style="margin-top:22px">{{ selected_week.title }}</h3><div style="white-space:pre-wrap;overflow-wrap:anywhere">{{ selected_week.member_content or 'Learning material is coming soon.' }}</div>{% endif %}</section>
+<section class="fm-card"><div class="fm-week">Learn</div><h2>Your programme library</h2><div class="fm-weeks">{% for w in weeks if w.published %}<a class="fm-weeklink" href="?{{ cohort_q|default('') }}tab=learn&week={{ w.week_number }}">Week {{ w.week_number }} · {{ w.title }}</a>{% endfor %}</div>{% if selected_week and selected_week.published %}<h3 style="margin-top:22px">{{ selected_week.title }}</h3><div style="white-space:pre-wrap;overflow-wrap:anywhere">{{ selected_week.member_content or 'Learning material is coming soon.' }}</div>{% endif %}</section>
 {% elif tab == 'community' %}
   <section class="fm-card">
-    <div class="section-top"><div><div class="fm-week">Community</div><h2>Share with your cohort</h2></div><a class="back-link" href="?tab=this-week">Back to this week</a></div>
-    <p class="fm-muted">Share a win, ask a question or encourage someone. Everyone in your cohort can see these posts.</p>
-    <form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/community">
+    <div class="section-top"><div><div class="fm-week">Community</div><h2>Share with your cohort</h2></div><a class="back-link" href="?{{ cohort_q|default('') }}tab=this-week">{{ 'Back to My Journey' if graduated else 'Back to this week' }}</a></div>
+    <p class="fm-muted">{{ 'Past posts from your cohort.' if graduated else 'Share a win, ask a question or encourage someone. Everyone in your cohort can see these posts.' }}</p>
+    {% if not graduated %}<form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/community{{ cohort_suffix|default('') }}">
       <textarea name="body" rows="3" placeholder="Share something with the cohort..." required></textarea>
       <input type="hidden" name="week" value="{{ selected_week.week_number if selected_week else 1 }}">
       <button type="submit">Post to community</button>
-    </form>
+    </form>{% else %}<p class="fm-muted">Your cohort community is now a read-only archive.</p>{% endif %}
     <div class="feed">
       {% for post in community_posts %}
         <article class="post"><div class="post-head"><strong>{{ post.member_name }}</strong><span>{{ post.created_at.strftime("%d %b %Y · %H:%M") }} IST</span></div><p>{{ post.body }}</p></article>
       {% else %}
-        <p class="empty">No posts yet. Be the first to share something.</p>
+        <p class="empty">{{ 'No posts were recorded.' if graduated else 'No posts yet. Be the first to share something.' }}</p>
       {% endfor %}
     </div>
   </section>
 
 {% elif tab == 'private' %}
   <section class="fm-card">
-    <div class="section-top"><div><div class="fm-week">Private Q&amp;A</div><h2>Your conversation with Sushma</h2></div><a class="back-link" href="?tab=this-week">Back to this week</a></div>
+    <div class="section-top"><div><div class="fm-week">Private Q&amp;A</div><h2>Your conversation with Sushma</h2></div><a class="back-link" href="?{{ cohort_q|default('') }}tab=this-week">{{ 'Back to My Journey' if graduated else 'Back to this week' }}</a></div>
     <p class="fm-muted">This conversation is private between you and Sushma.</p>
     <div class="chat">
       {% for msg in private_messages %}
         <div class="bubble {{ 'member' if msg.sender_type == 'member' else 'coach' }}"><strong>{{ 'You' if msg.sender_type == 'member' else 'Sushma' }}</strong><p>{{ msg.body }}</p><span>{{ msg.created_at.strftime("%d %b · %H:%M") }} IST</span></div>
       {% else %}
-        <p class="empty">Ask Sushma anything about your Foundations journey.</p>
+        <p class="empty">{{ 'No conversation was recorded.' if graduated else 'Ask Sushma anything about your Foundations journey.' }}</p>
       {% endfor %}
     </div>
-    <form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/private">
+    {% if not graduated %}<form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/private{{ cohort_suffix|default('') }}">
       <textarea name="body" rows="3" placeholder="Ask Sushma a question..." required></textarea>
       <button type="submit">Send privately</button>
-    </form>
+    </form>{% else %}<p class="fm-muted">Your conversation remains available to review. The programme has ended.</p>{% endif %}
   </section>
 
 {% else %}
   {% if selected_week %}
   <section class="fm-card today-week">
     <div><div class="fm-week">Week {{ selected_week.week_number }} · {{ selected_week.phase }}</div><h2>{{ selected_week.title }}</h2><p class="fm-date">{{ selected_week.start_date.strftime("%d %b") }} – {{ selected_week.end_date.strftime("%d %b %Y") }}</p></div>
-    <div class="week-tools">
-      {% if onboarding is defined and onboarding.count < onboarding.total %}<a class="today-link" href="?tab=onboarding">Finish onboarding · {{ onboarding.count }}/{{ onboarding.total }}</a>{% endif %}
+    <div class="week-tools">{% if can_graduate %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=graduation">Graduation reflection →</a>{% endif %}
+      {% if not graduated and onboarding is defined and onboarding.count < onboarding.total %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=onboarding">Finish onboarding · {{ onboarding.count }}/{{ onboarding.total }}</a>{% endif %}
       {% if selected_week.published %}<a class="today-link" href="#weekly-reflection">Weekly reflection{% if reflection %} · Saved{% endif %}</a>{% endif %}
-      {% if tab == 'week' %}<a class="today-link" href="?tab=this-week">Back to Today</a>{% endif %}
+      {% if tab == 'week' %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=this-week">Back to Today</a>{% endif %}
     </div>
   </section>
   {% if not selected_week.published %}
@@ -232,7 +237,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
         <div class="session-row {{ 'session-today' if session.date == today else '' }}">
           <div class="session-day">{% if session.date %}<strong>{{ session.date.strftime('%d') }}</strong><span>{{ session.date.strftime('%a') }}</span>{% else %}<strong>—</strong><span>TBC</span>{% endif %}</div>
           <div class="session-info"><strong>{{ session.title }}</strong><span>{% if session.date == today %}Today · {% elif session.date %}{{ session.date.strftime('%d %b') }} · {% endif %}{{ session.time.strftime('%I:%M %p') if session.time else 'Time TBC' }}</span></div>
-          {% if session.date and session.date < today %}<span class="session-status">Past session</span>{% elif session.url %}<a class="session-join" href="{{ session.url }}" target="_blank" rel="noopener noreferrer" aria-label="Join {{ session.title }}">Join</a>{% else %}<span class="session-status">Link to follow</span>{% endif %}
+          {% if graduated or (session.date and session.date < today) %}<span class="session-status">Past session</span>{% elif session.url %}<a class="session-join" href="{{ session.url }}" target="_blank" rel="noopener noreferrer" aria-label="Join {{ session.title }}">Join</a>{% else %}<span class="session-status">Link to follow</span>{% endif %}
         </div>
         {% endfor %}
       </div>
@@ -251,7 +256,7 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
             {% set historical = tab == 'week' or today > selected_week.end_date %}
             {% set done = (item.week_count == activity.days|length if historical else item.today_done) if kind=='daily' else item.count >= item.target %}
             {% set can_record = tab == 'this-week' and selected_week.start_date <= today <= selected_week.end_date and not (kind!='daily' and done and not item.today_done) %}
-            <form method="post" class="action-row" action="/foundations/member/{{ request.path_params.access_token }}/action">
+            <form method="post" class="action-row" action="/foundations/member/{{ request.path_params.access_token }}/action{{ cohort_suffix|default('') }}">
               <input type="hidden" name="curriculum_id" value="{{ item.id }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
               <input type="hidden" name="action_date" value="{{ today.isoformat() }}">
               <button type="submit" class="action-check {{ 'done' if done else '' }}" name="completed" value="{{ 'false' if item.today_done else 'true' }}" {% if not can_record %}disabled{% endif %}>
@@ -262,18 +267,19 @@ body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,Blink
         {% endfor %}
         {% if not activity.daily and not activity.weekly and not activity.once %}<p class="fm-muted">No actions assigned this week.</p>{% endif %}
         {% if tab == 'week' %}
-        <p class="fm-muted"><a href="?tab=history">View your daily history in My Progress</a></p>
+        <p class="fm-muted"><a href="?{{ cohort_q|default('') }}tab=history">View your daily history in My Progress</a></p>
         {% endif %}
       {% else %}<p class="fm-muted">No actions assigned this week.</p>{% endif %}
     </section>
     <section class="fm-card today-reflection" id="weekly-reflection" aria-labelledby="reflection-heading">
       <div class="today-card-heading"><h2 id="reflection-heading">Weekly reflection</h2>{% if reflection %}<span class="action-count">Saved</span>{% endif %}</div>
       <p class="fm-muted">Private between you and Sushma.</p>
-      {% if today < selected_week.start_date %}
+      {% if graduated %}<p class="fm-muted">{{ reflection.reflection if reflection else 'No reflection was submitted.' }}</p>
+      {% elif today < selected_week.start_date %}
         <div class="notice">Your reflection opens on {{ selected_week.start_date.strftime('%d %B %Y') }}.</div>
       {% else %}
         {% if request.query_params.get('reflected') == '1' and reflection %}<p role="status" class="action-count">Your reflection has been saved.</p>{% endif %}
-        <form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/reflection">
+        <form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/reflection{{ cohort_suffix|default('') }}">
           <input type="hidden" name="week" value="{{ selected_week.week_number }}">
           <input type="hidden" name="return_tab" value="{{ 'this-week' if tab == 'this-week' else 'week' }}">
           <label for="reflection-text" class="fm-muted">What went well? What was difficult? What support would help?</label>

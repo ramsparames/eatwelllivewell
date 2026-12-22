@@ -30,3 +30,22 @@
 - Rewinding the clock does not undo writes. Historical records are retained; use a fresh disposable DB to test a clean journey. There is deliberately no bulk-delete button.
 - The matching database URL is an explicit configuration guard, not proof of physical isolation. The operator must verify the database is truly separate.
 - Application/onboarding, payment and delivery of actual welcome emails require their own sandbox acceptance tests.
+
+## Graduation and multiple cohorts — acceptance walkthrough
+
+The programme end date is the start date + 111 days (inclusive). Completion is derived from the shared IST programme date, not a destructive change to the enrolment status. Graduation reflections open in published Week 16, and remain editable after the programme ends as a personal playbook. Sushma may save a private final review after graduation. Historical learning, action records, weekly reflections, community and messages remain readable; ordinary actions, weekly reflection edits, community posts and private messages are closed after the end date. Coach notes and the final review remain editable.
+
+### Test on the isolated preview
+
+1. Select the January cohort. Set the clock to **3 May 2027** and open Week 16 if not already opened. Submit Ananya's final reflection; verify Sushma can see it in the **Final review** member tab. Publish a fictional coach review and confirm that only Ananya sees it.
+2. On **9 May**, the normal Today experience is still available; on **10 May** (the new **After graduation** shortcut), it becomes **My Journey**. Verify the 16-week totals, reflection and final message. Verify all available learning and progress are retained; no ordinary action, discussion or reflection writes are possible. Check the coach shows Completed and final review counts rather than daily alerts. Refresh or use an old open form to verify the server also rejects archived writes.
+3. From the January workspace click **Create a new cohort**, use a fictional name such as May test, start **17 May 2027**, capacity 10, and copy the January curriculum. The new cohort should have 16 closed weeks, no sessions or members, and copied programme materials only. Its start/end dates must be independent.
+4. Create a fictional new Foundations application, open its Lead workspace, choose the May test cohort and save **Joined Foundations**. Verify it appears only in May; previously enrolled January applications remain linked to January. Switch between cohorts in two tabs, and confirm links/forms continue to point to the correct cohort. Open May Week 1, edit its plans, and confirm January history and resource snapshots are unchanged.
+5. In May choose **Day 1**. Verify the new member's Today, onboarding and activity. January remains completed. Verify that changing a member URL's cohort ID to a cohort the member has not joined is rejected. A member enrolled in both via distinct applications can choose between their own cohort portals; old links without a cohort ID default to that member's earliest enrolled cohort.
+6. Confirm coach views, the member tabs, and Final review work on mobile. Do not copy real member records to the preview.
+
+The preview date remains global to all Foundations cohorts, so a date chosen for a later cohort also changes the effective date of earlier cohorts. Rewinding does not undo reviews or activity. Returning to the actual date restores date-derived statuses. The public marketing launch date is not changed by creating a coach-side cohort; adjust the landing page separately when opening future public recruitment.
+
+### Database rollout
+
+The startup migration adds cohort-specific resource/teaching tables and a graduation table linked to enrolment IDs. Existing global teaching and resource rows are copied into January's cohort-specific tables without overwriting existing rows. Existing published learning snapshots, enrolments, tokens, logs, notes, messages and reflections are retained. New cohorts clone curriculum configuration only; each gets its own week and curriculum IDs. Back up the database before applying to production. First verify the migration, clone and access restrictions against the isolated preview PostgreSQL database.

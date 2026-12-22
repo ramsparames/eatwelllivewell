@@ -1,0 +1,9 @@
+{% if cohorts is defined and cohorts %}
+<form method="get" action="/dashboard/foundations" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+  <label for="cohort-select" style="font-size:13px;font-weight:700">Switch cohort</label>
+  <select id="cohort-select" name="cohort_id" style="max-width:100%;padding:9px;border:1px solid var(--coach-border);border-radius:9px;font:inherit;background:white">
+    {% for c in cohorts %}<option value="{{ c.id }}" {% if cohort and c.id==cohort.id %}selected{% endif %}>{{ c.name }} · {{ c.lifecycle }}</option>{% endfor %}
+  </select>
+  <button class="{{ 'fc-link' if cohort_csrf is defined else 'fw-back' }}" type="submit">View</button>
+</form>
+{% endif %}
