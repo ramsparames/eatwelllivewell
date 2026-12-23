@@ -20,7 +20,11 @@ from app.database import (
 )
 
 
+# The dashboard module owns the live lead list/detail/update routes.
+# Mount only this dedicated router in main, so duplicate legacy routes cannot
+# shadow the live dashboard.
 router = APIRouter()
+enrolment_router = APIRouter()
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 templates = Jinja2Templates(
@@ -311,6 +315,38 @@ def _check_enrolment_csrf(request, token):
     if not expected or not token or not hmac.compare_digest(expected.encode(), token.encode()):
         raise HTTPException(403, detail="Refresh the lead workspace and try again.")
 
+def lead_enrolment_context(request, lead, lead_type, lead_id, effective_status):
+    """Shared cohort, CSRF and flash context for lead detail pages."""
+    application_id = lead.get("application_id") or (lead_id if lead_type == "application" else None)
+    eligible_application = bool(application_id and is_foundations_application(lead.get("application_data")))
+    assigned_cohort = application_cohort(application_id) if application_id else None
+    is_foundations = eligible_application or bool(assigned_cohort)
+    available_cohorts = enrolment_cohort_options(list_cohorts(), clock_state().today) if eligible_application and not assigned_cohort else []
+    lead_update_error = ""
+    update_flash = request.session.get("lead_update_error", {})
+    if update_flash.get("lead_type") == lead_type and update_flash.get("lead_id") == lead_id:
+        lead_update_error = update_flash.get("message", "")
+        request.session.pop("lead_update_error", None)
+    enrolment_error = ""
+    flash = request.session.get("foundations_enrolment_error", {})
+    if flash.get("application_id") == application_id and application_id:
+        enrolment_error = flash.get("message", "")
+        request.session.pop("foundations_enrolment_error", None)
+    return {
+        "assigned_cohort": assigned_cohort,
+        "available_cohorts": available_cohorts,
+        "is_foundations": is_foundations,
+        "foundations_application_id": application_id,
+        "enrolment_csrf": _enrolment_csrf(request) if is_foundations else "",
+        "enrolment_error": enrolment_error,
+        "lead_update_error": lead_update_error,
+        "enrolment_confirmed": bool(
+            assigned_cohort and effective_status == "joined_foundations"
+            and request.query_params.get("enrolled") == "1"
+        ),
+    }
+
+
 @router.get(
     "/dashboard/leads/{lead_type}/{lead_id}",
     response_class=HTMLResponse,
@@ -432,21 +468,6 @@ def lead_workspace(
         )
     )
 
-    application_id = lead.get("application_id") or (lead_id if lead_type == "application" else None)
-    eligible_application = bool(application_id and is_foundations_application(lead.get("application_data")))
-    assigned_cohort = application_cohort(application_id) if application_id else None
-    is_foundations = eligible_application or bool(assigned_cohort)
-    available_cohorts = enrolment_cohort_options(list_cohorts(), clock_state().today) if eligible_application and not assigned_cohort else []
-    lead_update_error = ""
-    update_flash = request.session.get("lead_update_error", {})
-    if update_flash.get("lead_type") == lead_type and update_flash.get("lead_id") == lead_id:
-        lead_update_error = update_flash.get("message", "")
-        request.session.pop("lead_update_error", None)
-    enrolment_error = ""
-    flash = request.session.get("foundations_enrolment_error", {})
-    if flash.get("application_id") == application_id and application_id:
-        enrolment_error = flash.get("message", "")
-        request.session.pop("foundations_enrolment_error", None)
     return templates.TemplateResponse(
         "coach/lead_workspace.html",
         {
@@ -456,13 +477,7 @@ def lead_workspace(
             "lead_type": lead_type,
             "lead_id": lead_id,
             "effective_status": effective_status,
-            "assigned_cohort": assigned_cohort, "available_cohorts": available_cohorts,
-            "is_foundations": is_foundations, "foundations_application_id": application_id,
-            "enrolment_csrf": _enrolment_csrf(request) if is_foundations else "",
-            "enrolment_error": enrolment_error,
-            "lead_update_error": lead_update_error,
-            "enrolment_confirmed": bool(assigned_cohort and effective_status == "joined_foundations"
-                                        and request.query_params.get("enrolled") == "1"),
+            **lead_enrolment_context(request, lead, lead_type, lead_id, effective_status),
             "stage_label": _lead_stage_label(
                 effective_status
             ),
@@ -479,7 +494,7 @@ def lead_workspace(
 
 
 
-@router.post("/dashboard/leads/application/{application_id}/confirm-foundations")
+@enrolment_router.post("/dashboard/leads/application/{application_id}/confirm-foundations")
 def confirm_foundations_lead(request: Request, application_id: int,
                              cohort_id: int = Form(...), csrf: str = Form(...)):
     if not coach_is_logged_in(request):

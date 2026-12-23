@@ -6,7 +6,7 @@ create_database()
 
 from app.dashboard import router as dashboard_router
 from app.coach.clients import router as clients_router
-from app.coach.leads import router as leads_router
+from app.coach.leads import enrolment_router
 from app.coach.foundations import router as foundations_router, set_templates as set_foundations_templates
 from app.foundations_member import router as foundations_member_router
 from app.client.portal import router as client_router
@@ -277,7 +277,7 @@ def receive_snapshot(request: Request, submission: SnapshotSubmission):
 app.include_router(auth_router)
 app.include_router(dashboard_router)
 app.include_router(clients_router)
-app.include_router(leads_router)
+app.include_router(enrolment_router)
 app.include_router(foundations_router)
 app.include_router(foundations_member_router)
 app.include_router(client_router)

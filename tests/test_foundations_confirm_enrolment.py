@@ -220,7 +220,7 @@ class LeadWorkspaceContextTest(TestCase):
                   status="new")
         cohorts=Mock(return_value=[COHORT,dict(COHORT,id=12,start_date=TODAY-timedelta(days=112))])
         membership=Mock(return_value=None)
-        ns=load_functions(ROOT/"app/coach/leads.py",{"lead_workspace","_enrolment_csrf","_lead_stage_label"},
+        ns=load_functions(ROOT/"app/coach/leads.py",{"lead_workspace","_enrolment_csrf","_lead_stage_label","lead_enrolment_context"},
             dict(Request=object, coach_is_logged_in=lambda r:True, get_lead_profile=lambda **kw:lead,
                  get_lead_events=lambda **kw:[],datetime=datetime,timezone=timezone,
                  timedelta=timedelta,_format_assessment_answers=lambda x:[],

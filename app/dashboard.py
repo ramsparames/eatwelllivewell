@@ -5,6 +5,7 @@ from fastapi.templating import Jinja2Templates
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from app.auth import coach_is_logged_in
+from app.coach.leads import lead_enrolment_context
 from app.database import (
     get_transformation_interests,
     get_pending_paid_transformation_interests,
@@ -588,9 +589,20 @@ def lead_profile(
             detail="Lead not found",
         )
 
+    # When an assessment is linked to an application, show and edit that
+    # application's CRM fields consistently, rather than the snapshot stage.
+    lead = dict(lead)
+    application_id = lead.get("application_id")
+    if lead_type == "assessment" and application_id:
+        lead["status"] = lead.get("application_status")
+        lead["coach_notes"] = lead.get("application_coach_notes")
+        lead["follow_up_date"] = lead.get("application_follow_up_date")
+    lead["status"] = lead.get("status") or "new"
+    enrolment = lead_enrolment_context(request, lead, lead_type, lead_id, lead["status"])
+
     events = get_lead_events(
-        snapshot_id=lead.get("snapshot_id"),
-        application_id=lead.get("application_id"),
+        snapshot_id=lead.get("snapshot_id") or (lead_id if lead_type == "assessment" else None),
+        application_id=application_id or (lead_id if lead_type == "application" else None),
     )
     clarity_booking_url = os.getenv("SYNAMATE_CLARITY_CALL_URL", "").strip()
     clarity_calendar_id = resolve_synamate_calendar_id(
@@ -658,6 +670,7 @@ def lead_profile(
             "timeline_groups": timeline_groups,
             "clarity_booking_url": clarity_booking_url,
             "next_clarity_call": next_clarity_call,
+            **enrolment,
         },
     )
 
@@ -687,10 +700,13 @@ def update_lead(
         )
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        ) from error
+        request.session["lead_update_error"] = {
+            "lead_type": lead_type, "lead_id": lead_id, "message": str(error)
+        }
+        return RedirectResponse(
+            f"/dashboard/leads/{lead_type}/{lead_id}?save_failed=1",
+            status_code=303,
+        )
 
     if not updated:
         raise HTTPException(
