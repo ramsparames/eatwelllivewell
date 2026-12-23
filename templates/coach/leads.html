@@ -305,7 +305,7 @@
                   Transformation enquiry
 <span class="lead-source">{{ lead.source_label }}</span>
                 {% elif lead.has_application %}
-                  Transformation application
+                  {% if lead.application_source == "foundations" %}Foundations application{% else %}Transformation application{% endif %}
                   {% if lead.source_label %}
                     <span class="lead-source">{{ lead.source_label }}</span>
                   {% elif lead.application_source %}

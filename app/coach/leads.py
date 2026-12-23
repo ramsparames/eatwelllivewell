@@ -1,20 +1,32 @@
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+import hmac
+import logging
+import secrets
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
+from app.foundations_cohorts import (list_cohorts, application_cohort,
+    is_foundations_application, enrolment_cohort_options)
+from app.foundations_test_clock import clock_state
+from app.foundations_communications import attempt_welcome, record_payment, withdraw_membership
 from app.database import (
     get_all_leads,
     get_lead_events,
     get_lead_profile,
     update_lead_crm,
+    confirm_foundations_enrolment,
 )
 
 
+# The dashboard module owns the live lead list/detail/update routes.
+# Mount only this dedicated router in main, so duplicate legacy routes cannot
+# shadow the live dashboard.
 router = APIRouter()
+enrolment_router = APIRouter()
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 templates = Jinja2Templates(
@@ -122,6 +134,8 @@ def _lead_stage_label(status: str) -> str:
         "new": "New",
         "contacted": "Contacted",
         "clarity_call_booked": "Clarity Call",
+        "foundations_accepted": "Foundations Accepted",
+        "foundations_payment_pending": "Foundations Payment Pending",
         "joined_foundations": "Joined Foundations",
         "joined_transformation": "Joined Transformation",
         "follow_up_later": "Follow Up",
@@ -289,6 +303,61 @@ def leads_page(request: Request):
     )
 
 
+
+def _enrolment_csrf(request):
+    token = request.session.get("foundations_enrolment_csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        request.session["foundations_enrolment_csrf"] = token
+    return token
+
+
+def _check_enrolment_csrf(request, token):
+    expected = request.session.get("foundations_enrolment_csrf", "")
+    if not expected or not token or not hmac.compare_digest(expected.encode(), token.encode()):
+        raise HTTPException(403, detail="Refresh the lead workspace and try again.")
+
+def lead_enrolment_context(request, lead, lead_type, lead_id, effective_status):
+    """Shared cohort, CSRF and flash context for lead detail pages."""
+    application_id = lead.get("application_id") or (lead_id if lead_type == "application" else None)
+    eligible_application = bool(application_id and is_foundations_application(lead.get("application_data")))
+    assigned_cohort = application_cohort(application_id) if application_id else None
+    is_foundations = eligible_application or bool(assigned_cohort)
+    available_cohorts = enrolment_cohort_options(list_cohorts(), clock_state().today) if eligible_application and not assigned_cohort else []
+    lead_update_error = ""
+    update_flash = request.session.get("lead_update_error", {})
+    if update_flash.get("lead_type") == lead_type and update_flash.get("lead_id") == lead_id:
+        lead_update_error = update_flash.get("message", "")
+        request.session.pop("lead_update_error", None)
+    enrolment_error = ""
+    flash = request.session.get("foundations_enrolment_error", {})
+    if flash.get("application_id") == application_id and application_id:
+        enrolment_error = flash.get("message", "")
+        request.session.pop("foundations_enrolment_error", None)
+    ops_notice = ""
+    ops_error = ""
+    ops_flash = request.session.get("foundations_ops_flash", {})
+    if application_id and ops_flash.get("application_id") == application_id:
+        ops_notice = ops_flash.get("notice", "")
+        ops_error = ops_flash.get("error", "")
+        request.session.pop("foundations_ops_flash", None)
+    return {
+        "foundations_ops_notice": ops_notice,
+        "foundations_ops_error": ops_error,
+        "assigned_cohort": assigned_cohort,
+        "available_cohorts": available_cohorts,
+        "is_foundations": is_foundations,
+        "foundations_application_id": application_id,
+        "enrolment_csrf": _enrolment_csrf(request) if is_foundations else "",
+        "enrolment_error": enrolment_error,
+        "lead_update_error": lead_update_error,
+        "enrolment_confirmed": bool(
+            assigned_cohort and effective_status == "joined_foundations"
+            and request.query_params.get("enrolled") == "1"
+        ),
+    }
+
+
 @router.get(
     "/dashboard/leads/{lead_type}/{lead_id}",
     response_class=HTMLResponse,
@@ -419,6 +488,7 @@ def lead_workspace(
             "lead_type": lead_type,
             "lead_id": lead_id,
             "effective_status": effective_status,
+            **lead_enrolment_context(request, lead, lead_type, lead_id, effective_status),
             "stage_label": _lead_stage_label(
                 effective_status
             ),
@@ -433,6 +503,96 @@ def lead_workspace(
         },
     )
 
+
+
+@enrolment_router.post("/dashboard/leads/application/{application_id}/confirm-foundations")
+def confirm_foundations_lead(request: Request, application_id: int,
+                             cohort_id: int = Form(...), csrf: str = Form(...),
+                             payment_status: str = Form("")):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403, detail="Coach login required.")
+    _check_enrolment_csrf(request, csrf)
+    destination = f"/dashboard/leads/application/{application_id}"
+    try:
+        confirmed = confirm_foundations_enrolment(application_id, cohort_id, clock_state().today, payment_status)
+    except ValueError as error:
+        # Return to the lead with an actionable error, without changing its status.
+        request.session["foundations_enrolment_error"] = {
+            "application_id": application_id, "message": str(error)
+        }
+        return RedirectResponse(destination + "?enrolment_failed=1", status_code=303)
+    if not confirmed:
+        raise HTTPException(404, detail="Application not found.")
+    if request.session.get("foundations_enrolment_error", {}).get("application_id") == application_id:
+        request.session.pop("foundations_enrolment_error", None)
+    # The database transaction has committed. An email failure cannot undo
+    # the seat, client link or CRM stage; a coach can retry explicitly.
+    try:
+        attempt_welcome(application_id, cohort_id)
+    except Exception:
+        logging.getLogger(__name__).warning("Foundations welcome email processing did not complete")
+        request.session["foundations_ops_flash"] = {
+            "application_id": application_id,
+            "error": "Enrolment was saved. Check the welcome email status and retry if needed.",
+        }
+    return RedirectResponse(destination + "?enrolled=1", status_code=303)
+
+
+@enrolment_router.post("/dashboard/leads/application/{application_id}/foundations-welcome")
+def resend_foundations_welcome(request: Request, application_id: int, cohort_id: int=Form(...),
+                               expected_attempt_id: int=Form(...), csrf: str=Form(...)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    _check_enrolment_csrf(request, csrf)
+    flash = {"application_id": application_id}
+    try:
+        result = attempt_welcome(application_id, cohort_id, manual=True, expected_attempt_id=expected_attempt_id)
+        if result is None:
+            flash["error"] = "No email sent. Refresh the current enrolment and email status before retrying."
+        elif result == "failed":
+            flash["error"] = "Welcome email could not be confirmed by the provider. Check the email status and retry."
+        else:
+            flash["notice"] = "Welcome email status updated."
+    except Exception:
+        logging.getLogger(__name__).warning("Foundations welcome email retry did not complete")
+        flash["error"] = "Welcome email status is uncertain. Refresh before retrying."
+    request.session["foundations_ops_flash"] = flash
+    return RedirectResponse(f"/dashboard/leads/application/{application_id}", status_code=303)
+
+
+@enrolment_router.post("/dashboard/leads/application/{application_id}/foundations-payment")
+def foundations_payment(request: Request, application_id: int, cohort_id: int=Form(...),
+                        payment_status: str=Form(...), csrf: str=Form(...)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    _check_enrolment_csrf(request, csrf)
+    flash = {"application_id": application_id}
+    try:
+        changed = record_payment(application_id, cohort_id, payment_status)
+        flash["notice"] = "Payment record updated." if changed else "No payment change was made."
+    except ValueError as error:
+        flash["error"] = str(error)
+    request.session["foundations_ops_flash"] = flash
+    return RedirectResponse(f"/dashboard/leads/application/{application_id}", status_code=303)
+
+
+@enrolment_router.post("/dashboard/leads/application/{application_id}/foundations-withdraw")
+def foundations_withdraw(request: Request, application_id: int, cohort_id: int=Form(...),
+                         csrf: str=Form(...), confirm_withdrawal: bool=Form(False)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    _check_enrolment_csrf(request, csrf)
+    flash = {"application_id": application_id}
+    try:
+        if not confirm_withdrawal:
+            raise ValueError("Confirm withdrawal before releasing the seat.")
+        if not withdraw_membership(application_id, cohort_id):
+            raise ValueError("This enrolment is no longer active. No change was made.")
+        flash["notice"] = "Member withdrawn. Her seat is released and her coaching history is retained."
+    except ValueError as error:
+        flash["error"] = str(error)
+    request.session["foundations_ops_flash"] = flash
+    return RedirectResponse(f"/dashboard/leads/application/{application_id}", status_code=303)
 
 @router.post(
     "/dashboard/leads/{lead_type}/{lead_id}/update"
@@ -462,10 +622,12 @@ def update_lead(
                 follow_up_date or None,
         )
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        ) from error
+        request.session["lead_update_error"] = {
+            "lead_type": lead_type, "lead_id": lead_id, "message": str(error)
+        }
+        return RedirectResponse(
+            f"/dashboard/leads/{lead_type}/{lead_id}?save_failed=1", status_code=303
+        )
 
     if not updated:
         raise HTTPException(

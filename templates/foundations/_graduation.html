@@ -1,0 +1,48 @@
+<section class="fm-card graduation-hero">
+  <div class="fm-week">{{ 'NourisHer Foundations · Programme complete' if graduated else 'Week 16 · Graduation' }}</div>
+  <h2>{{ 'Congratulations, ' ~ member.name ~ '!' if graduated else 'Your NourisHer personal playbook' }}</h2>
+  <p class="fm-muted">{{ member.cohort_start_date.strftime('%d %B %Y') }} – {{ programme_end.strftime('%d %B %Y') }}</p>
+  <p>{{ 'Your programme has ended. Take a moment to recognise what you have learned and the habits you want to carry forward.' if graduated else 'Reflect on your journey and create a plan that works for your life after Foundations.' }}</p>
+  <div class="graduation-metrics">
+    {% for caption, value in [('Weeks opened',graduation_stats.weeks_opened ~ '/16'),('Days with daily habit updates',graduation_stats.days_logged),('Daily actions completed',graduation_stats.actions_completed),('Weekly reflections',graduation_stats.reflections)] %}
+      <div><strong>{{ value }}</strong><span>{{ caption }}</span></div>
+    {% endfor %}
+  </div>
+  {% if history is defined and history.phases %}<div class="journey-phases" style="margin:0 0 16px">{% for phase in history.phases %}<div class="journey-phase {{ 'started' if phase.opened else '' }}"><strong>{{ phase.name }}</strong><small>Weeks {{ phase.first }}–{{ phase.last }} · {{ phase.opened }}/{{ phase.total }} opened</small></div>{% endfor %}</div>{% endif %}
+  <div class="graduation-links"><a class="today-link" href="?{{ cohort_q|default('') }}tab=history">Review my progress →</a><a class="today-link" href="?{{ cohort_q|default('') }}tab=learn">My learning library →</a></div>
+</section>
+<section class="fm-card">
+  {% set graduation_goal = onboarding.profile_goal if onboarding is defined else '' %}
+  {% include 'foundations/_graduation_habits.html' %}
+</section>
+<div class="journey-columns">
+<section class="fm-card">
+  <h2>My final reflection</h2>
+  {% if request.query_params is defined and request.query_params.get('conflict')=='1' %}<p role="alert">Your reflection has changed or was already submitted. Please review the current version before continuing.</p>{% endif %}
+  {% if graduation.submitted_at %}
+    <p class="grad-submitted" role="status">✓ Submitted · Read only</p>
+    <p class="fm-muted">Your reflection is private between you and Sushma. If you need to change it, contact Sushma to reopen it.</p>
+    <div class="grad-answers">{% for key, question in graduation_questions %}
+      <div><strong>{{ question }}</strong><p>{{ (graduation.reflection or {}).get(key) or 'Not answered' }}</p></div>
+    {% endfor %}</div>
+  {% else %}
+    <p class="fm-muted">Save a private draft as you reflect. When you're ready, submit it to Sushma. After submission it is read only.</p>
+    {% if request.query_params is defined and request.query_params.get('saved')=='1' %}<p role="status">Your draft has been saved.</p>{% endif %}
+    {% if graduation.reflection %}<p class="grad-submitted">Draft · Not submitted</p>{% endif %}
+    <form method="post" class="composer" action="/foundations/member/{{ request.path_params.access_token }}/graduation?{{ cohort_q|default('') }}">
+      <input type="hidden" name="revision" value="{{ graduation.reflection_revision|default(0) }}">
+      {% for key, question in graduation_questions %}
+        <label for="grad-{{ key }}"><strong>{{ question }}</strong></label>
+        <textarea id="grad-{{ key }}" name="{{ key }}" maxlength="4000" rows="3">{{ (graduation.reflection or {}).get(key,'') }}</textarea>
+      {% endfor %}
+      <div class="grad-buttons"><button type="submit" name="intent" value="draft" class="grad-draft">Save draft</button><button type="submit" name="intent" value="submit" onclick="return confirm('Submit your final reflection? It will become read only. Sushma can reopen it if needed.')">Submit final reflection</button></div>
+    </form>
+  {% endif %}
+</section>
+<section class="fm-card">
+  <h2>A personal message from Sushma</h2>
+  {% if graduation.coach_message %}<div class="journey-response"><p>{{ graduation.coach_message }}</p></div>{% else %}<p class="fm-muted">Your final review will appear here once Sushma has prepared it.</p>{% endif %}
+  <h3 style="margin-top:22px">Keep what works for you</h3>
+  <p class="fm-muted">Your learning, progress and past conversations remain available here. Your next steps are yours to shape.</p>
+</section>
+</div>

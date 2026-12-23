@@ -1,0 +1,63 @@
+{# Shared by the member and coach; only the selected enrolment's data. #}
+{% set habits = graduation_habits|default({}) %}
+<style>
+.grad-habits{display:grid;gap:16px;min-width:0}
+.grad-habits h3,.grad-habits h4,.grad-habits p{margin:0}
+.grad-habits h3{font-size:19px;margin-bottom:4px}
+.grad-habits h4{font-size:14px;color:#47634f;margin:0 0 5px}
+.grad-habits .gh-muted{color:#617067;font-size:13px;line-height:1.55}
+.gh-group{border:1px solid #e0e8e1;border-radius:12px;padding:13px 15px;min-width:0}
+.gh-row{padding:12px 0;border-top:1px solid #edf0ed;display:grid;gap:6px;min-width:0}
+.gh-row:first-of-type{border-top:0;padding-top:6px}.gh-row:last-child{padding-bottom:0}
+.gh-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.gh-top strong{flex:1 1 220px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
+.gh-value{font-size:14px;color:#315d3e;font-weight:750;white-space:normal}
+.gh-track{display:flex;background:#eef1ee;height:8px;border-radius:6px;overflow:hidden}
+.gh-track span{display:block;height:100%}.gh-track .done{background:#5d976e}.gh-track .not-done{background:#d7bc86}
+.gh-legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:#536257}
+.gh-legend span{display:inline-flex;gap:5px;align-items:center}.gh-legend i{width:9px;height:9px;border-radius:2px;background:#eef1ee;border:1px solid #cbd4cc}.gh-legend .done i{background:#5d976e;border-color:#5d976e}.gh-legend .not-done i{background:#d7bc86;border-color:#d7bc86}
+.gh-goal{background:#edf4ee;border-radius:10px;padding:12px;display:grid;gap:5px;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:600px){.gh-group{padding:12px}.gh-top strong{flex-basis:100%}.gh-value{font-size:13px}}
+</style>
+<div class="grad-habits">
+  <div><h3>{{ 'Habit and action summary' if coach_view|default(false) else 'Your habits and actions' }}</h3><p class="gh-muted">Based on dated records from opened weeks up to today's programme date. A day without a log is not a missed habit.</p></div>
+  {% if graduation_goal|default('') %}<div class="gh-goal"><strong>{{ 'Goal at onboarding' if coach_view|default(false) else 'Your goal at onboarding' }}</strong><p>{{ graduation_goal }}</p></div>{% endif %}
+  {% if not (habits.daily or habits.weekly or habits.once) %}<p class="gh-muted">No habit or action records are available for opened weeks yet.</p>{% endif %}
+  {% if habits.daily %}
+  <section class="gh-group">
+    <h4>Daily habits</h4>
+    {% for item in habits.daily %}
+      {% set total=item.done+item.not_done+item.no_log %}
+      <div class="gh-row">
+        <div class="gh-top"><strong>{{ item.body }}</strong><span class="gh-value">{{ item.done }} of {{ total }} days completed</span></div>
+        <div class="gh-track" aria-hidden="true"><span class="done" style="width:{{ 100*item.done/total }}%"></span><span class="not-done" style="width:{{ 100*item.not_done/total }}%"></span></div>
+        <div class="gh-legend"><span class="done"><i></i>{{ item.done }} done</span><span class="not-done"><i></i>{{ item.not_done }} marked not done</span><span><i></i>{{ item.no_log }} no log</span></div>
+        <p class="gh-muted">{{ 'Week' if item.weeks|length==1 else 'Weeks' }} {{ item.week_label|default(item.weeks|join(', ')) }}</p>
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+  {% if habits.weekly %}
+  <section class="gh-group">
+    <h4>Weekly commitments</h4>
+    {% for item in habits.weekly %}
+      <div class="gh-row">
+        <div class="gh-top"><strong>{{ item.body }}</strong><span class="gh-value">{{ item.done }} recorded completion{{ '' if item.done==1 else 's' }}</span></div>
+        {% if item.finished_weeks %}<p class="gh-muted">Weekly target reached in {{ item.weeks_met }} of {{ item.finished_weeks }} finished week{{ '' if item.finished_weeks==1 else 's' }} · {{ item.target }} planned completions across those weeks</p>{% endif %}
+        {% for week in item.ongoing %}<p class="gh-muted">Week {{ week.week }} in progress · {{ week.done }}/{{ week.target }} recorded</p>{% endfor %}
+        <p class="gh-muted">{{ 'Week' if item.weeks|length==1 else 'Weeks' }} {{ item.week_label|default(item.weeks|join(', ')) }}{% if not item.done and not item.not_done %} · No updates recorded{% endif %}</p>
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+  {% if habits.once %}
+  <section class="gh-group">
+    <h4>One-time actions</h4>
+    {% for item in habits.once %}
+      <div class="gh-row"><div class="gh-top"><strong>{{ item.body }}</strong><span class="gh-value">{{ 'Completed' if item.completed else 'Not marked complete' if item.not_done else 'No log' }}</span></div>
+        {% if item.completed and item.last_done %}<p class="gh-muted">Recorded on {{ item.last_done.strftime('%d %b %Y') }}</p>{% endif %}
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>

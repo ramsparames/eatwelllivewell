@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NourisHer Foundations</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8faf8;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#263028}
+.site-header{border-bottom:1px solid #e6dee9;background:rgba(255,255,255,.96)}.site-header-inner{width:min(1180px,calc(100% - 34px));min-height:76px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:14px;min-width:0}.brand img{width:175px;height:44px;object-fit:contain;object-position:left center}.brand-copy{padding-left:13px;border-left:1px solid #e6dee9}.brand-copy strong{display:block;font-size:14px;letter-spacing:-.01em}.brand-copy span{display:block;margin-top:1px;color:#756f79;font-size:10px}.portal-label{color:#756f79;font-size:11px;font-weight:700}.site-footer{margin-top:8px;border-top:1px solid #e6dee9;background:#fff}.site-footer-inner{width:min(1180px,calc(100% - 34px));margin:0 auto;padding:19px 0;display:flex;justify-content:space-between;gap:18px;color:#756f79;font-size:11px}.site-footer strong{color:#28232c}.fm{max-width:1180px;margin:0 auto;padding:28px 18px 48px;display:grid;gap:18px}
+.fm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.fm-kicker{font-size:12px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#6b8f71}
+.fm h1{margin:4px 0 0;font-size:30px;letter-spacing:-.04em}
+.fm-sub{margin:6px 0 0;color:#68706a;font-size:14px}
+.fm-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.fm-tabs a{padding:10px 14px;border:1px solid #e4e8e4;border-radius:10px;text-decoration:none;color:#263028;background:#fff;font-weight:800;font-size:13px;white-space:nowrap}
+.fm-tabs a.active{background:#e8f3e9;border-color:#b9d5bd;color:#3f6848}
+.fm-card{background:#fff;border:1px solid #e4e8e4;border-radius:16px;padding:22px}
+.fm-week{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b8f71;font-weight:850}
+.fm-card h2{margin:5px 0;font-size:24px;letter-spacing:-.025em}
+.fm-date{color:#68706a;font-size:13px;margin:0 0 18px}
+.fm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fm-item{padding:16px;border:1px solid #e4e8e4;border-radius:12px}
+.fm-item strong{display:block;font-size:14px}
+.fm-item span{display:block;margin-top:5px;color:#68706a;font-size:12px;line-height:1.5}
+.fm-weeks{display:grid;gap:7px;margin-top:14px}
+.fm-weeklink{display:flex;justify-content:space-between;gap:16px;padding:13px;border:1px solid #e4e8e4;border-radius:10px;text-decoration:none;color:#263028}
+.fm-weeklink small{color:#68706a}
+.fm-muted{color:#68706a;font-size:13px;line-height:1.5}
+@media(max-width:760px){.site-footer-inner{width:calc(100% - 24px);display:block}.site-footer-inner span{display:block;margin-top:3px}.site-header-inner{width:calc(100% - 24px);min-height:64px}.brand img{width:145px;height:38px}.brand-copy{display:none}.portal-label{font-size:10px}
+  .fm{padding:20px 14px 36px}
+  .fm-head{display:block}
+  .fm-tabs{margin-top:16px}
+  .fm-grid{grid-template-columns:1fr}
+  .fm-tabs a{flex:1;text-align:center}
+}
+</style>
+</head>
+<style>
+*{box-sizing:border-box}.site-header{border-bottom:1px solid #e6dee9;background:rgba(255,255,255,.96)}.site-header-inner{width:min(1180px,calc(100% - 34px));min-height:76px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:14px;min-width:0}.brand img{width:175px;height:44px;object-fit:contain;object-position:left center}.brand-copy{padding-left:13px;border-left:1px solid #e6dee9}.brand-copy strong{display:block;font-size:14px}.brand-copy span{display:block;margin-top:1px;color:#756f79;font-size:10px}.portal-label{color:#756f79;font-size:11px;font-weight:700}.fm{max-width:1180px;margin:0 auto;padding:28px 18px 48px;display:grid;gap:18px}.fm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}.fm-kicker,.fm-week{font-size:12px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#6b8f71}.fm h1{margin:4px 0 0;font-size:30px;letter-spacing:-.04em}.fm h2{margin:5px 0;font-size:24px;letter-spacing:-.025em}.fm h3{margin:0 0 8px;font-size:16px}.fm-sub,.fm-muted,.fm-date{color:#68706a;font-size:13px;line-height:1.5}.fm-tabs{display:flex;gap:8px;flex-wrap:wrap}.fm-tabs a,.back-link{padding:10px 14px;border:1px solid #e4e8e4;border-radius:10px;text-decoration:none;color:#263028;background:#fff;font-weight:800;font-size:13px;white-space:nowrap}.fm-tabs a.active{background:#e8f3e9;border-color:#b9d5bd;color:#3f6848}.fm-card{background:#fff;border:1px solid #e4e8e4;border-radius:16px;padding:22px}.section-top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}.hint{font-size:12px;color:#68706a}.actions{display:grid;gap:9px;margin-top:14px}.action-row{margin:0}.action-check{width:100%;display:flex;align-items:flex-start;gap:13px;padding:15px;border:1px solid #e4e8e4;border-radius:12px;background:#fff;text-align:left;cursor:pointer}.action-check.done{background:#f2f8f2;border-color:#bfd8c2}.check{width:24px;height:24px;border:2px solid #aab5ac;border-radius:7px;display:grid;place-items:center;flex:0 0 24px;font-weight:900;color:#3f6848}.done .check{border-color:#6b8f71;background:#e8f3e9}.action-check strong{display:block;font-size:14px}.action-check small{display:block;margin-top:4px;color:#68706a;line-height:1.5}.content-block{padding:15px 0;border-top:1px solid #eef0ee}.content-block:first-of-type{border-top:0}.content-block p{margin:5px 0;color:#4e5850;font-size:13px;line-height:1.6}.session-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.session{border:1px solid #e4e8e4;border-radius:12px;padding:16px;display:grid;gap:5px}.session strong{font-size:15px}.session span{font-size:12px;color:#68706a}.session a{margin-top:8px;color:#3f6848;font-weight:850;text-decoration:none}.composer{display:grid;gap:9px;margin-top:16px}.composer textarea{width:100%;box-sizing:border-box;border:1px solid #dfe4df;border-radius:10px;padding:12px;font:inherit;resize:vertical}.composer button{justify-self:start;border:0;border-radius:10px;padding:11px 16px;background:#496d50;color:#fff;font-weight:850;cursor:pointer}.feed,.chat{display:grid;gap:10px;margin-top:18px}.post{border:1px solid #e4e8e4;border-radius:12px;padding:14px}.post-head{display:flex;justify-content:space-between;gap:12px;font-size:12px}.post-head span,.bubble span{color:#7a827c;font-size:10px}.post p{margin:8px 0 0;line-height:1.55}.bubble{max-width:78%;padding:13px;border-radius:13px;background:#f3f5f3}.bubble.member{justify-self:end;background:#e8f3e9}.bubble p{margin:5px 0;line-height:1.5;font-size:13px}.coach-note{margin-top:14px;padding:14px;border-radius:12px;background:#f5f0f7;border:1px solid #e5d9ea}.coach-note p{margin:6px 0 0}.fm-weeks{display:grid;gap:7px;margin-top:14px}.fm-weeklink{display:flex;justify-content:space-between;gap:16px;padding:13px;border:1px solid #e4e8e4;border-radius:10px;text-decoration:none;color:#263028}.fm-weeklink small,.status{color:#68706a}.notice{padding:12px;border-radius:10px;background:#fff8e8;color:#765d25;font-size:12px}.empty{color:#68706a;font-size:13px}@media(max-width:760px){.site-header-inner{width:calc(100% - 24px);min-height:64px}.brand img{width:145px;height:38px}.brand-copy,.portal-label{display:none}.fm{padding:20px 14px 36px}.fm-head{display:block}.fm-tabs{margin-top:16px}.fm-tabs a{flex:1;text-align:center}.section-top{display:block}.back-link{display:inline-block;margin-top:10px}.session-grid{grid-template-columns:1fr}.bubble{max-width:90%}}
+
+/* Today: compact dashboard, with session schedule and actions together. */
+.today-week{padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.today-week h2{font-size:22px;margin:3px 0}
+.today-week .fm-date{margin:3px 0 0}
+.today-week .week-tools{display:flex;flex-wrap:wrap;gap:8px}
+.today-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"actions sessions" "actions reflection";grid-template-rows:auto 1fr;gap:14px;align-items:start}
+.today-grid .fm-card{padding:18px;min-width:0}
+.today-grid .fm-card h2{font-size:19px;margin:0}
+.today-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.today-actions{grid-area:actions}
+.today-sessions{grid-area:sessions}
+.today-reflection{grid-area:reflection}
+.today-link{font-size:13px;color:#365a40;font-weight:750;text-decoration:none;border:1px solid #c9dacf;border-radius:9px;padding:9px 12px;white-space:nowrap}
+.action-count{font-size:13px;color:#365a40;font-weight:750;white-space:nowrap}
+.today-progress{height:6px;background:#e7ece7;border-radius:10px;overflow:hidden;margin:8px 0 12px}
+.today-progress span{display:block;height:100%;background:#6b9674;border-radius:10px}
+.action-group{margin-top:14px}
+.action-group h3{font-size:13px;color:#5b685e;margin:0 0 6px}
+.action-group .actions{gap:6px;margin:0}
+.action-check{min-height:48px;padding:10px 12px;gap:10px;align-items:center;border-radius:10px;font:inherit;color:#263028}
+.action-check:not(:disabled):hover{border-color:#8eae94;background:#f8fbf8}
+.action-check:disabled{cursor:default}
+.action-check:focus-visible,.today-link:focus-visible,.session-join:focus-visible{outline:3px solid #496d50;outline-offset:2px}
+.action-check .check{width:24px;height:24px;flex:0 0 24px;border-radius:7px;font-size:17px}
+.action-copy{display:grid;gap:3px;min-width:0;flex:1}
+.action-check .action-copy strong{font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;font-weight:700}
+.action-copy .action-meta{font-size:12px;color:#59675c;font-weight:600}
+.session-list{display:grid;gap:8px}
+.session-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #e2e9e3;border-radius:11px;padding:9px}
+.session-row.session-today{background:#f0f7f0;border-color:#b9d5bd}
+.session-day{display:grid;place-content:center;text-align:center;gap:1px;min-height:46px;background:#f1f4f1;border-radius:8px;color:#425c47}
+.session-day strong{font-size:15px;line-height:1.15}
+.session-day span{font-size:10px;text-transform:uppercase;font-weight:700}
+.session-info{display:grid;gap:3px;min-width:0}
+.session-info strong{font-size:14px;overflow-wrap:anywhere;line-height:1.3}
+.session-info span{font-size:12px;color:#5b685e}
+.session-join{display:inline-flex;min-height:42px;align-items:center;justify-content:center;border-radius:8px;background:#496d50;color:#fff;padding:8px 12px;font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap}
+.session-status{font-size:11px;color:#68706a;text-align:right;max-width:75px}
+.today-reflection .composer{margin-top:10px}
+.today-reflection .composer textarea{min-height:75px}
+.today-reflection .fm-muted{margin:7px 0}
+.today-reflection .coach-note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.today-grid .notice{margin-top:8px}
+@media(max-width:760px){
+  .today-week{padding:13px 14px;flex-wrap:wrap}
+  .today-week h2{font-size:19px}
+  .today-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"sessions" "actions" "reflection";grid-template-rows:auto auto auto;gap:12px}
+  .today-grid .fm-card{padding:14px}
+  .session-row{gap:8px;padding:8px;grid-template-columns:42px minmax(0,1fr) auto}
+  .session-join{padding:8px 10px}
+  .action-check .action-copy strong{font-size:14px}
+}
+.fm .programme-today{margin:8px 0 0;color:#365a40;font-size:14px;font-weight:700;line-height:1.5}
+/* Graduation */
+.grad-submitted{color:#315d3e;font-weight:750;font-size:14px;background:#edf4ee;border-radius:8px;padding:9px 12px;margin:12px 0}.grad-answers{display:grid;gap:12px;margin-top:14px}.grad-answers>div{border-top:1px solid #e1e8e2;padding-top:12px}.grad-answers p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0}.grad-buttons{display:flex;flex-wrap:wrap;gap:8px}.composer .grad-draft{background:white;color:#315d3e;border:1px solid #b9ccbe}@media(max-width:600px){.grad-buttons button{flex:1 1 100%}}
+.graduation-hero{background:#edf4ee;border-color:#d6e5d7}.graduation-hero h2{font-size:30px}.graduation-hero p{line-height:1.6}.graduation-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.graduation-metrics>div{display:grid;gap:5px;background:white;border-radius:10px;padding:14px;min-width:0}.graduation-metrics strong{font-size:25px;color:#365a40}.graduation-metrics span{font-size:12px;color:#526457}.graduation-links{display:flex;gap:8px;flex-wrap:wrap}.graduation-links a{background:white}@media(max-width:600px){.graduation-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.graduation-hero h2{font-size:25px}}
+/* My Progress: one week at a time, with a journey overview. */
+.journey-heading,.journey-week-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.journey-heading .fm-muted,.journey-week-heading .progress-week-dates{margin:4px 0;color:#68706a;font-size:13px}
+.journey-overview{border:1px solid #dce8de;background:#f5f9f5;padding:16px;margin-top:18px;border-radius:12px}
+.journey-overview-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:14px}.journey-overview-heading span{color:#49634d;font-size:13px;font-weight:700}
+.journey-phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.journey-phase{background:#fff;border:1px solid #e4e8e4;border-radius:9px;padding:10px;display:grid;gap:4px}.journey-phase.started{background:#e9f3e9;border-color:#c6dcc8}.journey-phase strong{font-size:13px}.journey-phase small{font-size:11px;color:#59675c}.phase-steps{display:flex;gap:3px;margin-top:3px}.phase-steps i{height:4px;flex:1;background:#e2e8e2;border-radius:4px}.phase-steps i.opened{background:#6b9674}
+.journey-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 24px}
+.journey-metrics>div{border:1px solid #dce8de;background:#f5f9f5;border-radius:12px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.journey-metrics span{font-size:12px;font-weight:700;color:#49634d}
+.journey-metrics strong{font-size:27px;letter-spacing:-.035em;line-height:1.2}
+.journey-metrics small{font-size:12px;color:#68706a;font-weight:500;letter-spacing:0}
+.journey-track{height:5px;background:#e3ebe3;border-radius:10px;overflow:hidden}
+.journey-track i{display:block;height:100%;background:#6b9674;border-radius:10px;max-width:100%}
+.journey-week-heading{padding-top:18px;border-top:1px solid #e4e8e4;margin-bottom:14px}
+.journey-week-heading h3{font-size:19px;margin:0}
+.journey-week-controls,.journey-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.journey-picker label{font-size:12px;color:#68706a}
+.journey-picker select,.journey-picker button{font:inherit;font-size:13px;border:1px solid #c9dacf;border-radius:9px;background:white;padding:8px;color:#365a40}
+.journey-picker button{font-weight:700;cursor:pointer}
+.journey-columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+.journey-panel{border:1px solid #e4e8e4;padding:16px;border-radius:12px;min-width:0}
+.journey-panel h3{margin:0;font-size:16px}.journey-panel .fm-muted{margin:4px 0 12px}
+.progress-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.progress-day{display:grid;text-align:center;gap:3px;padding:9px 2px;border-radius:8px;background:#f2f4f2;min-width:0}
+.progress-day small,.progress-day time{font-size:11px;color:#59675c;white-space:nowrap}
+.progress-day strong{font-size:12px;color:#39463b;overflow-wrap:anywhere}
+.progress-day.complete{background:#e2f0e4}.progress-day.logged{background:#edf2e9}.progress-day.future{background:#fff;border:1px dashed #dce2dc}.progress-day.future strong,.progress-day.none strong{font-weight:500;font-size:10px;color:#606b60}
+.journey-panel h4{font-size:13px;margin:18px 0 8px}
+.journey-habit{padding:10px 0;border-top:1px solid #edf0ed;font-size:13px}
+.journey-habit>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.journey-habit strong{color:#49634d;text-align:right;font-size:12px;flex-shrink:0}
+.journey-habit .journey-track{margin-top:8px}
+.habit-count{margin:4px 0 8px;color:#68706a;font-size:12px}
+.habit-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.habit-date{min-width:0;display:grid;gap:4px;text-align:center}.habit-date small{font-size:10px;white-space:nowrap;color:#59675c}.habit-state{display:grid;place-items:center;background:#f2f4f2;height:30px;border-radius:6px;color:#58625a;font-size:17px;font-weight:700}.habit-state.done{background:#e2f0e4;color:#365a40}.habit-state.not-done{background:#eef1ea;color:#53624c}.habit-state.future{background:white;border:1px dashed #dce2dc;color:#68706a}.habit-legend{display:flex;gap:6px 12px;flex-wrap:wrap;margin:12px 0 0;font-size:11px;color:#59675c}
+.journey-reflection,.journey-response{padding:13px;border-radius:10px;margin-top:12px;background:#f6f8f6}
+.journey-response{background:#f0f6ef;border:1px solid #dce8dc}
+.journey-reflection h4,.journey-response h4{margin:0 0 7px;color:#46634b}
+.journey-reflection p,.journey-response p{margin:0;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.journey-empty{margin-top:20px;border-radius:12px;background:#f5f9f5;padding:24px}
+@media(max-width:850px){.journey-columns{grid-template-columns:1fr}}
+@media(max-width:480px){.journey{padding:14px}.journey-phases{grid-template-columns:repeat(2,minmax(0,1fr))}.journey-metrics{gap:6px}.journey-metrics>div{padding:10px}.journey-metrics strong{font-size:21px}.journey-metrics span,.journey-metrics small{font-size:11px}.journey-panel{padding:10px}.progress-days{grid-template-columns:repeat(4,minmax(0,1fr))}.journey-habit>div:first-child{flex-direction:column;gap:4px}.journey-week-controls{width:100%}.habit-date small{font-size:9px}.habit-dates{gap:2px}.journey-heading .today-link{white-space:normal}}
+/* Pre-launch onboarding */
+.ob-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;background:#edf4ee;border-color:#d6e5d7}
+.ob-hero p{max-width:580px;line-height:1.65;color:#3d5142}.ob-date{align-self:center;min-width:190px;padding:18px;background:#fff;border:1px solid #d6e5d7;border-radius:12px;display:grid;gap:5px}.ob-date span,.ob-date small{font-size:12px;color:#627267}.ob-date strong{font-size:22px;color:#365a40}
+.ob-step{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:start;gap:13px;border-top:1px solid #e5eae5;padding:16px 0}.ob-check{border:1px solid #b7c5b9;color:#607568;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:800}.ob-done{background:#e8f3e9;border-color:#8cb294;color:#365a40}.ob-copy h3{margin:2px 0 5px}.ob-copy p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#59675c}.ob-copy a{display:inline-block}.ob-button{background:#fff;border:1px solid #b9d0bd;color:#365a40;border-radius:9px;font:inherit;font-size:13px;font-weight:750;padding:9px 12px;cursor:pointer}.ob-button:hover{background:#edf4ee}.ob-profile{grid-template-columns:30px minmax(0,1fr)}.ob-profile details{margin-top:10px}.ob-profile summary{cursor:pointer;color:#365a40;font-weight:750}.ob-profile .composer{max-width:740px}.ob-profile label{font-weight:650;font-size:13px}.ob-ready{background:#edf4ee;color:#365a40;border-radius:9px;padding:12px}.ob-schedule{margin:0 0 12px 43px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ob-schedule div{border:1px solid #e4e8e4;padding:10px;border-radius:9px;display:grid;gap:4px}.ob-schedule strong{font-size:13px}.ob-schedule span{font-size:12px;color:#68706a}
+@media(max-width:760px){.ob-hero{grid-template-columns:1fr;gap:12px}.ob-step{grid-template-columns:28px minmax(0,1fr);gap:10px}.ob-step>form{grid-column:2}.ob-schedule{grid-template-columns:1fr;margin-left:38px}.ob-date strong{font-size:20px}}
+</style><body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="brand">
+      <img src="/static/eatwelllivewell-logo.png" alt="Eat Well Live Well">
+      <div class="brand-copy"><strong>NourisHer Foundations</strong><span>Your member community space</span></div>
+    </div>
+    <div class="portal-label">Foundations member portal</div>
+  </div>
+</header>
+
+<div class="fm">
+  {% if test_clock is defined and test_clock.enabled %}
+  <aside role="status" style="padding:12px 16px;border:1px solid #d7b36b;border-radius:10px;background:#fff8e9;color:#584318;font-size:13px"><strong>Test environment</strong> · {{ 'Simulated programme date' if test_clock.simulated else 'Actual date' }}: {{ test_clock.today.strftime('%d %B %Y') }} IST. Use fictional information only.</aside>
+  {% endif %}
+  <header class="fm-head">
+    <div>
+      <div class="fm-kicker">NourisHer Foundations</div>
+      <h1>Welcome, {{ member.name }}</h1>
+      <p class="fm-sub">{{ member.cohort_name or 'Your Foundations member space' }} · Session times are {{ tz_label }}.</p>
+      {% if memberships is defined and memberships|length > 1 %}<form method="get" class="journey-picker"><label for="member-cohort">Your cohort</label><select id="member-cohort" name="cohort_id">{% for m in memberships %}<option value="{{ m.cohort_id }}" {% if m.cohort_id==member.cohort_id %}selected{% endif %}>{{ m.cohort_name }}</option>{% endfor %}</select><button>View</button></form>{% endif %}
+      {% include "foundations/_today_date.html" %}
+    </div>
+    <nav class="fm-tabs">
+      <a class="{{ 'active' if tab == 'this-week' or tab == 'week' or tab == 'onboarding' or tab == 'graduation' else '' }}" href="?{{ cohort_q|default('') }}tab=this-week">{{ 'My Journey' if graduated else 'Today' }}</a>
+      <a class="{{ 'active' if tab == 'learn' else '' }}" href="?{{ cohort_q|default('') }}tab=learn">Learn</a>
+      <a class="{{ 'active' if tab == 'community' else '' }}" href="?{{ cohort_q|default('') }}tab=community">Community</a>
+      <a class="{{ 'active' if tab == 'private' else '' }}" href="?{{ cohort_q|default('') }}tab=private">Ask Sushma</a>
+      <a class="{{ 'active' if tab == 'history' else '' }}" href="?{{ cohort_q|default('') }}tab=history">My Progress</a>
+    </nav>
+  </header>
+
+{% if tab == 'graduation' %}
+  {% include 'foundations/_graduation.html' %}
+{% elif onboarding is defined and (tab == 'onboarding' or (tab == 'this-week' and onboarding_home)) %}
+  {% include 'foundations/_onboarding.html' %}
+{% elif tab == 'history' %}
+  {% include 'foundations/_progress.html' %}
+
+{% elif tab == 'learn' %}
+<section class="fm-card"><div class="fm-week">Learn</div><h2>Your programme library</h2><div class="fm-weeks">{% for w in weeks if w.published %}<a class="fm-weeklink" href="?{{ cohort_q|default('') }}tab=learn&week={{ w.week_number }}">Week {{ w.week_number }} · {{ w.title }}</a>{% endfor %}</div>{% if selected_week and selected_week.published %}<h3 style="margin-top:22px">{{ selected_week.title }}</h3><div style="white-space:pre-wrap;overflow-wrap:anywhere">{{ selected_week.member_content or 'Learning material is coming soon.' }}</div>{% endif %}</section>
+{% elif tab == 'community' %}
+  <section class="fm-card">
+    <div class="section-top"><div><div class="fm-week">Community</div><h2>Share with your cohort</h2></div><a class="back-link" href="?{{ cohort_q|default('') }}tab=this-week">{{ 'Back to My Journey' if graduated else 'Back to this week' }}</a></div>
+    <p class="fm-muted">{{ 'Past posts from your cohort.' if graduated else 'Share a win, ask a question or encourage someone. Everyone in your cohort can see these posts.' }}</p>
+    {% if not graduated %}<form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/community{{ cohort_suffix|default('') }}">
+      <textarea name="body" rows="3" placeholder="Share something with the cohort..." required></textarea>
+      <input type="hidden" name="week" value="{{ selected_week.week_number if selected_week else 1 }}">
+      <button type="submit">Post to community</button>
+    </form>{% else %}<p class="fm-muted">Your cohort community is now a read-only archive.</p>{% endif %}
+    <div class="feed">
+      {% for post in community_posts %}
+        <article class="post"><div class="post-head"><strong>{{ post.member_name }}</strong><span>{{ post.created_at.strftime("%d %b %Y · %H:%M") }} IST</span></div><p>{{ post.body }}</p></article>
+      {% else %}
+        <p class="empty">{{ 'No posts were recorded.' if graduated else 'No posts yet. Be the first to share something.' }}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+{% elif tab == 'private' %}
+  <section class="fm-card">
+    <div class="section-top"><div><div class="fm-week">Private Q&amp;A</div><h2>Your conversation with Sushma</h2></div><a class="back-link" href="?{{ cohort_q|default('') }}tab=this-week">{{ 'Back to My Journey' if graduated else 'Back to this week' }}</a></div>
+    <p class="fm-muted">This conversation is private between you and Sushma.</p>
+    <div class="chat">
+      {% for msg in private_messages %}
+        <div class="bubble {{ 'member' if msg.sender_type == 'member' else 'coach' }}"><strong>{{ 'You' if msg.sender_type == 'member' else 'Sushma' }}</strong><p>{{ msg.body }}</p><span>{{ msg.created_at.strftime("%d %b · %H:%M") }} IST</span></div>
+      {% else %}
+        <p class="empty">{{ 'No conversation was recorded.' if graduated else 'Ask Sushma anything about your Foundations journey.' }}</p>
+      {% endfor %}
+    </div>
+    {% if not graduated %}<form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/private{{ cohort_suffix|default('') }}">
+      <textarea name="body" rows="3" placeholder="Ask Sushma a question..." required></textarea>
+      <button type="submit">Send privately</button>
+    </form>{% else %}<p class="fm-muted">Your conversation remains available to review. The programme has ended.</p>{% endif %}
+  </section>
+
+{% else %}
+  {% if selected_week %}
+  <section class="fm-card today-week">
+    <div><div class="fm-week">Week {{ selected_week.week_number }} · {{ selected_week.phase }}</div><h2>{{ selected_week.title }}</h2><p class="fm-date">{{ selected_week.start_date.strftime("%d %b") }} – {{ selected_week.end_date.strftime("%d %b %Y") }}</p></div>
+    <div class="week-tools">{% if can_graduate %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=graduation">Graduation reflection →</a>{% endif %}
+      {% if not graduated and onboarding is defined and onboarding.count < onboarding.total %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=onboarding">Finish onboarding · {{ onboarding.count }}/{{ onboarding.total }}</a>{% endif %}
+      {% if selected_week.published %}<a class="today-link" href="#weekly-reflection">Weekly reflection{% if reflection %} · Saved{% endif %}</a>{% endif %}
+      {% if tab == 'week' %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=this-week">Back to Today</a>{% endif %}
+    </div>
+  </section>
+  {% if not selected_week.published %}
+    <section class="fm-card"><h2>Your week is not open yet</h2><p class="fm-muted">Your actions, sessions and reflection will appear here when Sushma opens the week.</p></section>
+  {% else %}
+  <div class="today-grid">
+    <section class="fm-card today-sessions" aria-labelledby="session-heading">
+      <div class="today-card-heading"><h2 id="session-heading">This week's sessions</h2><span class="hint">IST</span></div>
+      <div class="session-list">
+        {% for session in sessions %}
+        <div class="session-row {{ 'session-today' if session.date == today else '' }}">
+          <div class="session-day">{% if session.date %}<strong>{{ session.date.strftime('%d') }}</strong><span>{{ session.date.strftime('%a') }}</span>{% else %}<strong>—</strong><span>TBC</span>{% endif %}</div>
+          <div class="session-info"><strong>{{ session.title }}</strong><span>{% if session.date == today %}Today · {% elif session.date %}{{ session.date.strftime('%d %b') }} · {% endif %}{{ session.time.strftime('%I:%M %p') if session.time else 'Time TBC' }}</span></div>
+          {% if graduated or (session.date and session.date < today) %}<span class="session-status">Past session</span>{% elif session.url %}<a class="session-join" href="{{ session.url }}" target="_blank" rel="noopener noreferrer" aria-label="Join {{ session.title }}">Join</a>{% else %}<span class="session-status">Link to follow</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="fm-card today-actions" aria-labelledby="actions-heading">
+      <div class="today-card-heading"><h2 id="actions-heading">{{ 'Your actions' if tab == 'this-week' else 'Weekly actions' }}</h2>{% if activity and tab == 'this-week' and selected_week.start_date <= today <= selected_week.end_date %}<span class="action-count">{{ activity.done }}/{{ activity.total }} daily done</span>{% endif %}</div>
+      {% if selected_week.start_date > today %}<div class="notice">Preview only · you can record actions from {{ selected_week.start_date.strftime('%d %B') }}.</div>
+      {% elif tab == 'week' or today > selected_week.end_date %}<p class="fm-muted">Review your actions for this week.</p>{% endif %}
+      {% if activity %}
+        {% if tab == 'this-week' and selected_week.start_date <= today <= selected_week.end_date and activity.total %}
+        <div class="today-progress" role="progressbar" aria-label="Daily actions completed" aria-valuemin="0" aria-valuemax="{{ activity.total }}" aria-valuenow="{{ activity.done }}"><span style="width:{{ (100 * activity.done / activity.total)|round(0) }}%"></span></div>
+        {% endif %}
+        {% for kind, title in [('daily','Daily habits'),('weekly','Weekly commitments'),('once','One-time steps')] %}
+          {% if activity[kind] %}<div class="action-group"><h3>{{ title }}</h3><div class="actions">
+          {% for item in activity[kind] %}
+            {% set historical = tab == 'week' or today > selected_week.end_date %}
+            {% set done = (item.week_count == activity.days|length if historical else item.today_done) if kind=='daily' else item.count >= item.target %}
+            {% set can_record = tab == 'this-week' and selected_week.start_date <= today <= selected_week.end_date and not (kind!='daily' and done and not item.today_done) %}
+            <form method="post" class="action-row" action="/foundations/member/{{ request.path_params.access_token }}/action{{ cohort_suffix|default('') }}">
+              <input type="hidden" name="curriculum_id" value="{{ item.id }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}">
+              <input type="hidden" name="action_date" value="{{ today.isoformat() }}">
+              <button type="submit" class="action-check {{ 'done' if done else '' }}" name="completed" value="{{ 'false' if item.today_done else 'true' }}" {% if not can_record %}disabled{% endif %}>
+                <span class="check" aria-hidden="true">{{ '✓' if done else '' }}</span><span class="action-copy"><strong>{{ item.body }}</strong><span class="action-meta">{% if kind == 'weekly' %}{{ item.count }}/{{ item.target }} completed{% elif kind == 'daily' and historical %}{{ item.week_count }} days completed{% elif done %}Completed{% else %}Not completed{% endif %}{% if item.today_done and can_record %} · Tap to undo{% endif %}</span></span>
+              </button>
+            </form>
+          {% endfor %}</div></div>{% endif %}
+        {% endfor %}
+        {% if not activity.daily and not activity.weekly and not activity.once %}<p class="fm-muted">No actions assigned this week.</p>{% endif %}
+        {% if tab == 'week' %}
+        <p class="fm-muted"><a href="?{{ cohort_q|default('') }}tab=history">View your daily history in My Progress</a></p>
+        {% endif %}
+      {% else %}<p class="fm-muted">No actions assigned this week.</p>{% endif %}
+    </section>
+    <section class="fm-card today-reflection" id="weekly-reflection" aria-labelledby="reflection-heading">
+      <div class="today-card-heading"><h2 id="reflection-heading">Weekly reflection</h2>{% if reflection %}<span class="action-count">Saved</span>{% endif %}</div>
+      <p class="fm-muted">Private between you and Sushma.</p>
+      {% if graduated %}<p class="fm-muted">{{ reflection.reflection if reflection else 'No reflection was submitted.' }}</p>
+      {% elif today < selected_week.start_date %}
+        <div class="notice">Your reflection opens on {{ selected_week.start_date.strftime('%d %B %Y') }}.</div>
+      {% else %}
+        {% if request.query_params.get('reflected') == '1' and reflection %}<p role="status" class="action-count">Your reflection has been saved.</p>{% endif %}
+        <form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/reflection{{ cohort_suffix|default('') }}">
+          <input type="hidden" name="week" value="{{ selected_week.week_number }}">
+          <input type="hidden" name="return_tab" value="{{ 'this-week' if tab == 'this-week' else 'week' }}">
+          <label for="reflection-text" class="fm-muted">What went well? What was difficult? What support would help?</label>
+          <textarea id="reflection-text" name="reflection" rows="3" required maxlength="10000">{{ reflection.reflection if reflection else '' }}</textarea>
+          <button type="submit">Save reflection</button>
+        </form>
+      {% endif %}
+      {% if reflection and reflection.coach_comment %}<div class="coach-note"><strong>Sushma's response</strong><p>{{ reflection.coach_comment }}</p></div>{% endif %}
+    </section>
+  </div>
+  {% endif %}
+  {% else %}
+    <section class="fm-card"><h2>Your programme is being prepared</h2><p class="fm-muted">Your first week will appear here when it is ready.</p></section>
+  {% endif %}
+{% endif %}
+</div>
+</body>
+</html>

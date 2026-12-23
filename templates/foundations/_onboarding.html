@@ -1,0 +1,43 @@
+<section class="fm-card ob-hero">
+  <div><div class="fm-week">Before your first week</div><h2>Let’s get you ready</h2>
+    <p>I'm so happy you're here. Over the next 16 weeks, we'll work together to build habits that fit your life. You don't have to be perfect; just come as you are.</p>
+    <strong>— Sushma</strong>
+  </div>
+  <div class="ob-date"><span>Programme begins</span><strong>{{ onboarding_start.strftime('%d %B %Y') }}</strong><small>All session times are IST.</small></div>
+</section>
+<section class="fm-card" aria-labelledby="onboarding-heading">
+  <div class="today-card-heading"><h2 id="onboarding-heading">Your onboarding checklist</h2><span class="action-count">{{ onboarding.count }}/{{ onboarding.total }} complete</span></div>
+  <div class="today-progress" role="progressbar" aria-label="Onboarding completed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="{{ onboarding.count }}"><span style="width:{{ onboarding.count * 20 }}%"></span></div>
+  <p class="fm-muted">Take these steps at your own pace. You can update your answers at any time.</p>
+  {% if request.query_params.get('saved') == '1' %}<p role="status" class="action-count">Your onboarding has been saved.</p>{% endif %}
+  {% if onboarding.count == onboarding.total %}<p role="status" class="ob-ready">You're ready! Your weekly dashboard will appear when Week 1 begins and Sushma opens it.</p>{% endif %}
+  {% macro check_step(key, title, description, link='', link_text='') %}
+  <article class="ob-step">
+    <div class="ob-check {{ 'ob-done' if onboarding.steps[key] else '' }}" aria-label="{{ 'Completed' if onboarding.steps[key] else 'Not completed' }}">{{ '✓' if onboarding.steps[key] else '○' }}</div>
+    <div class="ob-copy"><h3>{{ title }}</h3><p>{{ description }}</p>{% if link %}<a class="today-link" href="{{ link }}{% if cohort_q and link.startswith('?') %}&{{ cohort_q }}{% endif %}">{{ link_text }}</a>{% endif %}</div>
+    <form method="post" action="/foundations/member/{{ request.path_params.access_token }}/onboarding{{ cohort_suffix|default('') }}">
+      <input type="hidden" name="step" value="{{ key }}"><button class="ob-button" name="completed" value="{{ 'false' if onboarding.steps[key] else 'true' }}">{{ 'Undo' if onboarding.steps[key] else 'Mark complete' }}</button>
+    </form>
+  </article>
+  {% endmacro %}
+  {{ check_step('welcome', 'Welcome from Sushma', 'Read the welcome above. During Foundations we will work on strength, nourishment, rest and sustainable habits, with support along the way.') }}
+  <article class="ob-step ob-profile">
+    <div class="ob-check {{ 'ob-done' if onboarding.steps.profile else '' }}" aria-label="{{ 'Completed' if onboarding.steps.profile else 'Not completed' }}">{{ '✓' if onboarding.steps.profile else '○' }}</div>
+    <div class="ob-copy"><h3>Tell me a little about yourself</h3><p>These answers are private between you and Sushma. Share only what you feel comfortable sharing.</p>
+      <details {% if not onboarding.steps.profile %}open{% endif %}><summary>{{ 'View or edit your answers' if onboarding.steps.profile else 'Share your answers' }}</summary>
+        <form class="composer" method="post" action="/foundations/member/{{ request.path_params.access_token }}/onboarding{{ cohort_suffix|default('') }}">
+          <input type="hidden" name="step" value="profile">
+          <label for="ob-goal">What would you like to get out of Foundations?</label><textarea id="ob-goal" name="goal" rows="2" maxlength="2000" required>{{ onboarding.profile_goal }}</textarea>
+          <label for="ob-routine">What does a typical day look like? (Optional)</label><textarea id="ob-routine" name="routine" rows="2" maxlength="2000">{{ onboarding.profile_routine }}</textarea>
+          <label for="ob-support">What might get in your way, and how can I support you? (Optional)</label><textarea id="ob-support" name="support" rows="2" maxlength="2000">{{ onboarding.profile_support }}</textarea>
+          <button type="submit">Save your answers</button>
+        </form>
+      </details>
+    </div>
+  </article>
+  {{ check_step('routine', 'Know your weekly routine', 'Plan time for one group coaching session and two strength sessions each week. You will see joining links in Today when the week opens.') }}
+  {% if onboarding_sessions %}<div class="ob-schedule">{% for session in onboarding_sessions %}<div><strong>{{ session.title }}</strong><span>{{ session.date.strftime('%a, %d %b') if session.date else 'Date TBC' }} · {{ session.time.strftime('%I:%M %p') if session.time else 'Time TBC' }}</span></div>{% endfor %}</div>{% endif %}
+  {{ check_step('community', 'Meet your community', 'Explore Community and introduce yourself when you feel ready. Sharing is optional.', '?tab=community', 'Visit Community') }}
+  {{ check_step('support', 'Know where to ask for help', 'Use Ask Sushma for a private question anytime. You do not need to send a question to complete this step.', '?tab=private', 'Open Ask Sushma') }}
+</section>
+{% if tab == 'onboarding' and not onboarding_home %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=this-week">Back to Today</a>{% endif %}

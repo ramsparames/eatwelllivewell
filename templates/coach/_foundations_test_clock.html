@@ -1,0 +1,26 @@
+{% if test_controls %}
+<section style="padding:16px;border:1px solid #d7b36b;border-radius:12px;background:#fff8e9;color:#584318">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <strong style="font-size:15px">Foundations Test Mode</strong>
+    <span style="font-size:12px;font-weight:700">{{ 'Simulated date' if test_clock.simulated else 'Actual date' }} · {{ test_clock.today.strftime('%d %B %Y') }} IST</span>
+  </div>
+  <p style="margin:8px 0;font-size:13px">Change the programme date for all test members. Use fictional members only. Changing the date does not open weeks or delete activity.</p>
+  <form method="post" action="/dashboard/foundations/test-clock?cohort_id={{ cohort.id }}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+    <input type="hidden" name="csrf" value="{{ test_controls.csrf }}">
+    <label style="display:grid;gap:4px;font-size:12px;font-weight:700">Simulated date
+      <input type="date" name="simulated_date" required min="{{ test_controls.earliest.isoformat() }}" max="{{ test_controls.latest.isoformat() }}" value="{{ test_controls.date_value.isoformat() }}" style="border:1px solid #c9aa6a;border-radius:8px;padding:9px;font:inherit;background:white">
+    </label>
+    <button name="command" value="set" style="padding:10px 14px;background:#74591f;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer">Apply date</button>
+    <button name="command" value="real" formnovalidate style="padding:10px 14px;background:white;color:#584318;border:1px solid #c9aa6a;border-radius:8px;font-weight:700;cursor:pointer">Use actual date</button>
+  </form>
+  <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px">
+    {% for label, day in [('Day 1',test_controls.day_one),('End of Week 1',test_controls.end_week_one),('Week 2',test_controls.week_two),('Final day',test_controls.final_day),('After graduation',test_controls.after_programme)] %}
+    <form method="post" action="/dashboard/foundations/test-clock?cohort_id={{ cohort.id }}">
+      <input type="hidden" name="csrf" value="{{ test_controls.csrf }}">
+      <input type="hidden" name="simulated_date" value="{{ day.isoformat() }}">
+      <button name="command" value="set" style="padding:8px 10px;background:white;color:#584318;border:1px solid #c9aa6a;border-radius:8px;cursor:pointer;font:inherit;font-size:12px">{{ label }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

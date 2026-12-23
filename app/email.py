@@ -3,6 +3,7 @@ import logging
 from typing import Any
 
 import resend
+from app.foundations_test_clock import test_mode_enabled
 
 from app.config import (
     APP_BASE_URL,
@@ -157,7 +158,7 @@ def _email_layout(
                                 text-align:center;
                             ">
                                 NourisHer by Eat Well Live Well<br>
-                                Personalised health coaching for women 35+
+                                Personalised health coaching for women 40+
                             </td>
                         </tr>
                     </table>
@@ -214,6 +215,10 @@ def send_email(
 
     A failure is logged but never prevents the public form from succeeding.
     """
+
+    if test_mode_enabled():
+        logger.info("Email suppressed in Foundations test environment")
+        return None
 
     if not RESEND_API_KEY:
         logger.warning(
@@ -450,6 +455,9 @@ def send_application_confirmation(
     recipient_email: str,
     name: str,
 ) -> str | None:
+    if test_mode_enabled():
+        logger.info("Applicant email suppressed in Foundations test environment")
+        return None
     clean_name = name.strip() or "there"
 
     booking_url = (
@@ -574,4 +582,65 @@ def send_transformation_interest_notification(
         subject=f"New NourisHer Transformation enquiry — {clean_name}",
         html_content=email_html,
         text_content=text_content,
+    )
+
+
+def send_foundations_application_confirmation(
+    *,
+    recipient_email: str,
+    name: str,
+    application_id: int,
+) -> tuple[str, str | None]:
+    from app.foundations_communications import acknowledgement_text, send_personal_email
+    import secrets
+    return send_personal_email(
+        recipient_email, "Thank you for applying to NourisHer Foundations",
+        acknowledgement_text(name), f"foundations-application/{application_id}/{secrets.token_urlsafe(16)}",
+    )
+
+
+def send_foundations_application_notification(
+    *,
+    application_id: int,
+    name: str,
+    email: str,
+    phone: str,
+    age_range: str,
+    goals: str,
+    why_now: str,
+    readiness: str = "",
+) -> str | None:
+    clean_name = name.strip() or "New Foundations applicant"
+    dashboard_url = f"{APP_BASE_URL.rstrip('/')}/dashboard/leads"
+    optional_details = [
+        ("Readiness", readiness), ("What she wants to change", goals), ("Why now", why_now),
+    ]
+    detail_html = "".join(_detail_row(label, value) for label, value in optional_details if value.strip())
+    detail_text = "".join(f"{label}: {value}\n" for label, value in optional_details if value.strip())
+    body = f"""
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+           style="border:1px solid #e7eee9;border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden;">
+        {_detail_row("Name", clean_name)}
+        {_detail_row("Email", email)}
+        {_detail_row("WhatsApp", phone)}
+        {_detail_row("Age range", age_range)}
+        {detail_html}
+        {_detail_row("Application ID", application_id)}
+    </table>
+    """
+    email_html = _email_layout(
+        title="New NourisHer Foundations application",
+        intro=f"{clean_name} has applied for NourisHer Foundations.",
+        body=body,
+        button_text="Review in CRM",
+        button_url=dashboard_url,
+    )
+    return send_email(
+        subject=f"New NourisHer Foundations application — {clean_name}",
+        html_content=email_html,
+        text_content=(
+            f"New NourisHer Foundations application\n\n"
+            f"Name: {clean_name}\nEmail: {email}\nPhone: {phone}\n"
+            f"Age range: {age_range}\n{detail_text}Application ID: {application_id}"
+        ),
     )

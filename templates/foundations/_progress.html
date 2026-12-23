@@ -1,0 +1,96 @@
+<section class="fm-card journey">
+  <div class="journey-heading">
+    <div><h2>My Progress</h2><p class="fm-muted">{{ 'Your completed programme · review your journey whenever you like.' if graduated else 'See how your habits are building, one week at a time.' }}</p></div>
+    {% if graduated %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=graduation">My Journey →</a>{% elif onboarding is defined %}<a class="today-link" href="?{{ cohort_q|default('') }}tab=onboarding">Onboarding · {{ onboarding.count }}/{{ onboarding.total }} complete</a>{% endif %}
+  </div>
+  {% if weeks %}
+    <div class="journey-overview">
+      <div class="journey-overview-heading"><strong>Your {{ weeks|length }}-week journey</strong><span>{% if history.weeks %}Week {{ history.weeks[-1].week_number }} of {{ weeks|length }}{% else %}Starting soon{% endif %}</span></div>
+      <div class="journey-track" aria-hidden="true"><i style="width:{{ 100 * history.weeks|length / (weeks|length) }}%"></i></div>
+      <div class="journey-phases">
+        {% for phase in history.phases %}
+          <div class="journey-phase {{ 'started' if phase.opened else '' }}">
+            <strong>{{ phase.name }}</strong><small>Weeks {{ phase.first }}–{{ phase.last }}</small>
+            <div class="phase-steps" aria-label="{{ phase.opened }} of {{ phase.total }} weeks opened">{% for n in range(phase.total) %}<i class="{{ 'opened' if n < phase.opened else '' }}"></i>{% endfor %}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+  {% if history.selected %}
+    <div class="journey-metrics">
+      <div><span>Days with habit updates</span><strong>{{ history.days_logged }}</strong><small>Across your journey</small></div>
+      <div><span>Daily actions completed</span><strong>{{ history.completed }}</strong><small>Across your journey</small></div>
+    </div>
+    {% set w, summary, ref = history.selected %}
+    <div class="journey-week-heading">
+      <div><h3>Week {{ w.week_number }} · {{ w.title }}</h3><p class="progress-week-dates">{{ w.start_date.strftime("%d %b") }} – {{ w.end_date.strftime("%d %b %Y") }}</p></div>
+      <div class="journey-week-controls">
+        {% if history.weeks|length > 1 %}
+        <form method="get" class="journey-picker">
+          <input type="hidden" name="tab" value="history">{% if member.cohort_id is defined %}<input type="hidden" name="cohort_id" value="{{ member.cohort_id }}">{% endif %}
+          <label for="journey-week">Review week</label>
+          <select id="journey-week" name="week">
+            {% for item in history.weeks|reverse %}<option value="{{ item.week_number }}" {% if item.week_number == w.week_number %}selected{% endif %}>Week {{ item.week_number }} · {{ item.start_date.strftime('%d %b') }}</option>{% endfor %}
+          </select><button type="submit">Show</button>
+        </form>
+        {% endif %}
+        <a class="today-link" href="?{{ cohort_q|default('') }}tab=week&week={{ w.week_number }}">View week →</a>
+      </div>
+    </div>
+    <div class="journey-columns">
+      <div class="journey-panel">
+        <h3>Daily habit history</h3>
+        <p class="fm-muted">Completed actions for each day</p>
+        <div class="progress-days">
+        {% for day in summary.days %}
+          {% set status = 'future' if day.future else 'none' if not day.due or not day.updates|default(0) else 'complete' if day.done == day.due else 'logged' %}
+          <div class="progress-day {{ status }}">
+            <small>{{ day.date.strftime('%a') }}</small><time datetime="{{ day.date.isoformat() }}">{{ day.date.strftime('%d %b') }}</time>
+            <strong>{{ 'Upcoming' if day.future else '—' if not day.due else 'No log' if status == 'none' else day.done ~ '/' ~ day.due }}</strong>
+          </div>
+        {% endfor %}
+        </div>
+        {% if summary.daily %}
+          <h4>Your daily habits</h4>
+          {% set elapsed = summary.days|rejectattr('future')|list|length %}
+          {% for habit in summary.daily %}
+            <div class="journey-habit">
+              <div><span>{{ habit.body }}</span><strong>{{ habit.week_count }} {{ 'day' if habit.week_count == 1 else 'days' }} completed</strong></div>
+              {% if elapsed %}<p class="habit-count">{{ habit.week_count }} of {{ elapsed }} days so far</p>{% endif %}
+              <div class="habit-dates" role="group" aria-label="Daily history for {{ habit.body }}">
+                {% for day in summary.days %}
+                  {% set state = 'future' if day.future else habit.day_states[loop.index0]|default('no log') if habit.day_states else 'no log' %}
+                  {% set label = {'done':'Completed', 'not done':'Not completed', 'no log':'No log', 'future':'Upcoming'}[state] %}
+                  <div class="habit-date">
+                    <span class="habit-state {{ state|replace(' ', '-') }}" role="img" aria-label="{{ day.date.strftime('%d %b') }}: {{ label }}" title="{{ day.date.strftime('%d %b') }}: {{ label }}">{{ '✓' if state == 'done' else '○' if state == 'not done' else '–' if state == 'no log' else '·' }}</span>
+                    <small aria-hidden="true">{{ day.date.strftime('%d %b') }}</small>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+          <p class="habit-legend"><span>✓ Completed</span><span>○ Not completed</span><span>– No log</span><span>· Upcoming</span></p>
+        {% else %}<p class="fm-muted">No daily habits assigned for this week.</p>{% endif %}
+        {% if summary.weekly or summary.once %}
+          <h4>Other commitments</h4>
+          {% for habit in summary.weekly %}<div class="journey-habit"><div><span>{{ habit.body }}</span><strong>{{ habit.count }}/{{ habit.target }}</strong></div></div>{% endfor %}
+          {% for habit in summary.once %}<div class="journey-habit"><div><span>{{ habit.body }}</span><strong>{{ 'Completed' if habit.count else 'Not yet completed' }}</strong></div></div>{% endfor %}
+        {% endif %}
+      </div>
+      <div class="journey-panel journey-reflections">
+        <h3>Weekly reflection</h3>
+        <div class="journey-reflection">
+          <h4>Your reflection</h4>
+          {% if ref and ref.reflection %}<p>{{ ref.reflection }}</p>{% else %}<p class="fm-muted">No reflection submitted yet.</p>{% endif %}
+        </div>
+        <div class="journey-response">
+          <h4>Sushma's response</h4>
+          {% if ref and ref.coach_comment %}<p>{{ ref.coach_comment }}</p>{% else %}<p class="fm-muted">{{ "Sushma hasn't replied yet." if ref and ref.reflection else "Your coach's feedback will appear here." }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="journey-empty"><h3>Every journey begins with a first step</h3><p class="fm-muted">Your progress will appear once the programme begins and your first week opens.</p></div>
+  {% endif %}
+</section>

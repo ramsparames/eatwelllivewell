@@ -7,6 +7,12 @@
 
 {% block content %}
 
+<style>
+.foundation-enrolment{border:1px solid #d9e4db;background:#f7faf7;border-radius:13px;padding:16px;margin:0 0 18px;display:grid;gap:9px;min-width:0}
+.foundation-enrolment h3{margin:0;font-size:16px;color:#315d3e}.foundation-enrolment p{margin:0;font-size:13px;line-height:1.5}
+.foundation-enrolment .coach-form{margin:0;gap:10px}.foundation-enrolment select{max-width:100%;width:100%;min-width:0}.foundation-enrolment .button{width:fit-content;max-width:100%;white-space:normal;text-align:center}
+.foundation-enrolment-status{font-size:13px;font-weight:750;color:#315d3e}.foundation-enrolment-error{padding:12px 16px;border:1px solid #e7c99b;border-radius:10px;color:#714b15;background:#fff6e6;margin:12px 0;overflow-wrap:anywhere}
+</style>
 <div class="lead-workspace">
 
     <div class="lead-workspace-header">
@@ -72,7 +78,15 @@
     </div>
 
 
-    {% if saved %}
+    {% if lead_update_error %}
+    <div class="foundation-enrolment-error" role="alert">{{ lead_update_error }} Lead details were not saved.</div>
+    {% endif %}
+    {% if enrolment_error %}
+    <div class="foundation-enrolment-error" role="alert">{{ enrolment_error }} No new enrolment was confirmed.</div>
+    {% endif %}
+    {% if enrolment_confirmed %}
+    <div class="save-banner" role="status">✓ Foundations enrolment confirmed — {{ assigned_cohort.name }}.</div>
+    {% elif saved %}
     <div class="save-banner">
         ✓ Lead details updated.
     </div>
@@ -127,6 +141,8 @@
                 ) }}
 
 
+                {% set foundation_data = lead.application_data or {} %}
+                {% set is_foundations = is_foundations|default(foundation_data.form_type == "foundations_application" or foundation_data.program == "Foundations") %}
                 <div class="lead-snapshot-grid">
 
                     <div class="snapshot-item">
@@ -150,6 +166,9 @@
                         </strong>
                     </div>
 
+                    {% if is_foundations %}
+                    <div class="snapshot-item snapshot-wide"><span>Readiness</span><strong>{{ foundation_data.readiness or "—" }}</strong></div>
+                    {% else %}
                     <div class="snapshot-item">
                         <span>Strength</span>
                         <strong>
@@ -164,10 +183,20 @@
                         </strong>
                     </div>
 
+                    {% endif %}
                 </div>
 
 
-                {% if lead.why_now
+                {% if is_foundations %}
+                  {% if lead.why_now or lead.success_goal or foundation_data.occupation or foundation_data.city or foundation_data.country %}
+                  <div class="lead-application-summary">
+                    {% for label,value in [('Goals',lead.success_goal),('Why now',lead.why_now),('Occupation',foundation_data.occupation),('City',foundation_data.city),('Country',foundation_data.country)] if value %}
+                    <div><span>{{ label }}</span><p>{{ value }}</p></div>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                  <p>Detailed goals and support needs are collected in private member onboarding after enrolment.</p>
+                {% elif lead.why_now
                     or lead.tried
                     or lead.success_goal
                     or lead.support_needed %}
@@ -217,9 +246,61 @@
                 ) }}
 
 
+                {% if is_foundations and foundations_application_id %}
+                <section class="foundation-enrolment" aria-label="Foundations enrolment">
+                    <h3>Foundations enrolment</h3>
+                    {% if assigned_cohort %}
+                        <p class="foundation-enrolment-status">✓ Enrolled · {{ assigned_cohort.name }}</p>
+                        <p>Starts {{ assigned_cohort.start_date.strftime('%d %b %Y') if assigned_cohort.start_date else '—' }}</p>
+                        {% if assigned_cohort.client_id and assigned_cohort.portal_enabled %}
+                            <p>Member portal is available. Open the member workspace to access and share the private portal link.</p>
+                        {% elif assigned_cohort.client_id and assigned_cohort.portal_exists %}
+                            <p>Portal access is disabled. Review it in the member workspace; confirmation does not re-enable it.</p>
+                        {% else %}
+                            <p>Member portal setup is incomplete. Complete the existing enrolment without taking another seat.</p>
+                        {% endif %}
+                        <a class="button button-primary" href="/dashboard/foundations?cohort_id={{ assigned_cohort.id }}{% if assigned_cohort.client_id %}&amp;member_id={{ assigned_cohort.client_id }}&amp;view=onboarding{% endif %}">{{ 'Open member workspace' if assigned_cohort.client_id else 'Open cohort workspace' }}</a>
+                        {% if not assigned_cohort.client_id or not assigned_cohort.portal_exists or effective_status != 'joined_foundations' %}
+                        <form method="post" action="/dashboard/leads/application/{{ foundations_application_id }}/confirm-foundations" class="coach-form">
+                            <input type="hidden" name="csrf" value="{{ enrolment_csrf }}">
+                            <input type="hidden" name="cohort_id" value="{{ assigned_cohort.id }}">
+                            <button type="submit" class="button button-primary">Complete enrolment setup</button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                        {% if effective_status == 'joined_foundations' %}
+                        <p class="foundation-enrolment-error">The lead stage says Joined Foundations, but there is no confirmed cohort enrolment. Confirm below only if she is joining.</p>
+                        {% endif %}
+                        {% set bookable = available_cohorts|selectattr('can_enrol')|list %}
+                        <p>Confirm when she has agreed to join and payment arrangements are settled. This reserves a seat, creates member access and sends a welcome email when enabled. It does not collect payment.</p>
+                        {% if available_cohorts %}
+                        <form method="post" action="/dashboard/leads/application/{{ foundations_application_id }}/confirm-foundations" class="coach-form">
+                            <input type="hidden" name="csrf" value="{{ enrolment_csrf }}">
+                            <div class="field">
+                                <label for="confirm-cohort">Choose cohort</label>
+                                <select id="confirm-cohort" name="cohort_id" required {% if not bookable %}disabled{% endif %}>
+                                    {% if bookable|length != 1 %}<option value="" selected disabled>Choose a cohort</option>{% endif %}
+                                    {% for c in available_cohorts %}
+                                    <option value="{{ c.id }}" {% if not c.can_enrol %}disabled{% elif bookable|length==1 %}selected{% endif %}>{{ c.name }} · {{ c.start_date.strftime('%d %b %Y') }} · {{ c.lifecycle }} · {% if c.seats_remaining is none %}{{ c.enrolled_count }} enrolled{% elif c.can_enrol %}{{ c.seats_remaining }} seat{{ '' if c.seats_remaining==1 else 's' }} left{% else %}Full{% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            {% if bookable %}<label for="legacy-payment">Payment confirmation</label><select id="legacy-payment" name="payment_status" required><option value="" selected disabled>Choose payment status</option><option value="paid">Payment received</option><option value="arranged">Payment arrangement agreed</option></select><button type="submit" class="button button-primary">Confirm enrolment</button>
+                            {% else %}<p>No seats available. Keep this lead for follow-up or create another cohort.</p>{% endif %}
+                        </form>
+                        {% else %}
+                        <p>No active or upcoming cohorts are available on the programme date.</p>
+                        {% endif %}
+                        {% if not bookable %}<a href="/dashboard/foundations" class="back-link">Manage Foundations cohorts →</a>{% endif %}
+                    {% endif %}
+                </section>
+                {% elif effective_status == 'joined_foundations' %}
+                <p class="foundation-enrolment-error">The lead stage says Joined Foundations, but no confirmed cohort enrolment was found. Review the application before confirming membership.</p>
+                {% endif %}
+
                 <form
                     method="post"
-                    action="/dashboard/leads/{{ lead_type }}/{{ lead_id }}/update"
+                    action="/dashboard/leads/{% if lead_type == 'assessment' and foundations_application_id %}application/{{ foundations_application_id }}{% else %}{{ lead_type }}/{{ lead_id }}{% endif %}/update"
                     class="coach-form"
                 >
 
@@ -261,12 +342,14 @@
                                 Follow Up Later
                             </option>
 
-                            <option
-                                value="joined_foundations"
-                                {% if effective_status == "joined_foundations" %}selected{% endif %}
-                            >
-                                Joined Foundations
-                            </option>
+                            {% if is_foundations and effective_status == 'foundations_accepted' %}
+                            <option value="foundations_accepted" selected>Foundations Accepted</option>
+                            {% elif is_foundations and effective_status == 'foundations_payment_pending' %}
+                            <option value="foundations_payment_pending" selected>Foundations Payment Pending</option>
+                            {% endif %}
+                            {% if effective_status == "joined_foundations" %}
+                            <option value="joined_foundations" {% if effective_status == "joined_foundations" %}selected{% endif %}>Joined Foundations</option>
+                            {% endif %}
 
                             <option
                                 value="joined_transformation"
@@ -658,7 +741,9 @@
     const saved =
         localStorage.getItem(storageKey);
 
-    if (
+    if ({{ 'true' if enrolment_confirmed or enrolment_error else 'false' }}) {
+        activate("overview");
+    } else if (
         saved
         && panels.some(
             (panel) =>
