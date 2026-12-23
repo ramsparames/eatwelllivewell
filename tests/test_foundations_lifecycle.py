@@ -38,6 +38,60 @@ class LifecycleTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_new_cohort(name,start,capacity,date(2027,5,10))
 
+    def test_overlapping_cohorts_have_independent_completion_dates(self):
+        other_start=date(2027,3,15)
+        actual=date(2026,12,23)
+        for start in (START,other_start):
+            self.assertEqual(validate_new_cohort("Another cohort",start.isoformat(),10,actual)[1],start)
+        self.assertLess(other_start,end_date(START))
+        shared=date(2027,4,5)
+        self.assertEqual(cohort_status(START,shared),"Active")
+        self.assertEqual(cohort_status(other_start,shared),"Active")
+        self.assertEqual((shared-START).days//7+1,12)
+        self.assertEqual((shared-other_start).days//7+1,4)
+        self.assertEqual(cohort_status(START,date(2027,5,10)),"Completed")
+        self.assertEqual(cohort_status(other_start,date(2027,5,10)),"Active")
+        self.assertEqual(end_date(other_start),date(2027,7,4))
+
+    def test_create_route_uses_real_calendar_not_simulated_graduation_date(self):
+        source=Path(__file__).resolve().parents[1]/"app/coach/foundations.py"
+        node=next(n for n in ast.parse(source.read_text()).body if isinstance(n,ast.FunctionDef) and n.name=="foundations_create_cohort")
+        node.decorator_list=[]
+        class HTTPError(Exception):
+            def __init__(self,status_code,detail=""): self.status_code=status_code
+        create=MagicMock(return_value=2)
+        csrf_check=MagicMock()
+        ns=dict(Request=object,Form=lambda x:x,HTTPException=HTTPError,
+                coach_is_logged_in=lambda req:req.auth,_check_cohort_csrf=csrf_check,
+                validate_new_cohort=validate_new_cohort,create_cohort=create,
+                real_today=lambda:date(2026,12,23),today_ist=lambda:date(2027,5,10),
+                _coach_redirect=lambda cohort:cohort["id"])
+        exec(compile(ast.Module(body=[node],type_ignores=[]),str(source),"exec"),ns)
+        create_route=ns[node.name]
+        request=SimpleNamespace(auth=True)
+        self.assertEqual(create_route(request,"March","2027-03-15",10,1,"csrf"),2)
+        create.assert_called_once_with("March",date(2027,3,15),10,1)
+        csrf_check.assert_called_once_with(request,"csrf")
+        with self.assertRaises(HTTPError) as err:
+            create_route(request,"Past","2026-12-22",10,1,"csrf")
+        self.assertEqual(err.exception.status_code,400)
+        request.auth=False
+        with self.assertRaises(HTTPError) as err:
+            create_route(request,"Another","2027-03-15",10,1,"csrf")
+        self.assertEqual(err.exception.status_code,403)
+        self.assertEqual(create.call_count,1)
+
+    def test_creation_form_uses_actual_calendar_date_in_test_mode(self):
+        root=Path(__file__).resolve().parents[1]
+        env=Environment(loader=FileSystemLoader(root/"templates"),autoescape=select_autoescape())
+        html=env.get_template("coach/_foundations_create_cohort.html").render(
+            cohort=COHORT,cohorts=[COHORT],today=date(2027,5,10),
+            cohort_creation_min=date(2026,12,23),cohort_csrf="test",
+            test_clock=SimpleNamespace(enabled=True))
+        self.assertIn('min="2026-12-23"',html)
+        self.assertNotIn('min="2027-05-10"',html)
+        self.assertIn("Cohorts can run at the same time",html)
+
     def test_graduation_summary_does_not_count_future_data_or_invent_completion(self):
         week={"week_number":1}
         days=[dict(done=2,updates=2,due=2,future=False),dict(done=0,updates=1,due=2,future=False),
@@ -75,11 +129,11 @@ class LifecycleTest(unittest.TestCase):
         cur=db.get_connection.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
         cur.fetchone.side_effect=[{"id":1},{"n":16},{"id":2}]
         with patch.dict(sys.modules,{"app.database":db}):
-            self.assertEqual(create_cohort("May",SECOND["start_date"],10,1),2)
+            self.assertEqual(create_cohort("March",date(2027,3,15),10,1),2)
         inserts=[call.args for call in cur.execute.call_args_list if "INSERT INTO" in call.args[0]]
         self.assertEqual(len(inserts),5)
         week_insert=next(c for c in inserts if "INSERT INTO foundations_weeks" in c[0])
-        self.assertEqual(week_insert[1],(2,SECOND["start_date"],SECOND["start_date"],1))
+        self.assertEqual(week_insert[1],(2,date(2027,3,15),date(2027,3,15),1))
         self.assertNotIn("session_url",week_insert[0])
         self.assertNotIn("published",week_insert[0])
         for sql,params in inserts:

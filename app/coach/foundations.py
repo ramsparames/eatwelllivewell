@@ -11,7 +11,7 @@ from app.foundations_cohorts import (list_cohorts, create_cohort, choose_cohort,
     graduation_available, graduation_summary, graduation_habits, graduation_review_status,
     validate_new_cohort, cohort_graduations, save_graduation_message, reopen_graduation_reflection,
     GRADUATION_QUESTIONS)
-from app.foundations_test_clock import clock_state, date_range, save_test_date, test_mode_enabled, validate_test_date
+from app.foundations_test_clock import clock_state, real_today, date_range, save_test_date, test_mode_enabled, validate_test_date
 from app.foundations_onboarding import get_cohort_onboarding, onboarding_state
 from app.foundations_sessions import (SESSION_SLOTS, validate_sessions, save_sessions,
     has_session_schedule, session_copy_options, copied_sessions, session_copy_revision,
@@ -126,6 +126,7 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
             "active_nav": "foundations",
             "cohort": cohort, "cohorts": _cohort_choices(cohorts,today),
             "cohort_csrf": _cohort_csrf(request), "completed": completed,
+            "cohort_creation_min": clock.actual,
             "cohort_status": cohort_status(cohort["start_date"],today) if cohort else "",
             "programme_end": end_date(cohort["start_date"]) if cohort else None,
             "can_graduate": can_graduate, "graduation_questions": GRADUATION_QUESTIONS,
@@ -184,7 +185,7 @@ def foundations_create_cohort(request: Request, name: str=Form(...), start_date:
         raise HTTPException(403)
     _check_cohort_csrf(request,csrf)
     try:
-        name,start,capacity=validate_new_cohort(name,start_date,capacity,today_ist())
+        name,start,capacity=validate_new_cohort(name,start_date,capacity,real_today())
         cid=create_cohort(name,start,capacity,source_id)
     except ValueError as exc:
         raise HTTPException(400,detail=str(exc)) from exc

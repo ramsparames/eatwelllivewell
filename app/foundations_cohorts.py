@@ -29,7 +29,8 @@ def choose_cohort(cohorts, requested):
     return next((c for c in cohorts if str(c["id"]) == str(requested)), None)
 
 
-def validate_new_cohort(name, start, capacity, today):
+def validate_new_cohort(name, start, capacity, actual_today):
+    """New cohorts may overlap; only the real calendar date limits backdating."""
     name = name.strip()
     if not name or len(name) > 120:
         raise ValueError("Enter a cohort name (1–120 characters).")
@@ -37,8 +38,8 @@ def validate_new_cohort(name, start, capacity, today):
         start = date.fromisoformat(start)
     except (ValueError, TypeError) as exc:
         raise ValueError("Choose a valid start date.") from exc
-    if start < today:
-        raise ValueError("Choose a start date today or later.")
+    if start < actual_today:
+        raise ValueError("Choose a start date on or after today’s actual calendar date.")
     if not 1 <= capacity <= 100:
         raise ValueError("Capacity must be between 1 and 100.")
     return name, start, capacity
