@@ -8,7 +8,9 @@ from app.auth import coach_is_logged_in
 from app.coach.leads import lead_enrolment_context
 from app.database import (
     get_transformation_interests,
+    get_clarity_appointment_for_interest,
     get_pending_paid_transformation_interests,
+    get_pending_international_interests,
     get_transformation_interest_payment,
     upsert_clarity_call_appointment,
     get_all_leads,
@@ -38,6 +40,7 @@ from app.transformation_interest import (
     make_interest_application_token,
     qualify_transformation_interest_if_ready,
     CLARITY_CALENDAR_ID,
+    reconcile_paid_interest_from_synamate,
 )
 from app.admin_recovery import (
     can_manually_recover,
@@ -52,6 +55,35 @@ templates: Jinja2Templates | None = None
 def set_templates(template_engine: Jinja2Templates) -> None:
     global templates
     templates = template_engine
+
+
+def _lead_submission_sort_key(lead):
+    value = lead.get("submitted_at") or lead.get("application_submitted_at") or lead.get("assessment_submitted_at")
+    if isinstance(value, datetime):
+        return (value if value.tzinfo else value.replace(tzinfo=timezone.utc)).timestamp()
+    if isinstance(value, date):
+        return datetime.combine(value, datetime.min.time(), tzinfo=timezone.utc).timestamp()
+    return float("-inf")
+
+
+def _enquiry_source_label(source):
+    raw = (source or "").strip().lower()
+    region = "India"
+    channel = raw
+    if raw.startswith(("international:", "international-v2:")):
+        region = "International"
+        channel = raw.split(":", 1)[1]
+    elif raw.startswith("india:"):
+        channel = raw.split(":", 1)[1]
+    labels = {
+        "meta": "Meta Ads", "facebook": "Facebook", "fb": "Facebook",
+        "instagram": "Instagram", "ig": "Instagram", "google": "Google",
+        "google_ads": "Google Ads", "whatsapp": "WhatsApp",
+        "assessment": "Via assessment", "direct": "Direct enquiry",
+        "referral": "Referral", "linkedin": "LinkedIn",
+        "": "Source not recorded",
+    }
+    return region + " · " + labels.get(channel, channel.replace("_", " ").replace("-", " ").title())
 
 
 @router.get("/dashboard/leads", response_class=HTMLResponse)
@@ -70,7 +102,10 @@ def dashboard(
         raise RuntimeError("Templates are not configured")
 
     all_leads = get_all_leads()
+    for pending in get_pending_international_interests():
+        qualify_transformation_interest_if_ready(interest_id=pending['id'])
     transformation_interests = get_transformation_interests()
+    pending_international_interests = get_pending_international_interests()
     pending_paid_interests = get_pending_paid_transformation_interests()
     today = date.today()
 
@@ -328,7 +363,7 @@ def dashboard(
                     or interest.get("name")
                     or "Lead"
                 ),
-                "email": interest.get("application_email"),
+                "email": interest.get("application_email") or interest.get("email"),
                 "phone": (
                     interest.get("application_phone")
                     or interest.get("phone")
@@ -344,7 +379,7 @@ def dashboard(
                 "application_status": interest.get("application_status"),
                 "has_application": has_application,
                 "application_source": ("enquiry" if has_application else (interest.get("source") or "direct")),
-                "source": interest.get("source") or "direct",
+                "source": interest.get("source"),
                 "follow_up_date": None,
                 "application_follow_up_date": None,
                 "submitted_at": (
@@ -373,6 +408,10 @@ def dashboard(
     ]
 
     display_leads = current_assessment_leads + interest_lead_rows
+    for lead in display_leads:
+        if lead.get("lead_type") == "interest" or lead.get("source") and lead.get("interest_id"):
+            lead["source_label"] = _enquiry_source_label(lead.get("source"))
+    display_leads.sort(key=_lead_submission_sort_key, reverse=True)
 
     # Unified pipeline: summary counts must match the leads shown below.
     total_leads = len(display_leads)
@@ -412,6 +451,9 @@ def dashboard(
                 lead.get("strength"),
                 lead.get("status"),
                 lead.get("application_status"),
+                lead.get("source"),
+                lead.get("source_label"),
+                lead.get("application_source"),
             ]
 
             searchable_text = " ".join(
@@ -467,6 +509,7 @@ def dashboard(
             "priority_applicants": priority_applicants,
             "transformation_interests": transformation_interests,
             "pending_paid_interests": pending_paid_interests,
+            "pending_international_interests": pending_international_interests,
             "recovery_result": recovery,
             "new_lead_items": new_lead_items,
             "application_leads": application_leads,
@@ -544,11 +587,19 @@ def transformation_interest_profile(
             detail="Transformation enquiry not found",
         )
 
+    appointment = get_clarity_appointment_for_interest(interest_id, CLARITY_CALENDAR_ID)
+    if appointment:
+        appointment = dict(appointment)
+        appointment["manual_recovery"] = str(appointment.get("external_appointment_id") or "").startswith("manual-recovery:")
+        appointment["local_start_time"] = appointment["start_time"].astimezone(ZoneInfo("Asia/Kolkata"))
+        appointment["upcoming"] = appointment["start_time"] >= datetime.now(timezone.utc)
     return templates.TemplateResponse(
         "transformation_interest.html",
         {
             "request": request,
             "interest": interest,
+            "appointment": appointment,
+            "source_label": _enquiry_source_label(interest.get("source")),
         },
     )
 
@@ -1309,3 +1360,17 @@ def transformation_interest_application_link(
     <script>function copyLink(){{navigator.clipboard.writeText(document.getElementById('application-link').innerText).then(function(){{document.getElementById('done').textContent='Application form link copied.'}}).catch(function(){{document.getElementById('done').textContent='Copy failed. Select the link and copy it manually.'}})}}</script>
     </body></html>
     """)
+
+@router.post("/dashboard/leads/interest/{interest_id}/reconcile-international")
+def reconcile_international_booking(request: Request,interest_id: int):
+    if not coach_is_logged_in(request):
+        return RedirectResponse("/coach/login",status_code=303)
+    interest=get_transformation_interest_by_id(interest_id)
+    if not interest or not str(interest.get("source") or "").startswith(("international:", "international-v2:")):
+        raise HTTPException(404)
+    if interest.get("status")!="pending":
+        return RedirectResponse("/dashboard/leads?recovery=already_qualified",303)
+    qualified=qualify_transformation_interest_if_ready(interest_id=interest_id)
+    if not qualified and reconcile_paid_interest_from_synamate(interest):
+        qualified=qualify_transformation_interest_if_ready(interest_id=interest_id)
+    return RedirectResponse("/dashboard/leads?recovery="+("recovered" if qualified else "no_booking"),303)

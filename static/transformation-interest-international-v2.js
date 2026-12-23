@@ -98,7 +98,8 @@
       const thankYouPath =
         "/transformation-interest-international-thank-you" +
         "?interest_id=" + encodeURIComponent(String(data.interest_id)) +
-        "&name=" + encodeURIComponent(payload.name);
+        "&name=" + encodeURIComponent(payload.name) +
+        "&booking_token=" + encodeURIComponent(data.booking_token);
       window.location.assign(thankYouPath);
     } catch (error) {
       console.error("International v2 enquiry submission failed:", error);

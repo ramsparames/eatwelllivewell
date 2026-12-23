@@ -4024,7 +4024,7 @@ def promote_transformation_interest_if_qualified(
     interest_id: int | None,
     phone: str | None,
     clarity_calendar_id: str,
-) -> dict[str, Any] | None:
+) -> list[dict[str, Any]]:
     """Promote a transformation enquiry only after its required qualification.
 
     India:
@@ -4043,9 +4043,14 @@ def promote_transformation_interest_if_qualified(
                 SET status = 'new',
                     updated_at = NOW()
                 WHERE i.status = 'pending'
-                  AND i.id = %s::bigint
+                  AND (
+                      (%s::bigint IS NOT NULL AND i.id = %s::bigint)
+                      OR (%s::bigint IS NULL AND %s::text <> ''
+                          AND regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g') = %s::text)
+                  )
                   AND (
                       i.source LIKE 'international:%%'
+                      OR i.source LIKE 'international-v2:%%'
                       OR EXISTS (
                           SELECT 1
                           FROM transformation_interest_payments AS p
@@ -4059,7 +4064,7 @@ def promote_transformation_interest_if_qualified(
                       WHERE c.calendar_id = %s::text
                         AND c.created_at >= i.submitted_at
                         AND lower(COALESCE(c.appointment_status, ''))
-                            NOT IN ('cancelled', 'canceled')
+                            NOT IN ('cancelled', 'canceled', 'invalid')
                         AND (
                             regexp_replace(COALESCE(c.phone, ''), '[^0-9]', '', 'g')
                             =
@@ -4091,10 +4096,55 @@ def promote_transformation_interest_if_qualified(
                     i.why_now,
                     i.source
                 """,
-                (interest_id, clarity_calendar_id),
+                (interest_id, interest_id, interest_id, ''.join(ch for ch in (phone or '') if ch.isdigit()), ''.join(ch for ch in (phone or '') if ch.isdigit()), clarity_calendar_id),
             )
-            row = cursor.fetchone()
+            rows = cursor.fetchall()
 
         connection.commit()
 
-    return row
+    return rows
+
+def get_pending_international_interests() -> list[dict[str, Any]]:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id,name,email,phone,source,status,submitted_at
+                FROM transformation_interest_leads
+                WHERE status='pending'
+                AND (source LIKE 'international:%%' OR source LIKE 'international-v2:%%')
+                ORDER BY submitted_at DESC
+            """)
+            return cursor.fetchall()
+
+def get_clarity_appointment_for_interest(interest_id: int, calendar_id: str):
+    """Use the enquiry's contact and booking window; prefer the next real call."""
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT c.*
+                FROM clarity_call_appointments c
+                JOIN transformation_interest_leads i ON i.id = %s
+                WHERE c.calendar_id = %s
+                  AND c.created_at >= i.submitted_at
+                  AND COALESCE(LOWER(c.appointment_status),'') NOT IN ('cancelled','canceled','invalid')
+                  AND (
+                    (NULLIF(TRIM(i.email),'') IS NOT NULL AND LOWER(TRIM(c.email)) = LOWER(TRIM(i.email)))
+                    OR (
+                        NULLIF(regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g'),'') IS NOT NULL
+                        AND (
+                            regexp_replace(COALESCE(c.phone,''),'[^0-9]','','g') = regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g')
+                            OR (length(regexp_replace(COALESCE(c.phone,''),'[^0-9]','','g')) >= 10
+                                AND length(regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g')) >= 10
+                                AND right(regexp_replace(COALESCE(c.phone,''),'[^0-9]','','g'),10)
+                                    = right(regexp_replace(COALESCE(i.phone,''),'[^0-9]','','g'),10))
+                        )
+                    )
+                  )
+                ORDER BY
+                    CASE WHEN c.external_appointment_id LIKE 'manual-recovery:%%' THEN 1 ELSE 0 END,
+                    CASE WHEN c.start_time >= NOW() THEN 0 ELSE 1 END,
+                    CASE WHEN c.start_time >= NOW() THEN c.start_time END ASC,
+                    c.start_time DESC
+                LIMIT 1
+            """, (interest_id, calendar_id))
+            return cursor.fetchone()

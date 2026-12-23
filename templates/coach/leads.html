@@ -222,7 +222,7 @@
   </section>
 
   {% if recovery_result == "recovered" %}
-    <div class="recovery-alert success">Booking recovered. The paid Transformation interest has been qualified and moved into Leads.</div>
+    <div class="recovery-alert success">Booking recovered. The Transformation interest has been qualified and moved into Leads.</div>
   {% elif recovery_result == "payment_missing" %}
     <div class="recovery-alert warning">Recovery was blocked because the Transformation interest is not marked paid.</div>
   {% elif recovery_result == "already_qualified" %}
@@ -231,44 +231,20 @@
     <div class="recovery-alert warning">The recovery record was created, but qualification did not complete. Check the booking/payment record before trying again.</div>
   {% endif %}
 
-  {% if pending_paid_interests %}
-  <section class="leads-panel recovery-panel" id="booking-recovery">
-    <div class="panel-heading">
-      <div>
-        <h2>Recovery needed</h2>
-        <p>Paid Transformation interests still waiting for a local Clarity Call confirmation.</p>
-      </div>
-      <span class="panel-count">{{ pending_paid_interests|length }}</span>
-    </div>
-    <div class="recovery-list">
-      {% for interest in pending_paid_interests %}
-      <div class="recovery-row">
-        <div>
-          <strong>{{ interest.name }}</strong>
-          <span>{{ interest.phone }} · Payment received{% if interest.paid_at %} · {{ interest.paid_at.strftime('%d %b %Y') }}{% endif %}</span>
-        </div>
-        <form class="recovery-form" method="post" action="/dashboard/leads/interest/{{ interest.id }}/recover-booking" onsubmit="return confirm('Only confirm this if you can see this person's Clarity Call booked in Synamate. This will qualify the paid interest and add it to Leads.');">
-          <button class="lead-button secondary" type="submit">Confirm booked in Synamate</button>
-        </form>
-      </div>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-
+  {% if recovery_result == "no_booking" %}<div class="recovery-alert warning">No matching booking could be verified. Check the phone number, calendar and Synamate connection.</div>{% endif %}
   <!-- Master pipeline -->
   <section class="leads-panel all-leads-panel" id="all-leads">
     <div class="all-leads-toolbar">
       <div class="all-leads-title">
         <h2>All leads</h2>
-        <p>Search the full pipeline or filter by where someone is in the journey.</p>
+        <p>Most recent submissions first. Search or filter by stage or source.</p>
       </div>
 
       <form class="lead-search" method="get" action="/dashboard/leads">
         <input type="search"
                name="q"
                value="{{ search_query or '' if search_query is defined else '' }}"
-               placeholder="Search name, phone, email or status">
+               placeholder="Search name, phone, email, status or source">
         <button type="submit">Search</button>
         {% if search_query is defined and search_query %}
           <a href="/dashboard/leads">Clear</a>
@@ -327,15 +303,13 @@
               <small class="lead-badge">
                 {% if row_type == "interest" %}
                   Transformation enquiry
-{% if lead.source == "assessment" %}
-<span class="lead-source">Via assessment</span>
-{% else %}
-<span class="lead-source">Direct enquiry</span>
-{% endif %}
+<span class="lead-source">{{ lead.source_label }}</span>
                 {% elif lead.has_application %}
                   {% if lead.application_source == "foundations" %}Foundations application{% else %}Transformation application{% endif %}
-                  {% if lead.application_source %}
-                    · Source: {{ lead.application_source|title }}
+                  {% if lead.source_label %}
+                    <span class="lead-source">{{ lead.source_label }}</span>
+                  {% elif lead.application_source %}
+                    <span class="lead-source">{{ {"event":"Via event","enquiry":"Via enquiry","assessment":"Via assessment","direct":"Direct application"}.get(lead.application_source, lead.application_source|title) }}</span>
                   {% endif %}
                 {% else %}
                   Assessment
