@@ -387,6 +387,8 @@
         {% elif saved %}<div class="lp-success" role="status">✓ Lead details updated.</div>{% endif %}
         {% if enrolment_error %}<div class="lp-error" role="alert">{{ enrolment_error }} No new enrolment was confirmed.</div>{% endif %}
         {% if lead_update_error %}<div class="lp-error" role="alert">{{ lead_update_error }} Lead details were not saved.</div>{% endif %}
+        {% if foundations_ops_notice %}<div class="lp-success" role="status">{{ foundations_ops_notice }}</div>{% endif %}
+        {% if foundations_ops_error %}<div class="lp-error" role="alert">{{ foundations_ops_error }}</div>{% endif %}
         <div class="lp-head"><div><span>Lead management</span><h2>Next step</h2><p>Keep status, follow-up and coaching notes together.</p></div></div>
         {% if next_clarity_call %}
         <div class="lp-booking"><strong>Clarity Call booked</strong><p>{{ next_clarity_call.local_start_time.strftime("%d %b %Y · %I:%M %p") }}{% if next_clarity_call.meeting_location %} · {{ next_clarity_call.meeting_location }}{% endif %}</p></div>
@@ -415,12 +417,54 @@
                     <button type="submit" class="lp-save">Complete enrolment setup</button>
                 </form>
                 {% endif %}
+                <details style="margin-top:12px">
+                    <summary>Payment · {{ {'paid':'Received','arranged':'Arrangement agreed'}.get(assigned_cohort.payment_status|default('unrecorded'), 'Not recorded') }}</summary>
+                    <form method="post" action="/dashboard/leads/application/{{ foundations_application_id }}/foundations-payment">
+                        <input type="hidden" name="csrf" value="{{ enrolment_csrf }}">
+                        <input type="hidden" name="cohort_id" value="{{ assigned_cohort.id }}">
+                        <div class="lp-field">
+                            <label for="update-payment">Payment status</label>
+                            <select id="update-payment" name="payment_status" required>
+                                <option value="" disabled {% if assigned_cohort.payment_status not in ['paid','arranged'] %}selected{% endif %}>Choose payment status</option>
+                                <option value="paid" {% if assigned_cohort.payment_status=='paid' %}selected{% endif %}>Payment received</option>
+                                <option value="arranged" {% if assigned_cohort.payment_status=='arranged' %}selected{% endif %}>Payment arrangement agreed</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="lp-save">Save payment record</button>
+                    </form>
+                </details>
+                <div style="border-top:1px solid #d4e4d7;margin-top:12px;padding-top:10px">
+                    <h3>Welcome email</h3>
+                    {% set email_status = assigned_cohort.email_status|default(none) %}
+                    {% set email_labels = {'sent':'Sent to email provider','failed':'Failed — retry available','test_sent':'Test email sent to test inbox','suppressed':'Suppressed — no email sent','sending':'Sending / outcome pending','unknown':'Outcome unknown'} %}
+                    <p><strong>{{ 'Pending — not yet sent' if assigned_cohort.welcome_pending else email_labels.get(email_status, 'Not sent / not recorded') }}</strong>{% if assigned_cohort.email_attempted_at %} · {{ assigned_cohort.email_attempted_at.strftime('%d %b %Y') }}{% endif %}</p>
+                    {% if email_status == 'sent' %}<p>Accepted by the provider; inbox delivery is not verified.</p>{% elif email_status == 'sending' %}<p>If the status has not changed after two minutes, refresh and retry.</p>{% endif %}
+                    {% if assigned_cohort.client_id and assigned_cohort.portal_enabled %}
+                    <form method="post" action="/dashboard/leads/application/{{ foundations_application_id }}/foundations-welcome">
+                        <input type="hidden" name="csrf" value="{{ enrolment_csrf }}">
+                        <input type="hidden" name="cohort_id" value="{{ assigned_cohort.id }}">
+                        <input type="hidden" name="expected_attempt_id" value="{{ assigned_cohort.email_attempt_id or 0 }}">
+                        <button type="submit" class="lp-save">{{ 'Resend welcome email' if email_status in ['sent','test_sent'] else 'Retry welcome email' if email_status in ['failed','sending','unknown'] else 'Send welcome email' }}</button>
+                    </form>
+                    <p>The same private portal link is sent to the member. No second seat is reserved.</p>
+                    {% else %}<p>Complete portal setup or restore access before sending.</p>{% endif %}
+                </div>
+                <details style="margin-top:12px">
+                    <summary>Withdraw member</summary>
+                    <p>This releases her seat and removes access to this cohort. Her coaching history and other memberships remain intact. No refund or email is sent automatically.</p>
+                    <form method="post" action="/dashboard/leads/application/{{ foundations_application_id }}/foundations-withdraw">
+                        <input type="hidden" name="csrf" value="{{ enrolment_csrf }}">
+                        <input type="hidden" name="cohort_id" value="{{ assigned_cohort.id }}">
+                        <label style="display:flex;gap:7px;font-size:12px;align-items:start"><input type="checkbox" name="confirm_withdrawal" value="true" required> I confirm she has withdrawn from this cohort.</label>
+                        <button type="submit" class="lp-save" style="background:#80501c">Withdraw and release seat</button>
+                    </form>
+                </details>
             {% else %}
                 {% if display_status == 'joined_foundations' %}
                 <p class="lp-error">The lead stage says Joined Foundations, but there is no confirmed cohort enrolment. Confirm below only if she is joining.</p>
                 {% endif %}
                 {% set bookable = available_cohorts|selectattr('can_enrol')|list %}
-                <p>Confirm when she has agreed to join and payment arrangements are settled. This reserves a seat and creates member access. It does not charge her or send an email.</p>
+                <p>Confirm once she has agreed to join. This reserves her seat, creates member access and sends her a personal welcome email when sending is enabled. No payment is collected automatically.</p>
                 {% if available_cohorts %}
                 <form method="post" action="/dashboard/leads/application/{{ foundations_application_id }}/confirm-foundations">
                     <input type="hidden" name="csrf" value="{{ enrolment_csrf }}">
@@ -433,7 +477,16 @@
                             {% endfor %}
                         </select>
                     </div>
-                    {% if bookable %}<button type="submit" class="lp-save">Confirm enrolment</button>
+                    {% if bookable %}
+                    <div class="lp-field">
+                        <label for="confirm-payment">Payment confirmation</label>
+                        <select id="confirm-payment" name="payment_status" required>
+                            <option value="" selected disabled>Choose payment status</option>
+                            <option value="paid">Payment received</option>
+                            <option value="arranged">Payment arrangement agreed</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="lp-save">Confirm enrolment</button>
                     {% else %}<p>No seats available. Keep this lead for follow-up or create another cohort.</p>{% endif %}
                 </form>
                 {% else %}

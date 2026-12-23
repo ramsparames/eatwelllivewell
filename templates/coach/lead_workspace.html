@@ -272,7 +272,7 @@
                         <p class="foundation-enrolment-error">The lead stage says Joined Foundations, but there is no confirmed cohort enrolment. Confirm below only if she is joining.</p>
                         {% endif %}
                         {% set bookable = available_cohorts|selectattr('can_enrol')|list %}
-                        <p>Confirm when she has agreed to join and payment arrangements are settled. This reserves a seat and creates member access. It does not charge her or send an email.</p>
+                        <p>Confirm when she has agreed to join and payment arrangements are settled. This reserves a seat, creates member access and sends a welcome email when enabled. It does not collect payment.</p>
                         {% if available_cohorts %}
                         <form method="post" action="/dashboard/leads/application/{{ foundations_application_id }}/confirm-foundations" class="coach-form">
                             <input type="hidden" name="csrf" value="{{ enrolment_csrf }}">
@@ -285,7 +285,7 @@
                                     {% endfor %}
                                 </select>
                             </div>
-                            {% if bookable %}<button type="submit" class="button button-primary">Confirm enrolment</button>
+                            {% if bookable %}<label for="legacy-payment">Payment confirmation</label><select id="legacy-payment" name="payment_status" required><option value="" selected disabled>Choose payment status</option><option value="paid">Payment received</option><option value="arranged">Payment arrangement agreed</option></select><button type="submit" class="button button-primary">Confirm enrolment</button>
                             {% else %}<p>No seats available. Keep this lead for follow-up or create another cohort.</p>{% endif %}
                         </form>
                         {% else %}

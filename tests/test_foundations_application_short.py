@@ -42,7 +42,7 @@ class ShortApplicationTest(TestCase):
                 _verify_form_token=lambda *a:True,_rate_limit=lambda *a,**k:True,
                 _client_ip=lambda r:"test",save_application=save,add_lead_event=Mock(),
                 send_foundations_application_notification=notify,
-                send_foundations_application_confirmation=Mock())
+                send_foundations_application_confirmation=Mock(return_value=("suppressed",None)))
         exec(compile(ast.Module(body=[node],type_ignores=[]),"application.py","exec"),ns)
         submission=SimpleNamespace(name="Maya",email="maya@example.com",phone="0000000001",
                                    age_range="45–49",readiness="Ready to start",consent=True,
@@ -52,6 +52,9 @@ class ShortApplicationTest(TestCase):
         self.assertEqual(saved["success_goal"],"")
         self.assertEqual(saved["application_data"]["readiness"],"Ready to start")
         self.assertEqual(notify.call_args.kwargs["readiness"],"Ready to start")
+        ns["send_foundations_application_confirmation"].assert_called_once_with(
+            recipient_email="maya@example.com",name="Maya",application_id=9)
+        self.assertEqual(ns["add_lead_event"].call_args.kwargs["title"],"Foundations acknowledgement suppressed")
 
     def test_notification_shows_readiness_and_omits_unanswered_questions(self):
         tree=ast.parse((ROOT/"app/email.py").read_text())

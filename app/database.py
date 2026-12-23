@@ -409,6 +409,28 @@ def create_database() -> None:
                 ADD COLUMN IF NOT EXISTS client_id INTEGER REFERENCES clients(id) ON DELETE SET NULL
                 """
             )
+            # Additive operational metadata. Existing enrolments retain all
+            # access and history and have unrecorded payment / welcome status.
+            cursor.execute("""
+                ALTER TABLE foundations_enrollments
+                ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'unrecorded',
+                ADD COLUMN IF NOT EXISTS payment_confirmed_at TIMESTAMPTZ,
+                ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ,
+                ADD COLUMN IF NOT EXISTS welcome_pending BOOLEAN NOT NULL DEFAULT FALSE
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS foundations_welcome_attempts (
+                    id BIGSERIAL PRIMARY KEY,
+                    enrollment_id BIGINT NOT NULL REFERENCES foundations_enrollments(id) ON DELETE CASCADE,
+                    request_key TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'sending',
+                    started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    finished_at TIMESTAMPTZ,
+                    provider_id TEXT
+                )
+            """)
+            cursor.execute("""CREATE INDEX IF NOT EXISTS foundations_welcome_attempts_enrollment
+                ON foundations_welcome_attempts(enrollment_id, id DESC)""")
             cursor.execute(
                 """
                 CREATE TABLE IF NOT EXISTS foundations_onboarding (
@@ -2154,7 +2176,8 @@ def get_foundations_cohort_members(cohort_id: int) -> list[dict[str, Any]]:
                 SELECT
                     e.id AS enrollment_id,
                     e.status AS enrollment_status,
-                    e.enrolled_at,
+                    e.enrolled_at, e.withdrawn_at, e.payment_status, e.payment_confirmed_at,
+                    e.welcome_pending,
                     a.id AS application_id,
                     a.name,
                     a.email,
@@ -2213,11 +2236,11 @@ def _provision_foundations_client(cursor, application_id, start_date, client_id=
     return client_id
 
 
-def _enroll_foundations(cursor, application_id: int, cohort_name: str) -> bool:
+def _enroll_foundations(cursor, application_id: int, cohort_name: str, payment_status: str = "") -> bool:
     # Serialize all enrolment attempts for this cohort: checking capacity
     # without locking permits concurrent coaches to oversell the last seat.
     cursor.execute(
-        "SELECT id, capacity, start_date FROM foundations_cohorts WHERE name = %s FOR UPDATE",
+        "SELECT id, capacity, start_date FROM foundations_cohorts WHERE name = %s AND program='foundations' FOR UPDATE",
         (cohort_name,),
     )
     cohort = cursor.fetchone()
@@ -2237,6 +2260,8 @@ def _enroll_foundations(cursor, application_id: int, cohort_name: str) -> bool:
         raise ValueError("This email is already enrolled in Foundations.")
     own = next((row for row in matches if row["application_id"] == application_id), None)
     if not own or own["status"] != "enrolled":
+        if payment_status not in {"paid", "arranged"}:
+            raise ValueError("Confirm payment received or an agreed payment arrangement before enrolment.")
         cursor.execute(
             "SELECT COUNT(*) AS count FROM foundations_enrollments WHERE cohort_id=%s AND status='enrolled'",
             (cohort["id"],),
@@ -2247,11 +2272,16 @@ def _enroll_foundations(cursor, application_id: int, cohort_name: str) -> bool:
         cursor, application_id, cohort["start_date"], own.get("client_id") if own else None
     )
     cursor.execute(
-        """INSERT INTO foundations_enrollments (cohort_id, application_id, client_id, status)
-           VALUES (%s, %s, %s, 'enrolled')
+        """INSERT INTO foundations_enrollments AS e
+           (cohort_id, application_id, client_id, status, payment_status, payment_confirmed_at, welcome_pending)
+           VALUES (%s, %s, %s, 'enrolled', %s, CASE WHEN %s IN ('paid','arranged') THEN NOW() END, TRUE)
            ON CONFLICT (cohort_id, application_id) DO UPDATE
-           SET status='enrolled', client_id=EXCLUDED.client_id""",
-        (cohort["id"], application_id, client_id),
+           SET status='enrolled', client_id=EXCLUDED.client_id,
+               payment_status=CASE WHEN e.status='enrolled' THEN e.payment_status ELSE EXCLUDED.payment_status END,
+               payment_confirmed_at=CASE WHEN e.status='enrolled' THEN e.payment_confirmed_at ELSE EXCLUDED.payment_confirmed_at END,
+               welcome_pending=CASE WHEN e.status='enrolled' THEN e.welcome_pending ELSE TRUE END,
+               withdrawn_at=NULL""",
+        (cohort["id"], application_id, client_id, payment_status or "unrecorded", payment_status or "unrecorded"),
     )
     return True
 
@@ -2259,9 +2289,10 @@ def _enroll_foundations(cursor, application_id: int, cohort_name: str) -> bool:
 def enroll_foundations_application(
     application_id: int,
     cohort_name: str = 'NourisHer Foundations — January 2027',
+    payment_status: str = "",
 ) -> bool:
     with get_connection() as connection, connection.cursor() as cursor:
-        return _enroll_foundations(cursor, application_id, cohort_name)
+        return _enroll_foundations(cursor, application_id, cohort_name, payment_status)
 
 
 def update_lead_crm(
@@ -2274,6 +2305,7 @@ def update_lead_crm(
     programme_today: date | None = None,
     preserve_follow_up: bool = False,
     confirm_enrolment: bool = False,
+    payment_status: str = "",
 ) -> bool:
     allowed_statuses = {
         "new",
@@ -2373,7 +2405,9 @@ def update_lead_crm(
                         raise ValueError("Foundations cohort not found.")
                     if (programme_today or date.today()) > target["start_date"] + timedelta(days=111):
                         raise ValueError("This Foundations cohort has ended. Choose an upcoming or active cohort.")
-                if not _enroll_foundations(cursor, application_id, target["name"]):
+                if not existing_cohort and payment_status not in {"paid", "arranged"}:
+                    raise ValueError("Confirm payment received or an agreed payment arrangement before enrolment.")
+                if not _enroll_foundations(cursor, application_id, target["name"], payment_status):
                     raise ValueError("Foundations cohort not found.")
                 newly_enrolled = existing_cohort is None
                 enrolled_cohort_name = target["name"]
@@ -2506,7 +2540,8 @@ def update_lead_crm(
 
             return True
 
-def confirm_foundations_enrolment(application_id: int, cohort_id: int, programme_today: date) -> bool:
+def confirm_foundations_enrolment(application_id: int, cohort_id: int, programme_today: date,
+                                  payment_status: str = "") -> bool:
     """One coach action: allocate the seat, provision portal access and update CRM atomically."""
     if cohort_id <= 0:
         raise ValueError("Choose a Foundations cohort before confirming enrolment.")
@@ -2514,6 +2549,7 @@ def confirm_foundations_enrolment(application_id: int, cohort_id: int, programme
         lead_type="application", lead_id=application_id, status="joined_foundations",
         coach_notes=None, follow_up_date=None, foundations_cohort_id=cohort_id,
         programme_today=programme_today, preserve_follow_up=True, confirm_enrolment=True,
+        payment_status=payment_status,
     )
 
 

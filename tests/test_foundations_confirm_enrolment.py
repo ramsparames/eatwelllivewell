@@ -69,9 +69,9 @@ class AtomicConfirmationTest(TestCase):
 
     def test_confirm_locks_application_allocates_and_records_once_preserving_crm(self):
         self.arrange()
-        self.assertTrue(self.confirm(17,9,TODAY))
+        self.assertTrue(self.confirm(17,9,TODAY,"paid"))
         self.assertIn("FOR NO KEY UPDATE",self.cursor.execute.call_args_list[0].args[0])
-        self.enroll.assert_called_once_with(self.cursor,17,"January test")
+        self.enroll.assert_called_once_with(self.cursor,17,"January test","paid")
         update = self.sql("UPDATE transformation_applications")
         self.assertEqual(update[0][1],("joined_foundations",None,"2027-01-20",17))
         self.assertIn("COALESCE(%s, coach_notes)",update[0][0])
@@ -80,12 +80,12 @@ class AtomicConfirmationTest(TestCase):
         self.assertEqual(event[0][1][:4],(None,17,"joined_foundations","Joined Foundations"))
         self.assertIn("Cohort: January test",event[0][1][4])
         self.arrange(status="joined_foundations",assigned=COHORT)
-        self.assertTrue(self.confirm(17,9,TODAY))
+        self.assertTrue(self.confirm(17,9,TODAY,"paid"))
         self.assertEqual(self.sql("INSERT INTO lead_events"),[])
 
     def test_legacy_joined_stage_without_member_records_new_confirmation(self):
         self.arrange(status="joined_foundations")
-        self.assertTrue(self.confirm(17,9,TODAY))
+        self.assertTrue(self.confirm(17,9,TODAY,"paid"))
         self.assertEqual(len(self.sql("INSERT INTO lead_events")),1)
 
     def test_rejects_wrong_cohort_closed_cohort_and_nonfoundations_without_status_update(self):
@@ -98,7 +98,7 @@ class AtomicConfirmationTest(TestCase):
             with self.subTest(match=match):
                 self.arrange(assigned=assigned,target=target,data=data)
                 with self.assertRaisesRegex(ValueError,match):
-                    self.confirm(17,9,TODAY)
+                    self.confirm(17,9,TODAY,"paid")
                 self.enroll.assert_not_called()
                 self.assertFalse(self.sql("UPDATE transformation_applications"))
                 self.assertFalse(self.sql("INSERT INTO lead_events"))
@@ -108,7 +108,7 @@ class AtomicConfirmationTest(TestCase):
             self.arrange()
             self.enroll.side_effect=ValueError(msg)
             with self.assertRaisesRegex(ValueError,msg):
-                self.confirm(17,9,TODAY)
+                self.confirm(17,9,TODAY,"paid")
             self.assertFalse(self.sql("UPDATE transformation_applications"))
             self.assertFalse(self.sql("INSERT INTO lead_events"))
             self.assertIs(self.connection.__exit__.call_args.args[0],ValueError)
@@ -141,12 +141,21 @@ class AtomicConfirmationTest(TestCase):
     def test_existing_legacy_membership_can_be_repaired_explicitly(self):
         self.arrange(status="joined_foundations", data={}, assigned=COHORT)
         self.assertTrue(self.confirm(17, 9, TODAY))
-        self.enroll.assert_called_once_with(self.cursor, 17, "January test")
+        self.enroll.assert_called_once_with(self.cursor, 17, "January test", "")
         self.assertFalse(self.sql("INSERT INTO lead_events"))
+
+    def test_new_enrolment_requires_payment_decision(self):
+        self.arrange()
+        with self.assertRaisesRegex(ValueError,"Confirm payment"):
+            self.confirm(17,9,TODAY,"")
+        self.enroll.assert_not_called()
+        self.assertFalse(self.sql("UPDATE transformation_applications"))
+        self.arrange()
+        self.assertTrue(self.confirm(17,9,TODAY,"arranged"))
 
     def test_missing_application_or_cohort(self):
         self.cursor.fetchone.side_effect=[None]
-        self.assertFalse(self.confirm(17,9,TODAY))
+        self.assertFalse(self.confirm(17,9,TODAY,"paid"))
         self.enroll.assert_not_called()
         with self.assertRaises(ValueError): self.confirm(17,0,TODAY)
 
@@ -161,7 +170,7 @@ class ConfirmRouteTest(TestCase):
         self.ns=load_functions(ROOT/"app/coach/leads.py",{"_enrolment_csrf","_check_enrolment_csrf","confirm_foundations_lead","update_lead"},
             dict(Request=object,Form=lambda x:x,HTTPException=HTTPError,
                  coach_is_logged_in=lambda req:req.auth, hmac=hmac, secrets=secrets,
-                 confirm_foundations_enrolment=self.confirm,clock_state=lambda:SimpleNamespace(today=TODAY),
+                 confirm_foundations_enrolment=self.confirm,attempt_welcome=Mock(),clock_state=lambda:SimpleNamespace(today=TODAY),
                  RedirectResponse=lambda url,status_code:SimpleNamespace(url=url,status_code=status_code)))
         self.update = Mock(return_value=True)
         self.ns["update_lead_crm"] = self.update
@@ -181,7 +190,7 @@ class ConfirmRouteTest(TestCase):
             self.assertEqual(err.exception.status_code,403)
         self.confirm.assert_not_called()
         response=self.route(self.request,17,9,self.csrf)
-        self.confirm.assert_called_once_with(17,9,TODAY)
+        self.confirm.assert_called_once_with(17,9,TODAY,"")
         self.assertEqual(response.status_code,303)
         self.assertEqual(response.url,"/dashboard/leads/application/17?enrolled=1")
 
@@ -286,7 +295,7 @@ class EnrolmentTemplateTest(TestCase):
         self.assertIn("1 seat left",html)
         self.assertIn('name="csrf" value="test"',html)
         self.assertNotIn('value="joined_foundations"',html)
-        self.assertIn("does not charge her or send an email",html)
+        self.assertIn("It does not collect payment",html)
 
     def test_multiple_available_cohorts_require_explicit_selection(self):
         html=self.render(available_cohorts=enrolment_cohort_options([COHORT,dict(COHORT,id=12)],TODAY))

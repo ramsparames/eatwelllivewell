@@ -236,10 +236,14 @@ def application_cohort(application_id):
         return None
     from app.database import get_connection
     with get_connection() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT c.id,c.name,c.start_date,e.client_id,
+        cur.execute("""SELECT c.id,c.name,c.start_date,e.client_id,e.id AS enrollment_id,
+                e.payment_status,e.payment_confirmed_at,e.welcome_pending,
+                w.id AS email_attempt_id,w.status AS email_status,w.started_at AS email_attempted_at,
                 COALESCE(p.enabled,FALSE) AS portal_enabled, p.client_id IS NOT NULL AS portal_exists
             FROM foundations_enrollments e JOIN foundations_cohorts c ON c.id=e.cohort_id
             LEFT JOIN client_portal_access p ON p.client_id=e.client_id
+            LEFT JOIN LATERAL (SELECT id,status,started_at FROM foundations_welcome_attempts
+                               WHERE enrollment_id=e.id ORDER BY id DESC LIMIT 1) w ON TRUE
             WHERE e.application_id=%s AND e.status='enrolled' AND c.program='foundations'
             ORDER BY e.id LIMIT 1""",(application_id,))
         return cur.fetchone()

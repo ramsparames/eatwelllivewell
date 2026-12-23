@@ -12,6 +12,8 @@ from app.foundations_cohorts import (list_cohorts, create_cohort, choose_cohort,
     validate_new_cohort, cohort_graduations, save_graduation_message, reopen_graduation_reflection,
     GRADUATION_QUESTIONS)
 from app.foundations_test_clock import clock_state, real_today, date_range, save_test_date, test_mode_enabled, validate_test_date
+from app.foundations_communications import whatsapp_messages, first_name
+from app.services.client_nudge_service import whatsapp_prefilled_url
 from app.foundations_onboarding import get_cohort_onboarding, onboarding_state
 from app.foundations_sessions import (SESSION_SLOTS, validate_sessions, save_sessions,
     has_session_schedule, session_copy_options, copied_sessions, session_copy_revision,
@@ -68,6 +70,7 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
         if cohort
         else []
     )
+    withdrawn = [m for m in members if m["enrollment_status"] == "withdrawn"]
     members = [m for m in members if m["enrollment_status"] == "enrolled"]
     onboarding_rows = get_cohort_onboarding(cohort["id"]) if cohort else {}
     for member in members:
@@ -75,7 +78,7 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
         member["portal_url"] = None
         if member.get("client_id"):
             portal = ensure_portal_access(member["client_id"])
-            if portal:
+            if portal and portal.get("enabled"):
                 member["portal_url"] = f"/foundations/member/{portal['access_token']}?cohort_id={cohort['id']}"
 
     weeks = get_foundations_weeks(cohort["id"]) if cohort else []
@@ -110,6 +113,21 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
     member_view = view if view in ({"progress", "reflection", "messages", "onboarding", "notes"} | ({"graduation"} if can_graduate else set())) else ("graduation" if completed else "progress" if selected else "onboarding")
     week_dates = [selected["start_date"] + timedelta(days=i) for i in range((selected["end_date"] - selected["start_date"]).days + 1)] if selected else []
     if focused:
+        focused["whatsapp_url"] = None
+        if focused.get("phone"):
+            # Manual click-to-chat uses an explicit international number. Never
+            # guess the country code for an applicant; allow copying instead.
+            reminder = (f"Hi {first_name(focused['name'])}, just checking in. "
+                        "Were you able to access your NourisHer portal? Do let me know if you need any help completing your onboarding. — Sushma"
+                        if not focused["onboarding"]["steps"].get("profile") or focused["onboarding"]["count"] < focused["onboarding"]["total"]
+                        else f"Hi {first_name(focused['name'])}, just checking in. How are things going this week? — Sushma")
+            focused["whatsapp_message"] = reminder
+            phone = focused["phone"].strip()
+            if phone.startswith("00"):
+                phone = "+" + phone[2:]
+            digits = "".join(ch for ch in phone if ch.isascii() and ch.isdigit())
+            if phone.startswith("+") and 8 <= len(digits) <= 15 and not digits.startswith("0"):
+                focused["whatsapp_url"] = whatsapp_prefilled_url(phone=digits, message=reminder)
         focused["note"]=member_note(cohort["id"],focused["client_id"])
         if member_view == "graduation":
             cid=focused["client_id"]
@@ -132,7 +150,8 @@ def foundations_cohort(request: Request, week: int | None = None, member_id: int
             "can_graduate": can_graduate, "graduation_questions": GRADUATION_QUESTIONS,
             "test_clock": clock,
             "test_controls": _clock_controls(request, cohort, clock),
-            "members": members,
+            "members": members, "withdrawn_members": withdrawn,
+            "group_messages": whatsapp_messages(cohort, current if current and current["start_date"] <= today <= current["end_date"] else None) if not focused and not completed else [],
             "weeks": weeks, "today": today, "selected": selected, "current": current, "focused": focused,
             "member_view": member_view, "week_dates": week_dates, "attention_only": attention,
             "next_week": next((w for w in weeks if w["week_number"] == max([x["week_number"] for x in weeks if x["published"]] or [0])+1), None),

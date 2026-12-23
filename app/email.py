@@ -589,43 +589,14 @@ def send_foundations_application_confirmation(
     *,
     recipient_email: str,
     name: str,
-) -> str | None:
-    if test_mode_enabled():
-        logger.info("Applicant email suppressed in Foundations test environment")
-        return None
-    clean_name = name.strip() or "there"
-    body = f"""
-    <div style="padding:22px;border-radius:16px;background:#eef7f2;">
-        <h2 style="margin-top:0;color:#216c57;">Thank you, {html.escape(clean_name)}!</h2>
-        <p style="line-height:1.7;">
-            Your NourisHer Foundations application has been received.
-            Sushma will review your application and get back to you about the next step.
-        </p>
-        <p style="line-height:1.7;">
-            Foundations is a 16 week small group coaching experience designed to help you
-            build sustainable nutrition, movement, strength and recovery habits that work in real life.
-        </p>
-    </div>
-    """
-    email_html = _email_layout(
-        title="Your NourisHer Foundations application is received",
-        intro="Thank you for applying to NourisHer Foundations.",
-        body=body,
-        button_text="Visit NourisHer Foundations",
-        button_url=f"{APP_BASE_URL.rstrip('/')}/foundations",
+    application_id: int,
+) -> tuple[str, str | None]:
+    from app.foundations_communications import acknowledgement_text, send_personal_email
+    import secrets
+    return send_personal_email(
+        recipient_email, "Thank you for applying to NourisHer Foundations",
+        acknowledgement_text(name), f"foundations-application/{application_id}/{secrets.token_urlsafe(16)}",
     )
-    try:
-        params: resend.Emails.SendParams = {
-            "from": RESEND_FROM_EMAIL,
-            "to": [recipient_email],
-            "subject": "Your NourisHer Foundations application is received",
-            "html": email_html,
-        }
-        response = resend.Emails.send(params)
-        return response.get("id") if response else None
-    except Exception:
-        logger.exception("Foundations applicant confirmation email could not be sent")
-        return None
 
 
 def send_foundations_application_notification(

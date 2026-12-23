@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import os
+import logging
 import secrets
 import time
 from collections import defaultdict, deque
@@ -275,10 +276,21 @@ def receive_foundations_application(
         why_now=submission.why_now,
         readiness=submission.readiness,
     )
-    send_foundations_application_confirmation(
-        recipient_email=email_key,
-        name=submission.name,
-    )
+    # Acknowledgement is separate from enrolment; failure never loses the application.
+    try:
+        status, _ = send_foundations_application_confirmation(
+            recipient_email=email_key, name=submission.name, application_id=application_id,
+        )
+        titles = {
+            "sent": "Foundations acknowledgement accepted by email provider",
+            "test_sent": "Test Foundations acknowledgement sent to configured test inbox",
+            "suppressed": "Foundations acknowledgement suppressed",
+            "failed": "Foundations acknowledgement email failed",
+        }
+        add_lead_event(application_id=application_id, event_type="foundations_acknowledgement",
+                       title=titles[status], details="")
+    except Exception:
+        logging.getLogger(__name__).warning("Foundations application acknowledgement could not be recorded")
 
     return {
         "status": "saved",

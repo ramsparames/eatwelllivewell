@@ -1,6 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import hmac
+import logging
 import secrets
 
 from fastapi import APIRouter, Form, HTTPException, Request
@@ -11,6 +12,7 @@ from app.auth import coach_is_logged_in
 from app.foundations_cohorts import (list_cohorts, application_cohort,
     is_foundations_application, enrolment_cohort_options)
 from app.foundations_test_clock import clock_state
+from app.foundations_communications import attempt_welcome, record_payment, withdraw_membership
 from app.database import (
     get_all_leads,
     get_lead_events,
@@ -332,7 +334,16 @@ def lead_enrolment_context(request, lead, lead_type, lead_id, effective_status):
     if flash.get("application_id") == application_id and application_id:
         enrolment_error = flash.get("message", "")
         request.session.pop("foundations_enrolment_error", None)
+    ops_notice = ""
+    ops_error = ""
+    ops_flash = request.session.get("foundations_ops_flash", {})
+    if application_id and ops_flash.get("application_id") == application_id:
+        ops_notice = ops_flash.get("notice", "")
+        ops_error = ops_flash.get("error", "")
+        request.session.pop("foundations_ops_flash", None)
     return {
+        "foundations_ops_notice": ops_notice,
+        "foundations_ops_error": ops_error,
         "assigned_cohort": assigned_cohort,
         "available_cohorts": available_cohorts,
         "is_foundations": is_foundations,
@@ -496,13 +507,14 @@ def lead_workspace(
 
 @enrolment_router.post("/dashboard/leads/application/{application_id}/confirm-foundations")
 def confirm_foundations_lead(request: Request, application_id: int,
-                             cohort_id: int = Form(...), csrf: str = Form(...)):
+                             cohort_id: int = Form(...), csrf: str = Form(...),
+                             payment_status: str = Form("")):
     if not coach_is_logged_in(request):
         raise HTTPException(403, detail="Coach login required.")
     _check_enrolment_csrf(request, csrf)
     destination = f"/dashboard/leads/application/{application_id}"
     try:
-        confirmed = confirm_foundations_enrolment(application_id, cohort_id, clock_state().today)
+        confirmed = confirm_foundations_enrolment(application_id, cohort_id, clock_state().today, payment_status)
     except ValueError as error:
         # Return to the lead with an actionable error, without changing its status.
         request.session["foundations_enrolment_error"] = {
@@ -513,7 +525,74 @@ def confirm_foundations_lead(request: Request, application_id: int,
         raise HTTPException(404, detail="Application not found.")
     if request.session.get("foundations_enrolment_error", {}).get("application_id") == application_id:
         request.session.pop("foundations_enrolment_error", None)
+    # The database transaction has committed. An email failure cannot undo
+    # the seat, client link or CRM stage; a coach can retry explicitly.
+    try:
+        attempt_welcome(application_id, cohort_id)
+    except Exception:
+        logging.getLogger(__name__).warning("Foundations welcome email processing did not complete")
+        request.session["foundations_ops_flash"] = {
+            "application_id": application_id,
+            "error": "Enrolment was saved. Check the welcome email status and retry if needed.",
+        }
     return RedirectResponse(destination + "?enrolled=1", status_code=303)
+
+
+@enrolment_router.post("/dashboard/leads/application/{application_id}/foundations-welcome")
+def resend_foundations_welcome(request: Request, application_id: int, cohort_id: int=Form(...),
+                               expected_attempt_id: int=Form(...), csrf: str=Form(...)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    _check_enrolment_csrf(request, csrf)
+    flash = {"application_id": application_id}
+    try:
+        result = attempt_welcome(application_id, cohort_id, manual=True, expected_attempt_id=expected_attempt_id)
+        if result is None:
+            flash["error"] = "No email sent. Refresh the current enrolment and email status before retrying."
+        elif result == "failed":
+            flash["error"] = "Welcome email could not be confirmed by the provider. Check the email status and retry."
+        else:
+            flash["notice"] = "Welcome email status updated."
+    except Exception:
+        logging.getLogger(__name__).warning("Foundations welcome email retry did not complete")
+        flash["error"] = "Welcome email status is uncertain. Refresh before retrying."
+    request.session["foundations_ops_flash"] = flash
+    return RedirectResponse(f"/dashboard/leads/application/{application_id}", status_code=303)
+
+
+@enrolment_router.post("/dashboard/leads/application/{application_id}/foundations-payment")
+def foundations_payment(request: Request, application_id: int, cohort_id: int=Form(...),
+                        payment_status: str=Form(...), csrf: str=Form(...)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    _check_enrolment_csrf(request, csrf)
+    flash = {"application_id": application_id}
+    try:
+        changed = record_payment(application_id, cohort_id, payment_status)
+        flash["notice"] = "Payment record updated." if changed else "No payment change was made."
+    except ValueError as error:
+        flash["error"] = str(error)
+    request.session["foundations_ops_flash"] = flash
+    return RedirectResponse(f"/dashboard/leads/application/{application_id}", status_code=303)
+
+
+@enrolment_router.post("/dashboard/leads/application/{application_id}/foundations-withdraw")
+def foundations_withdraw(request: Request, application_id: int, cohort_id: int=Form(...),
+                         csrf: str=Form(...), confirm_withdrawal: bool=Form(False)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403)
+    _check_enrolment_csrf(request, csrf)
+    flash = {"application_id": application_id}
+    try:
+        if not confirm_withdrawal:
+            raise ValueError("Confirm withdrawal before releasing the seat.")
+        if not withdraw_membership(application_id, cohort_id):
+            raise ValueError("This enrolment is no longer active. No change was made.")
+        flash["notice"] = "Member withdrawn. Her seat is released and her coaching history is retained."
+    except ValueError as error:
+        flash["error"] = str(error)
+    request.session["foundations_ops_flash"] = flash
+    return RedirectResponse(f"/dashboard/leads/application/{application_id}", status_code=303)
 
 @router.post(
     "/dashboard/leads/{lead_type}/{lead_id}/update"

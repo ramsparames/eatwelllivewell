@@ -225,19 +225,19 @@ class CapacityTest(unittest.TestCase):
 
     def test_tenth_member_allowed(self):
         cur = self.cursor(9)
-        self.assertTrue(self.enroll(cur, 12, "January"))
+        self.assertTrue(self.enroll(cur, 12, "January", "paid"))
         self.assertIn("FOR UPDATE", cur.execute.call_args_list[0].args[0])
         self.assertEqual(len(self.statements(cur, "INSERT INTO foundations_enrollments")), 1)
 
     def test_eleventh_member_blocked(self):
         cur = self.cursor(10)
         with self.assertRaisesRegex(ValueError, "full"):
-            self.enroll(cur, 13, "January")
+            self.enroll(cur, 13, "January", "paid")
         self.assertFalse(any("INSERT" in call.args[0] for call in cur.execute.call_args_list))
 
     def test_new_enrollment_creates_client_and_portal_in_same_transaction(self):
         cur = self.cursor(0)
-        self.assertTrue(self.enroll(cur, 12, "January"))
+        self.assertTrue(self.enroll(cur, 12, "January", "paid"))
         client = self.statements(cur, "INSERT INTO clients")
         self.assertEqual(len(client), 1)
         self.assertIn("ananya@example.com", client[0][1])
@@ -255,14 +255,14 @@ class CapacityTest(unittest.TestCase):
 
     def test_existing_unlinked_enrollment_repairs_at_capacity(self):
         cur = self.cursor(10, [{"application_id": 12, "status": "enrolled", "client_id": None}])
-        self.assertTrue(self.enroll(cur, 12, "January"))
+        self.assertTrue(self.enroll(cur, 12, "January", "paid"))
         self.assertEqual(len(self.statements(cur, "INSERT INTO clients")), 1)
         self.assertEqual(len(self.statements(cur, "INSERT INTO client_portal_access")), 1)
         self.assertFalse(self.statements(cur, "COUNT(*) AS count"))
 
     def test_existing_linked_enrollment_is_idempotent(self):
         cur = self.cursor(10, [{"application_id": 12, "status": "enrolled", "client_id": 99}])
-        self.assertTrue(self.enroll(cur, 12, "January"))
+        self.assertTrue(self.enroll(cur, 12, "January", "paid"))
         self.assertFalse(self.statements(cur, "INSERT INTO clients"))
         portal = self.statements(cur, "INSERT INTO client_portal_access")
         self.assertEqual(portal[0][1][0], 99)
@@ -271,21 +271,21 @@ class CapacityTest(unittest.TestCase):
 
     def test_reuses_unambiguous_existing_client(self):
         cur = self.cursor(0, profiles=[{"id": 77}])
-        self.assertTrue(self.enroll(cur, 12, "January"))
+        self.assertTrue(self.enroll(cur, 12, "January", "paid"))
         self.assertFalse(self.statements(cur, "INSERT INTO clients"))
         self.assertEqual(self.statements(cur, "INSERT INTO client_portal_access")[0][1][0], 77)
 
     def test_ambiguous_client_profiles_are_not_linked(self):
         cur = self.cursor(0, profiles=[{"id": 77}, {"id": 78}])
         with self.assertRaisesRegex(ValueError, "multiple client profiles"):
-            self.enroll(cur, 12, "January")
+            self.enroll(cur, 12, "January", "paid")
         self.assertFalse(self.statements(cur, "INSERT INTO client_portal_access"))
         self.assertFalse(self.statements(cur, "INSERT INTO foundations_enrollments"))
 
     def test_duplicate_email_blocked(self):
         cur = self.cursor(8, [{"application_id": 11, "status": "enrolled", "client_id": 99}])
         with self.assertRaisesRegex(ValueError, "already enrolled"):
-            self.enroll(cur, 12, "January")
+            self.enroll(cur, 12, "January", "paid")
         self.assertFalse(self.statements(cur, "INSERT INTO clients"))
 
 

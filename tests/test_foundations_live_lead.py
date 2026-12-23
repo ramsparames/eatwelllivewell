@@ -104,6 +104,7 @@ class LiveLeadPageTest(TestCase):
         self.membership = Mock(return_value=None)
         self.cohorts = Mock(return_value=[self.cohort])
         self.confirm_db = Mock(return_value=True)
+        self.welcome = Mock(return_value="suppressed")
         self.update_db = Mock(return_value=True)
         self.profile_db = Mock(side_effect=lambda **kw: dict(self.lead))
         self.env = Environment(loader=ChoiceLoader([
@@ -117,6 +118,7 @@ class LiveLeadPageTest(TestCase):
                          is_foundations_application=is_foundations_application,
                          enrolment_cohort_options=enrolment_cohort_options,
                          confirm_foundations_enrolment=self.confirm_db,
+                         attempt_welcome=self.welcome,
                          update_lead_crm=self.update_db)
         shared = load_functions(ROOT / "app/coach/leads.py",
                                 {"lead_enrolment_context", "_enrolment_csrf", "_check_enrolment_csrf",
@@ -151,8 +153,10 @@ class LiveLeadPageTest(TestCase):
         self.assertTrue(any(a.get("value") == "9" and "selected" in a for tag, a in fields if tag == "option"))
         self.assertFalse(any(a.get("name") == "cohort_id" for tag, a in parsed.forms[self.update_path]))
 
-        response = self.confirm(self.request, self.application_id, 9, csrf)
-        self.confirm_db.assert_called_once_with(self.application_id, 9, TODAY)
+        self.assertIn('name="payment_status" required',html)
+        response = self.confirm(self.request, self.application_id, 9, csrf, "paid")
+        self.confirm_db.assert_called_once_with(self.application_id, 9, TODAY, "paid")
+        self.welcome.assert_called_once_with(self.application_id, 9)
         self.assertEqual(response.url, self.path + "?enrolled=1")
         self.assertEqual(response.status_code, 303)
         # Simulate the database's successfully committed membership for the next GET.
@@ -246,3 +250,20 @@ class LiveLeadPageTest(TestCase):
             self.confirm(self.request, 17, 9, "wrong")
         self.assertEqual(err.exception.status_code, 403)
         self.confirm_db.assert_not_called()
+
+    def test_live_member_operational_forms_and_status(self):
+        self.lead["status"]="joined_foundations"
+        self.membership.return_value=dict(self.cohort,client_id=42,portal_enabled=True,portal_exists=True,
+                    payment_status="arranged",email_status="failed",email_attempt_id=20)
+        html=self.page()
+        self.assertIn("Payment · Arrangement agreed",html)
+        self.assertIn("Failed — retry available",html)
+        self.assertIn("Retry welcome email",html)
+        parsed=FormParser(html)
+        welcome_fields=parsed.forms[self.path+"/foundations-welcome"]
+        self.assertTrue(any(a.get("name")=="expected_attempt_id" and a.get("value")=="20" for _,a in welcome_fields))
+        self.assertIn(self.path+"/foundations-payment",parsed.forms)
+        self.assertIn(self.path+"/foundations-withdraw",parsed.forms)
+        self.assertNotIn(self.confirm_path,parsed.forms)
+        self.membership.return_value["portal_enabled"]=False
+        self.assertNotIn(self.path+"/foundations-welcome",FormParser(self.page()).forms)

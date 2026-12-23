@@ -44,7 +44,7 @@
 <div class="fc">
   <header class="fc-hero">
     <div><div class="fc-eyebrow">NourisHer Foundations</div><h1>{{ 'Member workspace' if focused else 'Cohort workspace' }}</h1>
-      {% if cohort %}<p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }}/{{ cohort.capacity or 10 }} enrolled</p>{% else %}<p class="fc-sub">The cohort has not been created yet.</p>{% endif %}
+      {% if cohort %}<p class="fc-sub">{{ cohort.name }} · {{ cohort.enrolled_count }}{% if cohort.capacity is not none %}/{{ cohort.capacity }} enrolled · {{ [cohort.capacity-cohort.enrolled_count,0]|max }} seats left{% else %} enrolled{% endif %}</p>{% else %}<p class="fc-sub">The cohort has not been created yet.</p>{% endif %}
       {% include "foundations/_today_date.html" %}
     </div>
     <nav class="fc-nav" aria-label="Foundations navigation">
@@ -72,6 +72,16 @@
     <div class="fc-metric"><strong>{{ members|selectattr('needs_check')|list|length }}</strong><small>Need a check-in</small></div>
   </div>
   {% endif %}
+  {% if group_messages %}
+  <details class="fc-panel">
+    <summary style="font-weight:750;cursor:pointer">WhatsApp group messages</summary>
+    <p class="fc-muted" style="margin-top:8px">Copy, edit and send in this cohort’s WhatsApp group. Nothing is sent automatically.</p>
+    {% for label,message in group_messages %}
+    <div class="fc-form"><label for="group-message-{{ loop.index }}">{{ label }}</label>
+      <textarea id="group-message-{{ loop.index }}" rows="4">{{ message }}</textarea>
+      <button type="button" class="fc-link" onclick="const t=this.previousElementSibling;if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(()=>{this.textContent='Copied'}).catch(()=>{t.focus();t.select()})}else{t.focus();t.select()}">Copy message</button>
+    </div>{% endfor %}
+  </details>{% endif %}
   <section class="fc-panel">
     <div class="fc-title-line">
       <div><h2>Enrolled members</h2></div>
@@ -116,6 +126,13 @@
     </div>
     {% if selected and not completed %}<p class="fc-muted" style="margin-top:10px">Daily grid: completed / assigned · “No log” means no update · — means future or no daily action. Week progress excludes future dates.</p>{% endif %}
   </section>
+  {% if withdrawn_members %}
+  <details class="fc-panel">
+    <summary style="font-weight:750;cursor:pointer">Withdrawn members ({{ withdrawn_members|length }})</summary>
+    <p class="fc-muted" style="margin-top:8px">Seats released; prior coaching records retained.</p>
+    {% for m in withdrawn_members %}<div class="fc-habit"><a class="fc-text-link" href="/dashboard/leads/application/{{ m.application_id }}">{{ m.name }} →</a><small>{% if m.withdrawn_at %}Withdrawn {{ m.withdrawn_at.strftime('%d %b %Y') }}{% endif %}</small></div>{% endfor %}
+  </details>
+  {% endif %}
   {% else %}
   {% set section = member_view|default('progress' if selected else 'onboarding') %}
   <section class="fc-panel fc-detail">
@@ -123,6 +140,12 @@
       <form method="get" action="/dashboard/foundations" class="fc-tools">{% if cohort.id is defined %}<input type="hidden" name="cohort_id" value="{{ cohort.id }}">{% endif %}{% if selected %}<input type="hidden" name="week" value="{{ selected.week_number }}">{% endif %}<input type="hidden" name="view" value="{{ section }}"><label for="switch-member" class="fc-muted">Member</label><select id="switch-member" name="member_id" class="fc-select">{% for m in members if m.client_id %}<option value="{{ m.client_id }}" {% if m.client_id==focused.client_id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</select><button class="fc-link">View</button></form>
     </div>
     <div class="fc-profile-line"><div><h2>{{ focused.name }}</h2><p class="fc-muted">{{ focused.email or '' }}{% if focused.phone %} · {{ focused.phone }}{% endif %}</p><p class="fc-muted">Onboarding {{ focused.onboarding.count }}/{{ focused.onboarding.total }} · {{ focused.onboarding.status }}</p></div>{% if focused.portal_url %}<a class="fc-button" href="{{ focused.portal_url }}" target="_blank" rel="noopener noreferrer">Open member portal ↗</a>{% endif %}</div>
+    <div class="fc-tools">
+      {% if focused.application_id %}<a class="fc-link" href="/dashboard/leads/application/{{ focused.application_id }}">Manage enrolment &amp; welcome email →</a>{% endif %}
+      {% if focused.whatsapp_url and not completed %}<a class="fc-link" href="{{ focused.whatsapp_url }}" target="_blank" rel="noopener noreferrer">WhatsApp check-in ↗</a>{% endif %}
+      {% if focused.whatsapp_message and not focused.whatsapp_url and not completed %}
+      <details class="fc-form"><summary>Copy WhatsApp check-in</summary><textarea aria-label="WhatsApp check-in" rows="4">{{ focused.whatsapp_message }}</textarea><button type="button" class="fc-link" onclick="const t=this.previousElementSibling;if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(()=>{this.textContent='Copied'}).catch(()=>{t.focus();t.select()})}else{t.focus();t.select()}">Copy message</button><small>Use the member's correct international number in WhatsApp.</small></details>{% endif %}
+    </div>
     <nav class="fc-tabs" aria-label="Member details">
       {% for value,label in [('progress','Progress'),('reflection','Reflection'),('messages','Messages'),('onboarding','Onboarding'),('notes','Private notes')] + ([('graduation','Final review')] if can_graduate else []) %}
       <a class="{{ 'active' if section==value else '' }}" href="/dashboard/foundations?{{ week_query() }}member_id={{ focused.client_id }}&view={{ value }}">{{ label }}{% if value=='messages' and focused.needs_reply %} · New{% elif value=='reflection' and focused.needs_reflection %} · New{% endif %}</a>
