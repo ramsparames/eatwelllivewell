@@ -13,7 +13,9 @@ from app.foundations_cohorts import (list_cohorts, create_cohort, choose_cohort,
     GRADUATION_QUESTIONS)
 from app.foundations_test_clock import clock_state, date_range, save_test_date, test_mode_enabled, validate_test_date
 from app.foundations_onboarding import get_cohort_onboarding, onboarding_state
-from app.foundations_sessions import SESSION_SLOTS, validate_sessions, save_sessions
+from app.foundations_sessions import (SESSION_SLOTS, validate_sessions, save_sessions,
+    has_session_schedule, session_copy_options, copied_sessions, session_copy_revision,
+    validate_copied_sessions)
 from app.foundations_habits import today_ist, active_week, action_specs, logs, summarize, open_next_week, add_curriculum_action, retire_curriculum_action, programme_content, save_programme_content, edit_planned_action, save_setting, member_note, save_note
 from app.client.client_portal_service import ensure_portal_access
 from app.database import (
@@ -239,7 +241,7 @@ def foundations_set_test_clock(
 @router.get("/dashboard/foundations/curriculum", response_class=HTMLResponse)
 @router.get("/dashboard/foundations/planning", response_class=HTMLResponse)
 @router.get("/dashboard/foundations/workspace", response_class=HTMLResponse)
-def foundations_workspace(request: Request, tab: str = "manage", week: int | None = None, section: str = "Teaching"):
+def foundations_workspace(request: Request, tab: str = "manage", week: int | None = None, section: str = "Teaching", copy_from: int | None = None):
     if not coach_is_logged_in(request):
         return RedirectResponse("/coach/login", status_code=303)
     if templates is None:
@@ -260,6 +262,14 @@ def foundations_workspace(request: Request, tab: str = "manage", week: int | Non
     selected = get_foundations_week(cohort["id"], week)
     curriculum, resource = programme_content(cohort["id"],week)
     planning = request.url.path.endswith("/planning") or section in {"Actions","Sessions"}
+    options = session_copy_options(weeks, selected) if planning and selected and not completed else []
+    copy_source, session_values, copy_revision = None, selected, ""
+    if copy_from is not None:
+        copy_source = next((w for w in options if w["week_number"] == copy_from), None)
+        if not copy_source:
+            raise HTTPException(400, detail="Choose a scheduled earlier week in this cohort.")
+        session_values = copied_sessions(copy_source, selected)
+        copy_revision = session_copy_revision(copy_source, selected)
 
     return templates.TemplateResponse(
         "coach/foundations_workspace.html",
@@ -276,7 +286,10 @@ def foundations_workspace(request: Request, tab: str = "manage", week: int | Non
             "tab": "manage",
             "planning": planning,
             "resource": resource,
-            "session_slots": SESSION_SLOTS,
+            "session_slots": SESSION_SLOTS, "cohort_csrf": _cohort_csrf(request),
+            "session_copy_options": options, "session_values": session_values,
+            "session_copy_source": copy_source, "session_copy_revision": copy_revision,
+            "session_target_has_schedule": has_session_schedule(selected) if selected else False,
             "section": section if section in ({"Actions","Sessions"} if planning else {"Teaching","Resources"}) else ("Actions" if planning else "Teaching"),
             "specs": action_specs(cohort["id"],week),
             "curriculum": curriculum,
@@ -294,12 +307,27 @@ async def foundations_manage_week(request: Request, week: int = Form(...)):
     if not existing:
         raise HTTPException(404, detail="Programme week not found")
     form = await request.form()
+    _check_cohort_csrf(request, str(form.get("csrf", "")))
+    copying = form.get("copy_from") is not None
     try:
-        sessions = validate_sessions(form, existing["start_date"], existing["end_date"])
-    except ValueError as error:
+        if copying:
+            source_week = int(form["copy_from"])
+            if not 1 <= source_week < week:
+                raise ValueError("Choose a scheduled earlier week in this cohort.")
+            source = get_foundations_week(cohort["id"], source_week)
+            if not source:
+                raise ValueError("Source week not found in this cohort.")
+            if form.get("copy_revision") != session_copy_revision(source, existing):
+                raise HTTPException(409, detail="The schedule changed since you opened the copy. Refresh and try again.")
+            if has_session_schedule(existing) and form.get("replace_confirmed") != "yes":
+                raise ValueError("Confirm replacement of the existing schedule before saving.")
+            sessions = validate_copied_sessions(form, source, existing)
+        else:
+            sessions = validate_sessions(form, existing["start_date"], existing["end_date"])
+    except (ValueError, TypeError) as error:
         raise HTTPException(400, detail=str(error)) from error
-    if not save_sessions(cohort["id"], week, sessions):
-        raise HTTPException(404, detail="Programme week not found")
+    if not save_sessions(cohort["id"], week, sessions, expected=existing if copying else None):
+        raise HTTPException(409 if copying else 404, detail="The schedule changed. Refresh and try again." if copying else "Programme week not found")
     return _coach_redirect(cohort,"/planning",f"&week={week}&section=Sessions&saved=1")
 
 

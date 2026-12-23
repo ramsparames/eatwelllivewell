@@ -82,7 +82,53 @@
 {% if not selected_week.published %}<details class="plan-edit"><summary>Edit action</summary><form class="fw-form" method="post" action="/dashboard/foundations/planning/action/edit{{ cq_suffix }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><input type="hidden" name="action_id" value="{{ action.id }}"><textarea name="body" required rows="3">{{ action.body }}</textarea><label>Frequency<select name="frequency">{% for v,l in [('daily','Daily'),('weekly','Weekly'),('once','One-time')] %}<option value="{{ v }}" {{ 'selected' if action.frequency==v else '' }}>{{ l }}</option>{% endfor %}</select></label><label>Times per week (weekly only)<input name="target" type="number" min="1" max="7" value="{{ action.target }}"></label><button class="fw-save">Save action</button></form></details><form method="post" action="/dashboard/foundations/curriculum/action/remove{{ cq_suffix }}" onsubmit="return confirm('Remove this action from this week onward?')"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><input type="hidden" name="action_id" value="{{ action.id }}"><button class="fw-back">Remove</button></form>{% endif %}</div>
 {% else %}<p class="fw-note">None.</p>{% endfor %}{% endfor %}
 {% if not selected_week.published %}<details class="plan-card"><summary>+ Add action</summary><form class="fw-form" method="post" action="/dashboard/foundations/curriculum/action/add{{ cq_suffix }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><label>Action instruction<textarea name="body" required rows="3"></textarea></label><label>Frequency<select name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="once">One-time</option></select></label><label>Times per week (weekly only)<input name="target" type="number" min="1" max="7" value="1"></label><button class="fw-save">Add action</button></form></details>{% endif %}
-<h3>Sessions</h3>{% if request.query_params.get('saved') == '1' %}<p role="status" class="fw-note">Sessions saved.</p>{% endif %}<p class="fw-note">Plan one group coaching session and two strength sessions per week. Times are IST.</p><form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage{{ cq_suffix }}"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><div class="fw-schedule">{% for prefix,label in session_slots %}<section class="fw-schedule-box"><h3>{{ label }}</h3>{% for key,caption,type in [('title','Session name','text'),('date','Date','date'),('time','Time · IST','time'),('url','Meeting link','url')] %}{% set field=prefix ~ '_session_' ~ key %}{% set value=selected_week[field] %}<div class="fw-field"><label for="{{ field }}">{{ caption }}</label><input id="{{ field }}" name="{{ field }}" type="{{ type }}" value="{{ value.strftime('%Y-%m-%d') if value and key=='date' else value.strftime('%H:%M') if value and key=='time' else value or '' }}"></div>{% endfor %}</section>{% endfor %}</div><button class="fw-save">Save sessions</button></form>
+<h3 id="session-planning">Sessions</h3>
+{% if request.query_params.get('saved') == '1' %}<p role="status" class="fw-note">Sessions saved.</p>{% endif %}
+<p class="fw-note">Plan one group coaching session and two strength sessions per week. Times are IST.</p>
+{% if session_copy_options %}
+  <form class="fw-form fw-copy-form" method="get" action="/dashboard/foundations/planning#session-planning">
+    <input type="hidden" name="cohort_id" value="{{ cohort.id }}">
+    <input type="hidden" name="week" value="{{ selected_week.week_number }}">
+    <input type="hidden" name="section" value="Sessions">
+    <label for="copy-from-week">Copy sessions from a previous week</label>
+    <div class="fw-copy-controls">
+      <select id="copy-from-week" name="copy_from">
+        {% for prior in session_copy_options %}<option value="{{ prior.week_number }}" {{ 'selected' if session_copy_source and session_copy_source.week_number==prior.week_number else '' }}>Week {{ prior.week_number }} · {{ prior.start_date.strftime('%d %b') }} – {{ prior.end_date.strftime('%d %b') }}</option>{% endfor %}
+      </select>
+      <button class="fw-back" type="submit">Copy sessions</button>
+    </div>
+  </form>
+{% endif %}
+{% set copying = session_copy_source|default(none) %}
+{% set values = session_values|default(selected_week) %}
+{% if copying %}
+  <div class="fw-copy-notice" role="status"><strong>Copied from Week {{ copying.week_number }} — not saved yet</strong><p>Dates have been moved to this week. Session names stay the same. Review the dates, times and meeting links before saving.</p><a href="/dashboard/foundations/planning?{{ cq }}week={{ selected_week.week_number }}&section=Sessions#session-planning">Cancel copy</a></div>
+{% endif %}
+<form class="fw-form" method="post" action="/dashboard/foundations/workspace/manage{{ cq_suffix }}">
+  <input type="hidden" name="week" value="{{ selected_week.week_number }}">
+  <input type="hidden" name="csrf" value="{{ cohort_csrf }}">
+  {% if copying %}
+    <input type="hidden" name="copy_from" value="{{ copying.week_number }}">
+    <input type="hidden" name="copy_revision" value="{{ session_copy_revision }}">
+  {% endif %}
+  <div class="fw-schedule">
+    {% for prefix,label in session_slots %}
+      <section class="fw-schedule-box"><h3>{{ label }}</h3>
+      {% if copying %}<p class="fw-copy-title">{{ values[prefix ~ '_session_title'] or label }}</p>{% endif %}
+      {% for key,caption,type in [('title','Session name','text'),('date','Date','date'),('time','Time · IST','time'),('url','Meeting link','url')] if not copying or key!='title' %}
+        {% set field=prefix ~ '_session_' ~ key %}{% set value=values[field] %}
+        <div class="fw-field"><label for="{{ field }}">{{ caption }}</label>
+          <input id="{{ field }}" name="{{ field }}" type="{{ type }}" value="{{ value.strftime('%Y-%m-%d') if value and key=='date' else value.strftime('%H:%M') if value and key=='time' else value or '' }}" {% if key=='date' %}min="{{ selected_week.start_date.isoformat() }}" max="{{ selected_week.end_date.isoformat() }}"{% endif %}>
+        </div>
+      {% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+  {% if copying and session_target_has_schedule %}
+    <label class="fw-copy-confirm"><input type="checkbox" name="replace_confirmed" value="yes" required> Replace the existing Week {{ selected_week.week_number }} session schedule with this copy.</label>
+  {% endif %}
+  <button class="fw-save">{{ 'Save copied sessions' if copying else 'Save sessions' }}</button>
+</form>
 <h3>Learning material</h3><div class="plan-card"><strong>{{ selected_week.title }}</strong><p class="fw-note">{{ 'Member resource prepared' if resource else 'Member resource not yet added' }} · {{ 'Opened week retains its resource snapshot' if selected_week.published else 'Linked from this cohort’s Curriculum' }}</p><a class="fw-back" href="/dashboard/foundations/curriculum?{{ cq }}week={{ selected_week.week_number }}&section=Resources">View curriculum resources</a></div>
 {% if next_week and next_week.week_number==selected_week.week_number %}<form method="post" action="/dashboard/foundations/open-next{{ cq_suffix }}" onsubmit="return confirm('Open this week for all enrolled members?')"><input type="hidden" name="week" value="{{ selected_week.week_number }}"><button class="fw-save" style="width:100%">Open Week {{ selected_week.week_number }} for members</button></form><p class="fw-note">Actions, sessions and learning material become available together.</p>{% elif selected_week.published %}<p class="fw-note">This week is already open.</p>{% else %}<p class="fw-note">Open preceding weeks first.</p>{% endif %}
 {% else %}
@@ -93,5 +139,5 @@
 <button class="fw-save">Save curriculum</button></form>
 <script>document.querySelectorAll('.planner-tabs button').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.planner-tabs button').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));document.getElementById('pane-'+x.dataset.pane).hidden=x!==b;})));</script>
 {% endif %}{% else %}<p>No weeks available.</p>{% endif %}</main></div></div>
-<style>.plan-card{border:1px solid var(--coach-border);border-radius:12px;padding:14px;margin:10px 0;display:grid;gap:8px}.plan-card summary{cursor:pointer;font-weight:700;color:var(--coach-purple)}.fw-form textarea,.fw-form select,.fw-form input{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--coach-border);border-radius:8px;font:inherit}.fw-form label{display:block;font-weight:650;font-size:13px}.fw-form textarea{resize:vertical}.fw-panel h3{margin:22px 0 10px;font-size:18px}.fw-panel h4{margin:14px 0 6px;color:var(--coach-muted);font-size:13px}.plan-card form{margin:0}.fw-panel .fw-back{width:fit-content;cursor:pointer}.fw-hero{padding:16px 22px}.fw-form .fw-save{justify-self:start}</style>
+<style>.fw-copy-form{border:1px solid var(--coach-border);border-radius:12px;padding:12px;margin:12px 0}.fw-copy-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fw-copy-controls select{flex:1 1 180px;min-width:0}.fw-copy-controls .fw-back{flex:0 0 auto;white-space:nowrap}.fw-copy-notice{background:#edf4ee;border:1px solid #d2e2d5;border-radius:12px;padding:12px;margin:12px 0;color:#315d3e;font-size:13px}.fw-copy-notice p{margin:6px 0}.fw-copy-notice a{color:#315d3e;font-weight:700}.fw-copy-title{font-weight:700;overflow-wrap:anywhere;font-size:14px}.fw-form .fw-copy-confirm{display:flex;gap:8px;align-items:flex-start;background:#fff5df;padding:12px;border-radius:8px}.fw-form .fw-copy-confirm input{width:auto;margin-top:3px;flex-shrink:0}.plan-card{border:1px solid var(--coach-border);border-radius:12px;padding:14px;margin:10px 0;display:grid;gap:8px}.plan-card summary{cursor:pointer;font-weight:700;color:var(--coach-purple)}.fw-form textarea,.fw-form select,.fw-form input{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--coach-border);border-radius:8px;font:inherit}.fw-form label{display:block;font-weight:650;font-size:13px}.fw-form textarea{resize:vertical}.fw-panel h3{margin:22px 0 10px;font-size:18px}.fw-panel h4{margin:14px 0 6px;color:var(--coach-muted);font-size:13px}.plan-card form{margin:0}.fw-panel .fw-back{width:fit-content;cursor:pointer}.fw-hero{padding:16px 22px}.fw-form .fw-save{justify-self:start}</style>
 {% endblock %}

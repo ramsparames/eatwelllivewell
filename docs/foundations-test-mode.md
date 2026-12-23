@@ -49,3 +49,7 @@ The preview date remains global to all Foundations cohorts, so a date chosen for
 ### Database rollout
 
 The startup migration adds cohort-specific resource/teaching tables and a graduation table linked to enrolment IDs. Existing global teaching and resource rows are copied into January's cohort-specific tables without overwriting existing rows. Existing published learning snapshots, enrolments, tokens, logs, notes, messages and reflections are retained. New cohorts clone curriculum configuration only; each gets its own week and curriculum IDs. Back up the database before applying to production. First verify the migration, clone and access restrictions against the isolated preview PostgreSQL database.
+
+### Copy weekly sessions
+
+In Weekly Planning, schedule the three session slots in Week 1. Choose a later week, select **Copy sessions from a previous week**, and click **Copy sessions**. Verify the dates retain their weekday relative to the selected week, the IST times and HTTPS links are prefilled, and the names cannot be edited in copy mode. Change a date, time or link, then save and verify the previous week remains unchanged. Cancel a second copy before saving and check that no changes were made. If the destination already has a schedule, confirm the replacement explicitly. Check that an old preview cannot replace a changed schedule, another cohort's sessions are never offered, and completed cohorts remain archived. Copying sessions does not open a week or change any learning or tracking data.
