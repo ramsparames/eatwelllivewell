@@ -433,9 +433,15 @@ def lead_workspace(
     )
 
     application_id = lead.get("application_id") or (lead_id if lead_type == "application" else None)
-    is_foundations = bool(application_id and is_foundations_application(lead.get("application_data")))
-    assigned_cohort = application_cohort(application_id) if is_foundations else None
-    available_cohorts = enrolment_cohort_options(list_cohorts(), clock_state().today) if is_foundations and not assigned_cohort else []
+    eligible_application = bool(application_id and is_foundations_application(lead.get("application_data")))
+    assigned_cohort = application_cohort(application_id) if application_id else None
+    is_foundations = eligible_application or bool(assigned_cohort)
+    available_cohorts = enrolment_cohort_options(list_cohorts(), clock_state().today) if eligible_application and not assigned_cohort else []
+    lead_update_error = ""
+    update_flash = request.session.get("lead_update_error", {})
+    if update_flash.get("lead_type") == lead_type and update_flash.get("lead_id") == lead_id:
+        lead_update_error = update_flash.get("message", "")
+        request.session.pop("lead_update_error", None)
     enrolment_error = ""
     flash = request.session.get("foundations_enrolment_error", {})
     if flash.get("application_id") == application_id and application_id:
@@ -454,6 +460,7 @@ def lead_workspace(
             "is_foundations": is_foundations, "foundations_application_id": application_id,
             "enrolment_csrf": _enrolment_csrf(request) if is_foundations else "",
             "enrolment_error": enrolment_error,
+            "lead_update_error": lead_update_error,
             "enrolment_confirmed": bool(assigned_cohort and effective_status == "joined_foundations"
                                         and request.query_params.get("enrolled") == "1"),
             "stage_label": _lead_stage_label(
@@ -503,19 +510,12 @@ def update_lead(
     status: str = Form(...),
     coach_notes: str = Form(""),
     follow_up_date: str = Form(""),
-    foundations_cohort_id: str = Form(""),
-    enrolment_csrf: str = Form(""),
 ):
     if not coach_is_logged_in(request):
         return RedirectResponse(
             "/coach/login",
             status_code=303,
         )
-
-    # Retain the existing CRM save path for enrolled leads and old forms,
-    # with the same CSRF protection for an enrolment-changing action.
-    if status == "joined_foundations":
-        _check_enrolment_csrf(request, enrolment_csrf)
 
     try:
         updated = update_lead_crm(
@@ -526,14 +526,14 @@ def update_lead(
                 coach_notes.strip() or None,
             follow_up_date=
                 follow_up_date or None,
-            foundations_cohort_id=int(foundations_cohort_id) if foundations_cohort_id and status=="joined_foundations" else None,
-            programme_today=clock_state().today if status=="joined_foundations" else None,
         )
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        ) from error
+        request.session["lead_update_error"] = {
+            "lead_type": lead_type, "lead_id": lead_id, "message": str(error)
+        }
+        return RedirectResponse(
+            f"/dashboard/leads/{lead_type}/{lead_id}?save_failed=1", status_code=303
+        )
 
     if not updated:
         raise HTTPException(

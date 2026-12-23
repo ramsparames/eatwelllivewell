@@ -2273,6 +2273,7 @@ def update_lead_crm(
     foundations_cohort_id: int | None = None,
     programme_today: date | None = None,
     preserve_follow_up: bool = False,
+    confirm_enrolment: bool = False,
 ) -> bool:
     allowed_statuses = {
         "new",
@@ -2335,12 +2336,11 @@ def update_lead_crm(
             newly_enrolled = False
             enrolled_cohort_name = None
 
-            # A Foundations applicant becomes a cohort member when the coach
-            # moves them to the final enrolment status.
-            if (
-                status == "joined_foundations"
-                and application_id is not None
-            ):
+            # Only explicit confirmation allocates or repairs a membership.
+            # Ordinary CRM edits must never replay enrolment side effects.
+            if confirm_enrolment:
+                if status != "joined_foundations" or application_id is None:
+                    raise ValueError("A Foundations application is required before enrolment.")
                 cursor.execute(
                     """
                     SELECT application_data
@@ -2351,8 +2351,6 @@ def update_lead_crm(
                 )
                 application_row = cursor.fetchone()
                 application_data = application_row.get("application_data") if application_row else {}
-                if not is_foundations_application(application_data):
-                    raise ValueError("Only Foundations applicants can be enrolled in this cohort.")
                 cursor.execute(
                     """SELECT c.id,c.name,c.start_date FROM foundations_enrollments e
                     JOIN foundations_cohorts c ON c.id=e.cohort_id
@@ -2365,6 +2363,8 @@ def update_lead_crm(
                         raise ValueError("This application is already enrolled in another cohort. Use its existing cohort.")
                     target=existing_cohort
                 else:
+                    if not is_foundations_application(application_data):
+                        raise ValueError("Only Foundations applicants can be enrolled in this cohort.")
                     if not foundations_cohort_id:
                         raise ValueError("Choose a Foundations cohort before confirming enrolment.")
                     cursor.execute("SELECT id,name,start_date FROM foundations_cohorts WHERE id=%s AND program='foundations'", (foundations_cohort_id,))
@@ -2377,8 +2377,8 @@ def update_lead_crm(
                     raise ValueError("Foundations cohort not found.")
                 newly_enrolled = existing_cohort is None
                 enrolled_cohort_name = target["name"]
-            elif status == "joined_foundations":
-                raise ValueError("A Foundations application is required before enrolment.")
+            elif status == "joined_foundations" and old_status != "joined_foundations":
+                raise ValueError("Use Confirm enrolment in the Foundations section to join a cohort.")
 
             # Save the latest values.
             # A blank note does not erase the previous stored note.
@@ -2513,7 +2513,7 @@ def confirm_foundations_enrolment(application_id: int, cohort_id: int, programme
     return update_lead_crm(
         lead_type="application", lead_id=application_id, status="joined_foundations",
         coach_notes=None, follow_up_date=None, foundations_cohort_id=cohort_id,
-        programme_today=programme_today, preserve_follow_up=True,
+        programme_today=programme_today, preserve_follow_up=True, confirm_enrolment=True,
     )
 
 

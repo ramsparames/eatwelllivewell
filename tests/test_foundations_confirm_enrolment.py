@@ -113,6 +113,37 @@ class AtomicConfirmationTest(TestCase):
             self.assertFalse(self.sql("INSERT INTO lead_events"))
             self.assertIs(self.connection.__exit__.call_args.args[0],ValueError)
 
+    def test_ordinary_save_on_joined_stage_never_reopens_enrolment(self):
+        for lead_type, table in (("application", "transformation_applications"),
+                                 ("assessment", "snapshot_submissions")):
+            with self.subTest(lead_type=lead_type):
+                self.arrange(status="joined_foundations", data={})
+                self.cursor.fetchone.side_effect = [
+                    dict(status="joined_foundations", coach_notes="Old", follow_up_date=self.follow_up)
+                ]
+                self.assertTrue(self.ns["update_lead_crm"](
+                    lead_type, 17, "joined_foundations", "New note", "2027-01-21"))
+                self.assertEqual(self.sql("UPDATE " + table)[0][1],
+                                 ("joined_foundations", "New note", "2027-01-21", 17))
+                self.assertFalse(self.sql("foundations_enrollments"))
+                self.enroll.assert_not_called()
+                events = self.sql("INSERT INTO lead_events")
+                self.assertEqual([e[1][2] for e in events], ["coach_note", "follow_up"])
+
+    def test_ordinary_save_cannot_create_membership_even_with_cohort_id(self):
+        self.arrange(status="new")
+        with self.assertRaisesRegex(ValueError, "Use Confirm enrolment"):
+            self.ns["update_lead_crm"]("application", 17, "joined_foundations", None, None, 9, TODAY)
+        self.enroll.assert_not_called()
+        self.assertFalse(self.sql("UPDATE transformation_applications"))
+        self.assertFalse(self.sql("foundations_enrollments"))
+
+    def test_existing_legacy_membership_can_be_repaired_explicitly(self):
+        self.arrange(status="joined_foundations", data={}, assigned=COHORT)
+        self.assertTrue(self.confirm(17, 9, TODAY))
+        self.enroll.assert_called_once_with(self.cursor, 17, "January test")
+        self.assertFalse(self.sql("INSERT INTO lead_events"))
+
     def test_missing_application_or_cohort(self):
         self.cursor.fetchone.side_effect=[None]
         self.assertFalse(self.confirm(17,9,TODAY))
@@ -127,11 +158,13 @@ class ConfirmRouteTest(TestCase):
                 self.status_code=status_code
         self.HTTPError=HTTPError
         self.confirm=Mock(return_value=True)
-        self.ns=load_functions(ROOT/"app/coach/leads.py",{"_enrolment_csrf","_check_enrolment_csrf","confirm_foundations_lead"},
+        self.ns=load_functions(ROOT/"app/coach/leads.py",{"_enrolment_csrf","_check_enrolment_csrf","confirm_foundations_lead","update_lead"},
             dict(Request=object,Form=lambda x:x,HTTPException=HTTPError,
                  coach_is_logged_in=lambda req:req.auth, hmac=hmac, secrets=secrets,
                  confirm_foundations_enrolment=self.confirm,clock_state=lambda:SimpleNamespace(today=TODAY),
                  RedirectResponse=lambda url,status_code:SimpleNamespace(url=url,status_code=status_code)))
+        self.update = Mock(return_value=True)
+        self.ns["update_lead_crm"] = self.update
         self.request=SimpleNamespace(auth=True,session={})
         self.csrf=self.ns["_enrolment_csrf"](self.request)
         self.route=self.ns["confirm_foundations_lead"]
@@ -151,6 +184,21 @@ class ConfirmRouteTest(TestCase):
         self.confirm.assert_called_once_with(17,9,TODAY)
         self.assertEqual(response.status_code,303)
         self.assertEqual(response.url,"/dashboard/leads/application/17?enrolled=1")
+
+    def test_regular_save_does_not_require_enrolment_csrf_or_call_confirmation(self):
+        self.request.session.clear()
+        response=self.ns["update_lead"](self.request,"application",17,"joined_foundations","New note","2027-01-21")
+        self.assertEqual(response.url,"/dashboard/leads/application/17?saved=1")
+        self.update.assert_called_once_with(lead_type="application", lead_id=17,
+            status="joined_foundations", coach_notes="New note", follow_up_date="2027-01-21")
+        self.confirm.assert_not_called()
+
+    def test_regular_save_conflict_shows_inline_error(self):
+        self.update.side_effect=ValueError("Use Confirm enrolment")
+        response=self.ns["update_lead"](self.request,"application",17,"joined_foundations","","")
+        self.assertEqual(response.url,"/dashboard/leads/application/17?save_failed=1")
+        self.assertEqual(self.request.session["lead_update_error"],
+                         {"lead_type":"application","lead_id":17,"message":"Use Confirm enrolment"})
 
     def test_conflict_returns_actionable_error_to_same_lead(self):
         self.confirm.side_effect=ValueError("Foundations cohort is full.")
@@ -197,6 +245,17 @@ class LeadWorkspaceContextTest(TestCase):
         self.assertTrue(context["enrolment_confirmed"])
         self.assertEqual(context["available_cohorts"],[])
         self.assertEqual(cohorts.call_count,1)
+        lead["application_data"]={}
+        context=ns["lead_workspace"](request,"application",17)
+        self.assertTrue(context["is_foundations"])
+        self.assertEqual(context["assigned_cohort"]["id"],9)
+        self.assertEqual(context["available_cohorts"],[])
+        membership.return_value=None
+        request.session["lead_update_error"]={"lead_type":"application","lead_id":17,"message":"Please confirm"}
+        context=ns["lead_workspace"](request,"application",17)
+        self.assertFalse(context["is_foundations"])
+        self.assertEqual(context["lead_update_error"],"Please confirm")
+        self.assertNotIn("lead_update_error",request.session)
 
 
 class EnrolmentTemplateTest(TestCase):
@@ -254,3 +313,19 @@ class EnrolmentTemplateTest(TestCase):
         disabled=self.render(assigned_cohort=dict(assigned,portal_enabled=False),effective_status="joined_foundations")
         self.assertIn("Portal access is disabled",disabled)
         self.assertNotIn("/confirm-foundations",disabled)
+
+    def test_old_joined_stage_without_enrolment_is_clearly_marked(self):
+        html=self.render(effective_status="joined_foundations")
+        self.assertIn("no confirmed cohort enrolment",html)
+        self.assertIn("Confirm enrolment",html)
+        self.assertIn('value="joined_foundations" selected',html)
+        self.assertNotIn('name="foundations_cohort_id"',html)
+        self.assertNotIn('name="enrolment_csrf"',html)
+        unknown=self.render(effective_status="joined_foundations",is_foundations=False)
+        self.assertIn("no confirmed cohort enrolment",unknown)
+        self.assertNotIn("/confirm-foundations",unknown)
+
+    def test_linked_assessment_saves_to_application_whose_status_is_displayed(self):
+        html=self.render(lead_type="assessment",lead_id=4,foundations_application_id=17)
+        self.assertIn('action="/dashboard/leads/application/17/update"',html)
+        self.assertNotIn('action="/dashboard/leads/assessment/4/update"',html)
