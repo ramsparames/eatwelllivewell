@@ -1,18 +1,22 @@
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+import hmac
+import secrets
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.auth import coach_is_logged_in
-from app.foundations_cohorts import list_cohorts, application_cohort, cohort_status
+from app.foundations_cohorts import (list_cohorts, application_cohort,
+    is_foundations_application, enrolment_cohort_options)
 from app.foundations_test_clock import clock_state
 from app.database import (
     get_all_leads,
     get_lead_events,
     get_lead_profile,
     update_lead_crm,
+    confirm_foundations_enrolment,
 )
 
 
@@ -124,6 +128,8 @@ def _lead_stage_label(status: str) -> str:
         "new": "New",
         "contacted": "Contacted",
         "clarity_call_booked": "Clarity Call",
+        "foundations_accepted": "Foundations Accepted",
+        "foundations_payment_pending": "Foundations Payment Pending",
         "joined_foundations": "Joined Foundations",
         "joined_transformation": "Joined Transformation",
         "follow_up_later": "Follow Up",
@@ -291,6 +297,20 @@ def leads_page(request: Request):
     )
 
 
+
+def _enrolment_csrf(request):
+    token = request.session.get("foundations_enrolment_csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        request.session["foundations_enrolment_csrf"] = token
+    return token
+
+
+def _check_enrolment_csrf(request, token):
+    expected = request.session.get("foundations_enrolment_csrf", "")
+    if not expected or not token or not hmac.compare_digest(expected.encode(), token.encode()):
+        raise HTTPException(403, detail="Refresh the lead workspace and try again.")
+
 @router.get(
     "/dashboard/leads/{lead_type}/{lead_id}",
     response_class=HTMLResponse,
@@ -412,9 +432,15 @@ def lead_workspace(
         )
     )
 
-    programme_today=clock_state().today
-    assigned_cohort=application_cohort(lead.get("application_id") or (lead_id if lead_type=="application" else None))
-    available_cohorts=[c for c in list_cohorts() if cohort_status(c["start_date"],programme_today)!="Completed"]
+    application_id = lead.get("application_id") or (lead_id if lead_type == "application" else None)
+    is_foundations = bool(application_id and is_foundations_application(lead.get("application_data")))
+    assigned_cohort = application_cohort(application_id) if is_foundations else None
+    available_cohorts = enrolment_cohort_options(list_cohorts(), clock_state().today) if is_foundations and not assigned_cohort else []
+    enrolment_error = ""
+    flash = request.session.get("foundations_enrolment_error", {})
+    if flash.get("application_id") == application_id and application_id:
+        enrolment_error = flash.get("message", "")
+        request.session.pop("foundations_enrolment_error", None)
     return templates.TemplateResponse(
         "coach/lead_workspace.html",
         {
@@ -425,6 +451,11 @@ def lead_workspace(
             "lead_id": lead_id,
             "effective_status": effective_status,
             "assigned_cohort": assigned_cohort, "available_cohorts": available_cohorts,
+            "is_foundations": is_foundations, "foundations_application_id": application_id,
+            "enrolment_csrf": _enrolment_csrf(request) if is_foundations else "",
+            "enrolment_error": enrolment_error,
+            "enrolment_confirmed": bool(assigned_cohort and effective_status == "joined_foundations"
+                                        and request.query_params.get("enrolled") == "1"),
             "stage_label": _lead_stage_label(
                 effective_status
             ),
@@ -440,6 +471,28 @@ def lead_workspace(
     )
 
 
+
+@router.post("/dashboard/leads/application/{application_id}/confirm-foundations")
+def confirm_foundations_lead(request: Request, application_id: int,
+                             cohort_id: int = Form(...), csrf: str = Form(...)):
+    if not coach_is_logged_in(request):
+        raise HTTPException(403, detail="Coach login required.")
+    _check_enrolment_csrf(request, csrf)
+    destination = f"/dashboard/leads/application/{application_id}"
+    try:
+        confirmed = confirm_foundations_enrolment(application_id, cohort_id, clock_state().today)
+    except ValueError as error:
+        # Return to the lead with an actionable error, without changing its status.
+        request.session["foundations_enrolment_error"] = {
+            "application_id": application_id, "message": str(error)
+        }
+        return RedirectResponse(destination + "?enrolment_failed=1", status_code=303)
+    if not confirmed:
+        raise HTTPException(404, detail="Application not found.")
+    if request.session.get("foundations_enrolment_error", {}).get("application_id") == application_id:
+        request.session.pop("foundations_enrolment_error", None)
+    return RedirectResponse(destination + "?enrolled=1", status_code=303)
+
 @router.post(
     "/dashboard/leads/{lead_type}/{lead_id}/update"
 )
@@ -451,12 +504,18 @@ def update_lead(
     coach_notes: str = Form(""),
     follow_up_date: str = Form(""),
     foundations_cohort_id: str = Form(""),
+    enrolment_csrf: str = Form(""),
 ):
     if not coach_is_logged_in(request):
         return RedirectResponse(
             "/coach/login",
             status_code=303,
         )
+
+    # Retain the existing CRM save path for enrolled leads and old forms,
+    # with the same CSRF protection for an enrolment-changing action.
+    if status == "joined_foundations":
+        _check_enrolment_csrf(request, enrolment_csrf)
 
     try:
         updated = update_lead_crm(

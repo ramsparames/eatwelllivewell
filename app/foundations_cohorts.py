@@ -45,6 +45,33 @@ def validate_new_cohort(name, start, capacity, actual_today):
     return name, start, capacity
 
 
+
+def is_foundations_application(data):
+    """Single eligibility rule for the CRM UI and transactional enrolment."""
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except (ValueError, TypeError):
+            return False
+    return isinstance(data, dict) and (
+        data.get("form_type") == "foundations_application"
+        or str(data.get("program") or "").strip().lower() == "foundations"
+    )
+
+
+def enrolment_cohort_options(cohorts, today):
+    """Include active/upcoming cohorts; show full ones but never offer their seats."""
+    options = []
+    for cohort in cohorts:
+        lifecycle = cohort_status(cohort["start_date"], today)
+        if lifecycle == "Completed":
+            continue
+        capacity, enrolled = cohort["capacity"], cohort["enrolled_count"]
+        remaining = None if capacity is None else max(0, capacity - enrolled)
+        options.append(dict(cohort, lifecycle=lifecycle, seats_remaining=remaining,
+                            can_enrol=remaining is None or remaining > 0))
+    return options
+
 def graduation_summary(progress):
     days = [d for _, summary, _ in progress for d in summary["days"] if not d["future"]]
     return dict(weeks_opened=len(progress), days_logged=sum(d["updates"] > 0 for d in days),
@@ -209,6 +236,10 @@ def application_cohort(application_id):
         return None
     from app.database import get_connection
     with get_connection() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT c.id,c.name FROM foundations_enrollments e JOIN foundations_cohorts c ON c.id=e.cohort_id
-            WHERE e.application_id=%s AND e.status='enrolled' ORDER BY e.id LIMIT 1""",(application_id,))
+        cur.execute("""SELECT c.id,c.name,c.start_date,e.client_id,
+                COALESCE(p.enabled,FALSE) AS portal_enabled, p.client_id IS NOT NULL AS portal_exists
+            FROM foundations_enrollments e JOIN foundations_cohorts c ON c.id=e.cohort_id
+            LEFT JOIN client_portal_access p ON p.client_id=e.client_id
+            WHERE e.application_id=%s AND e.status='enrolled' AND c.program='foundations'
+            ORDER BY e.id LIMIT 1""",(application_id,))
         return cur.fetchone()

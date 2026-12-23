@@ -7,6 +7,7 @@ import psycopg
 from psycopg.rows import dict_row
 from datetime import date
 from datetime import date, timedelta
+from app.foundations_cohorts import is_foundations_application
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
@@ -2181,11 +2182,14 @@ def _provision_foundations_client(cursor, application_id, start_date, client_id=
             (application_id,),
         )
         applicant = cursor.fetchone()
-        if not applicant or not applicant["email"]:
+        if not applicant or not (applicant["email"] or "").strip():
             raise ValueError("A valid applicant email is required for Foundations enrolment.")
         email = applicant["email"].strip().lower()
+        # Serialize client creation for the same email across overlapping cohorts.
+        # The transaction lock is released automatically on commit or rollback.
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (email,))
         cursor.execute(
-            "SELECT id FROM clients WHERE LOWER(email)=%s ORDER BY id LIMIT 2",
+            "SELECT id FROM clients WHERE LOWER(BTRIM(email))=%s ORDER BY id LIMIT 2",
             (email,),
         )
         profiles = cursor.fetchall()
@@ -2225,7 +2229,7 @@ def _enroll_foundations(cursor, application_id: int, cohort_name: str) -> bool:
            JOIN transformation_applications existing ON existing.id=e.application_id
            JOIN transformation_applications incoming ON incoming.id=%s
            WHERE e.cohort_id=%s
-             AND (e.application_id=%s OR LOWER(existing.email)=LOWER(incoming.email))""",
+             AND (e.application_id=%s OR LOWER(BTRIM(existing.email))=LOWER(BTRIM(incoming.email)))""",
         (application_id, cohort["id"], application_id),
     )
     matches = cursor.fetchall()
@@ -2268,6 +2272,7 @@ def update_lead_crm(
     follow_up_date: str | None,
     foundations_cohort_id: int | None = None,
     programme_today: date | None = None,
+    preserve_follow_up: bool = False,
 ) -> bool:
     allowed_statuses = {
         "new",
@@ -2303,7 +2308,8 @@ def update_lead_crm(
     with get_connection() as connection:
         with connection.cursor() as cursor:
 
-            # Read the lead's existing CRM values.
+            # Serialize updates for this application before checking its cohort
+            # or writing a timeline event. This also makes repeated confirmation safe.
             cursor.execute(
                 f"""
                 SELECT
@@ -2312,6 +2318,7 @@ def update_lead_crm(
                     follow_up_date
                 FROM {table_name}
                 WHERE id = %s
+                FOR NO KEY UPDATE
                 """,
                 (lead_id,),
             )
@@ -2323,6 +2330,55 @@ def update_lead_crm(
 
             old_status = existing["status"]
             old_follow_up = existing["follow_up_date"]
+            if preserve_follow_up:
+                new_follow_up = old_follow_up.isoformat() if old_follow_up else None
+            newly_enrolled = False
+            enrolled_cohort_name = None
+
+            # A Foundations applicant becomes a cohort member when the coach
+            # moves them to the final enrolment status.
+            if (
+                status == "joined_foundations"
+                and application_id is not None
+            ):
+                cursor.execute(
+                    """
+                    SELECT application_data
+                    FROM transformation_applications
+                    WHERE id = %s
+                    """,
+                    (application_id,),
+                )
+                application_row = cursor.fetchone()
+                application_data = application_row.get("application_data") if application_row else {}
+                if not is_foundations_application(application_data):
+                    raise ValueError("Only Foundations applicants can be enrolled in this cohort.")
+                cursor.execute(
+                    """SELECT c.id,c.name,c.start_date FROM foundations_enrollments e
+                    JOIN foundations_cohorts c ON c.id=e.cohort_id
+                    WHERE e.application_id=%s AND e.status='enrolled' AND c.program='foundations' ORDER BY e.id LIMIT 1""",
+                    (application_id,),
+                )
+                existing_cohort=cursor.fetchone()
+                if existing_cohort:
+                    if foundations_cohort_id and foundations_cohort_id != existing_cohort["id"]:
+                        raise ValueError("This application is already enrolled in another cohort. Use its existing cohort.")
+                    target=existing_cohort
+                else:
+                    if not foundations_cohort_id:
+                        raise ValueError("Choose a Foundations cohort before confirming enrolment.")
+                    cursor.execute("SELECT id,name,start_date FROM foundations_cohorts WHERE id=%s AND program='foundations'", (foundations_cohort_id,))
+                    target=cursor.fetchone()
+                    if not target:
+                        raise ValueError("Foundations cohort not found.")
+                    if (programme_today or date.today()) > target["start_date"] + timedelta(days=111):
+                        raise ValueError("This Foundations cohort has ended. Choose an upcoming or active cohort.")
+                if not _enroll_foundations(cursor, application_id, target["name"]):
+                    raise ValueError("Foundations cohort not found.")
+                newly_enrolled = existing_cohort is None
+                enrolled_cohort_name = target["name"]
+            elif status == "joined_foundations":
+                raise ValueError("A Foundations application is required before enrolment.")
 
             # Save the latest values.
             # A blank note does not erase the previous stored note.
@@ -2342,63 +2398,6 @@ def update_lead_crm(
                     lead_id,
                 ),
             )
-
-            # A Foundations applicant becomes a cohort member when the coach
-            # moves them to the final enrolment status.
-            if (
-                status == "joined_foundations"
-                and application_id is not None
-            ):
-                cursor.execute(
-                    """
-                    SELECT application_data
-                    FROM transformation_applications
-                    WHERE id = %s
-                    """,
-                    (application_id,),
-                )
-                application_row = cursor.fetchone()
-                application_data = application_row.get("application_data") if application_row else {}
-                if isinstance(application_data, str):
-                    try:
-                        application_data = json.loads(application_data)
-                    except Exception:
-                        application_data = {}
-
-                is_foundations = (
-                    isinstance(application_data, dict)
-                    and (
-                        application_data.get("form_type") == "foundations_application"
-                        or str(application_data.get("program") or "").strip().lower() == "foundations"
-                    )
-                )
-
-                if not is_foundations:
-                    raise ValueError("Only Foundations applicants can be enrolled in this cohort.")
-                cursor.execute(
-                    """SELECT c.id,c.name,c.start_date FROM foundations_enrollments e
-                    JOIN foundations_cohorts c ON c.id=e.cohort_id
-                    WHERE e.application_id=%s AND e.status='enrolled' ORDER BY e.id LIMIT 1""",
-                    (application_id,),
-                )
-                existing_cohort=cursor.fetchone()
-                if existing_cohort:
-                    if foundations_cohort_id and foundations_cohort_id != existing_cohort["id"]:
-                        raise ValueError("This application is already enrolled in another cohort. Use its existing cohort.")
-                    target=existing_cohort
-                else:
-                    if not foundations_cohort_id:
-                        raise ValueError("Choose a Foundations cohort before confirming enrolment.")
-                    cursor.execute("SELECT id,name,start_date FROM foundations_cohorts WHERE id=%s AND program='foundations'", (foundations_cohort_id,))
-                    target=cursor.fetchone()
-                    if not target:
-                        raise ValueError("Foundations cohort not found.")
-                    if (programme_today or date.today()) > target["start_date"] + timedelta(days=111):
-                        raise ValueError("This Foundations cohort has ended. Choose an upcoming or active cohort.")
-                if not _enroll_foundations(cursor, application_id, target["name"]):
-                    raise ValueError("Foundations cohort not found.")
-            elif status == "joined_foundations":
-                raise ValueError("A Foundations application is required before enrolment.")
 
             def create_event(
                 *,
@@ -2426,8 +2425,9 @@ def update_lead_crm(
                     ),
                 )
 
-            # Record a status event only when the status changed.
-            if status != old_status:
+            # Also record a repaired legacy lead that had the final stage but
+            # no enrolment. Repeat confirmations do not duplicate the event.
+            if status != old_status or newly_enrolled:
                 status_event_types = {
                     "clarity_call_booked": "clarity_call_booked",
                     "foundations_accepted": "foundations_accepted",
@@ -2464,7 +2464,8 @@ def update_lead_crm(
                         status,
                         "Lead status changed",
                     ),
-                    details=f"Previous status: {previous_status}",
+                    details=(f"Previous status: {previous_status}; Cohort: {enrolled_cohort_name}"
+                             if enrolled_cohort_name else f"Previous status: {previous_status}"),
                 )
 
             # Every new note becomes a permanent timeline entry.
@@ -2504,6 +2505,18 @@ def update_lead_crm(
                     )
 
             return True
+
+def confirm_foundations_enrolment(application_id: int, cohort_id: int, programme_today: date) -> bool:
+    """One coach action: allocate the seat, provision portal access and update CRM atomically."""
+    if cohort_id <= 0:
+        raise ValueError("Choose a Foundations cohort before confirming enrolment.")
+    return update_lead_crm(
+        lead_type="application", lead_id=application_id, status="joined_foundations",
+        coach_notes=None, follow_up_date=None, foundations_cohort_id=cohort_id,
+        programme_today=programme_today, preserve_follow_up=True,
+    )
+
+
 def add_lead_event(
     *,
     snapshot_id: int | None = None,

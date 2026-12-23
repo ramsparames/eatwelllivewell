@@ -242,6 +242,11 @@ class CapacityTest(unittest.TestCase):
         self.assertEqual(len(client), 1)
         self.assertIn("ananya@example.com", client[0][1])
         self.assertIn(START, client[0][1])
+        lock=self.statements(cur, "pg_advisory_xact_lock")
+        self.assertEqual(len(lock),1)
+        self.assertEqual(lock[0][1],("ananya@example.com",))
+        self.assertLess(next(i for i,c in enumerate(cur.execute.call_args_list) if "pg_advisory_xact_lock" in c.args[0]),
+                        next(i for i,c in enumerate(cur.execute.call_args_list) if "INSERT INTO clients" in c.args[0]))
         portal = self.statements(cur, "INSERT INTO client_portal_access")
         self.assertEqual(len(portal), 1)
         self.assertEqual(portal[0][1][0], 42)
