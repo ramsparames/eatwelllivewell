@@ -429,6 +429,16 @@ def create_database() -> None:
                     provider_id TEXT
                 )
             """)
+            # Bounded, pseudonymised access-recovery rate limit across all workers.
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS foundations_access_requests (
+                    address_key TEXT NOT NULL,
+                    ip_key TEXT NOT NULL,
+                    requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+            """)
+            cursor.execute("""CREATE INDEX IF NOT EXISTS foundations_access_requests_time
+                ON foundations_access_requests(requested_at)""")
             cursor.execute("""CREATE INDEX IF NOT EXISTS foundations_welcome_attempts_enrollment
                 ON foundations_welcome_attempts(enrollment_id, id DESC)""")
             cursor.execute(

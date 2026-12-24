@@ -1,7 +1,9 @@
 
 # Initialize the base schema before importing routers that create dependent tables.
 from app.database import create_database
+from app.foundations_test_clock import require_safe_preview_database
 
+require_safe_preview_database()
 create_database()
 
 from app.dashboard import router as dashboard_router
@@ -9,6 +11,7 @@ from app.coach.clients import router as clients_router
 from app.coach.leads import enrolment_router
 from app.coach.foundations import router as foundations_router, set_templates as set_foundations_templates
 from app.foundations_member import router as foundations_member_router
+from app.foundations_access import router as foundations_access_router
 from app.client.portal import router as client_router
 from app.dashboard import set_templates
 from starlette.middleware.sessions import SessionMiddleware
@@ -279,6 +282,7 @@ app.include_router(dashboard_router)
 app.include_router(clients_router)
 app.include_router(enrolment_router)
 app.include_router(foundations_router)
+app.include_router(foundations_access_router)
 app.include_router(foundations_member_router)
 app.include_router(client_router)
 app.include_router(application_router)
