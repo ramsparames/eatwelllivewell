@@ -1,5 +1,6 @@
 """Minimal transactional communications for Foundations; no scheduled campaigns."""
 import logging
+from html import escape
 import os
 import re
 import secrets
@@ -15,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 WELCOME_SUBJECT = "Welcome to NourisHer Foundations!"
 EMAIL_STATUS_LABELS = {
-    "sent": "Welcome email accepted by email provider",
+    "sent": "Welcome email sent",
     "test_sent": "Test welcome email sent to configured test inbox",
     "suppressed": "Welcome email suppressed (test mode or sending disabled)",
     "failed": "Welcome email failed — review configuration and retry",
@@ -57,7 +58,35 @@ def portal_link(access_token, cohort_id, environ=None):
 
 
 def first_name(name):
-    return " ".join(str(name or "").split()).split(" ", 1)[0] or "there"
+    first = " ".join(str(name or "").split()).split(" ", 1)[0]
+    if not first:
+        return "there"
+    return first.title() if first.isupper() or first.islower() else first
+
+
+def recovery_url(url):
+    parsed = urlsplit(url)
+    return f"{parsed.scheme}://{parsed.netloc}/foundations/login"
+
+
+def member_email_html(body, url, button_label):
+    """Keep the plain-text message as fallback; escape all personalised content."""
+    paragraphs = []
+    for paragraph in body.split("\n\n"):
+        safe = escape(paragraph).replace("\n", "<br>")
+        if url in paragraph:
+            button = (f'<a href="{escape(url, quote=True)}" style="display:inline-block;background:#386047;'
+                      f'color:white;padding:13px 22px;border-radius:8px;text-decoration:none;'
+                      f'font-weight:bold">{escape(button_label)}</a>')
+            safe = safe.replace(escape(url), button)
+        recovery = recovery_url(url)
+        safe = safe.replace(escape(recovery), f'<a href="{escape(recovery, quote=True)}" style="color:#386047">{escape(recovery)}</a>')
+        paragraphs.append(f'<p style="margin:0 0 18px;line-height:1.65">{safe}</p>')
+    return ('<div style="background:#f4f7f3;padding:20px 12px;font-family:Arial,sans-serif;color:#263028">'
+            '<div style="max-width:560px;margin:auto;background:white;border:1px solid #dde7de;'
+            'border-radius:16px;padding:28px"><div style="color:#386047;font-size:13px;'
+            'font-weight:bold;border-bottom:1px solid #dde7de;padding-bottom:14px;margin-bottom:22px">'
+            'NourisHer Foundations · Eat Well Live Well</div>' + "".join(paragraphs) + '</div></div>')
 
 
 def welcome_text(name, start_date, url):
@@ -72,7 +101,9 @@ def welcome_text(name, start_date, url):
         f"Access your personal NourisHer portal:\n{url}\n\n"
         "Before we begin, please take a few minutes to complete your onboarding. "
         "This will help me understand you better and know how best to support you.\n\n"
-        "Please keep this link private. If you have any questions, feel free to reply to me.\n\n"
+        "Please keep your personal link private. If you ever lose it, you can request it again using your registered email at:\n"
+        f"{recovery_url(url)}\n\n"
+        "If you have any questions, simply reply to this email.\n\n"
         "I'm looking forward to getting to know you and working together over the next 16 weeks.\n\n"
         "Warmly,\nSushma\nNourisHer | Eat Well Live Well"
     )
@@ -88,7 +119,7 @@ def acknowledgement_text(name):
     )
 
 
-def send_personal_email(recipient, subject, body, request_key, environ=None):
+def send_personal_email(recipient, subject, body, request_key, environ=None, *, html_body=None):
     """A bounded Resend request; accepted is not proof of inbox delivery.
 
     No secrets, email addresses or portal URLs are logged. Test recipients
@@ -109,6 +140,8 @@ def send_personal_email(recipient, subject, body, request_key, environ=None):
         body = "Test message from the isolated Foundations preview.\n\n" + body
     payload = {"from": f"Sushma | NourisHer <{sender}>", "to": [to], "reply_to": reply_to,
                "subject": subject, "text": body}
+    if html_body:
+        payload["html"] = ('<p>Test message from the isolated Foundations preview.</p>' if mode == "test" else "") + html_body
     try:
         response = requests.post("https://api.resend.com/emails", json=payload,
             headers={"Authorization": f"Bearer {key}", "Idempotency-Key": request_key},
@@ -204,8 +237,9 @@ def attempt_welcome(application_id, cohort_id, manual=False, expected_attempt_id
         else:
             try:
                 url = portal_link(claimed["access_token"], cohort_id)
+                body = welcome_text(claimed["name"], claimed["start_date"], url)
                 status, provider_id = send_personal_email(email, WELCOME_SUBJECT,
-                    welcome_text(claimed["name"], claimed["start_date"], url), claimed["request_key"])
+                    body, claimed["request_key"], html_body=member_email_html(body, url, "Open my Foundations portal"))
             except (ValueError, TypeError):
                 status = "failed"
     finish_welcome(application_id, claimed["attempt_id"], status, provider_id)

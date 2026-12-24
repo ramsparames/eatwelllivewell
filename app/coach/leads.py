@@ -551,8 +551,10 @@ def resend_foundations_welcome(request: Request, application_id: int, cohort_id:
             flash["error"] = "No email sent. Refresh the current enrolment and email status before retrying."
         elif result == "failed":
             flash["error"] = "Welcome email could not be confirmed by the provider. Check the email status and retry."
+        elif result in {"sent", "test_sent"}:
+            flash["notice"] = "Welcome email sent." if result == "sent" else "Test welcome email sent."
         else:
-            flash["notice"] = "Welcome email status updated."
+            flash["notice"] = "Email sending is disabled; no email was sent."
     except Exception:
         logging.getLogger(__name__).warning("Foundations welcome email retry did not complete")
         flash["error"] = "Welcome email status is uncertain. Refresh before retrying."

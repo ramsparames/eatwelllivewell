@@ -21,6 +21,15 @@ def test_mode_enabled(environ=None):
     )
 
 
+
+def require_safe_preview_database(environ=None):
+    """Stop a Render branch preview before touching any unconfirmed database."""
+    env = os.environ if environ is None else environ
+    branch = env.get("RENDER_GIT_BRANCH", "").lower()
+    if branch and branch not in LIVE_BRANCHES and not test_mode_enabled(env):
+        raise RuntimeError("Render preview requires the explicitly isolated Foundations test database and test mode.")
+
+
 def real_today():
     return datetime.now(ZoneInfo("Asia/Kolkata")).date()
 

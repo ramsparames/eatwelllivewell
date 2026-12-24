@@ -436,9 +436,9 @@
                 <div style="border-top:1px solid #d4e4d7;margin-top:12px;padding-top:10px">
                     <h3>Welcome email</h3>
                     {% set email_status = assigned_cohort.email_status|default(none) %}
-                    {% set email_labels = {'sent':'Sent to email provider','failed':'Failed — retry available','test_sent':'Test email sent to test inbox','suppressed':'Suppressed — no email sent','sending':'Sending / outcome pending','unknown':'Outcome unknown'} %}
+                    {% set email_labels = {'sent':'Sent','failed':'Failed — retry available','test_sent':'Test email sent to test inbox','suppressed':'Suppressed — no email sent','sending':'Sending / outcome pending','unknown':'Outcome unknown'} %}
                     <p><strong>{{ 'Pending — not yet sent' if assigned_cohort.welcome_pending else email_labels.get(email_status, 'Not sent / not recorded') }}</strong>{% if assigned_cohort.email_attempted_at %} · {{ assigned_cohort.email_attempted_at.strftime('%d %b %Y') }}{% endif %}</p>
-                    {% if email_status == 'sent' %}<p>Accepted by the provider; inbox delivery is not verified.</p>{% elif email_status == 'sending' %}<p>If the status has not changed after two minutes, refresh and retry.</p>{% endif %}
+                    {% if email_status == 'sent' %}<p>Email accepted for sending. Inbox delivery is not tracked.</p>{% elif email_status == 'sending' %}<p>If the status has not changed after two minutes, refresh and retry.</p>{% endif %}
                     {% if assigned_cohort.client_id and assigned_cohort.portal_enabled %}
                     <form method="post" action="/dashboard/leads/application/{{ foundations_application_id }}/foundations-welcome">
                         <input type="hidden" name="csrf" value="{{ enrolment_csrf }}">
@@ -446,7 +446,7 @@
                         <input type="hidden" name="expected_attempt_id" value="{{ assigned_cohort.email_attempt_id or 0 }}">
                         <button type="submit" class="lp-save">{{ 'Resend welcome email' if email_status in ['sent','test_sent'] else 'Retry welcome email' if email_status in ['failed','sending','unknown'] else 'Send welcome email' }}</button>
                     </form>
-                    <p>The same private portal link is sent to the member. No second seat is reserved.</p>
+                    <p>Resending does not change enrolment or the member's private link.</p>
                     {% else %}<p>Complete portal setup or restore access before sending.</p>{% endif %}
                 </div>
                 <details style="margin-top:12px">
