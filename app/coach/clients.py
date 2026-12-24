@@ -95,6 +95,8 @@ router = APIRouter()
 # Client-facing routes live in app/client/portal.py.
 # Included here so no main.py change is required.
 router.include_router(client_portal_router)
+from app.personalised_tracking_routes import router as personalised_tracking_router
+router.include_router(personalised_tracking_router)
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 templates = Jinja2Templates(

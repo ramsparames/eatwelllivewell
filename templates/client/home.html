@@ -705,6 +705,7 @@
         <span>· not assigned that day</span>
       </div>
 
+      {% if personal_tracking_enabled %}<div class="cp-measure-saved-simple" style="margin-bottom:12px"><strong>My health tracking</strong><p>Optional sleep observations, separate from your commitments.</p><a href="/client/{{ access_token }}/personalised-tracking">Record or review sleep →</a></div>{% endif %}
       {% if macro_settings.enabled %}
       <div class="cp-measure-saved-simple" style="margin-bottom:12px">
         <strong>Macro tracking enabled</strong>

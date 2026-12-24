@@ -2473,6 +2473,7 @@
         
       </div>
 
+      {% if (client.program or '')|lower|trim == 'transformation' %}<section class="nw-panel nw-pad" style="margin-bottom:16px"><div class="nw-heading"><div><p class="nw-kicker">Optional outcomes</p><h2>Personalised Tracking</h2><p>Enable sleep metrics for this client and review historical trends.</p></div><a class="nw-btn nw-primary" href="/dashboard/clients/{{ client.id }}/personalised-tracking">Manage tracking</a></div></section>{% endif %}
       <section class="nw-panel nw-pad" style="margin-bottom:16px">
         <div class="nw-heading">
           <div><p class="nw-kicker" style="margin-top:0">Optional tracking</p><h2>Macro tracking</h2></div>
